@@ -638,6 +638,9 @@
       <img id="img-clear" alt="CLEAR">
     </div>
     <p id="clear-time-record" style="font-size:1.15rem; font-weight:bold; color:var(--xmas-green);"></p>
+    <div style="margin: 6px 0;">
+      <button type="button" id="btn-x-post-clear" class="btn btn-primary">🎄✨ クリアポストをXに投稿 🎅🎁🔔</button>
+    </div>
     <div class="credit-box">
       <span>制作: by ぼーさん</span>
       <span>|</span>
@@ -653,6 +656,9 @@
     </div>
     <button id="btn-continue-after-timeup" class="btn btn-primary">挑戦を続ける</button>
     <button onclick="location.reload()" class="btn btn-secondary">最初からやり直す</button>
+    <div style="margin: 6px 0;">
+      <button type="button" id="btn-x-post-timeup" class="btn btn-outline">❄️🕯️ タイムオーバーポストをXに投稿 ⏳🎄🔔</button>
+    </div>
     <div class="credit-box">
       <span>by ぼーさん</span>
       <span>|</span>
@@ -1216,6 +1222,39 @@ document.getElementById("btn-return-game").addEventListener("click", () => {
   document.getElementById("img-clear").src = ASSETS.clear;
   document.getElementById("img-timeup").src = ASSETS.timeup;
   showScreen("start");
+})();
+
+(function setupXPostButtons() {
+  const X_AUTHOR_MENTION = "@Nazo_katu";
+  const CLEAR_POST_TEXT =
+    "🎄🎅✨🎁サンタからの謎をすべて解き明かして自転車のロックを解除した！！🚴‍♂️💨🔔🌟\n" +
+    "メリークリスマス！🎉❄️🕯️\n" +
+    "あなたは解ける？？　このリンクから挑戦！https://nazokatu.github.io/christmas_nazo.html\n" +
+    X_AUTHOR_MENTION + " 通知🔔";
+  const TIMEUP_POST_TEXT =
+    "❄️🕯️⏳制限時間３０分以内に解けなかった...🎅🎄💔🔔\n" +
+    "サンタの謎は手強い…！❄️✨🎁\n" +
+    "あなたは解ける？？　このリンクから挑戦！https://nazokatu.github.io/christmas_nazo.html\n" +
+    X_AUTHOR_MENTION + " 通知🔔";
+
+  function openXIntent(text) {
+    const url = "https://x.com/intent/tweet?text=" + encodeURIComponent(text);
+    window.open(url, "_blank", "noopener,noreferrer");
+  }
+
+  const clearBtn = document.getElementById("btn-x-post-clear");
+  if (clearBtn) {
+    clearBtn.addEventListener("click", function () {
+      openXIntent(CLEAR_POST_TEXT);
+    });
+  }
+
+  const timeupBtn = document.getElementById("btn-x-post-timeup");
+  if (timeupBtn) {
+    timeupBtn.addEventListener("click", function () {
+      openXIntent(TIMEUP_POST_TEXT);
+    });
+  }
 })();
 </script>
 </body>
