@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>決着を見逃すな！！</title>
+
+  <!-- OGP / SNS共有設定（GitHub公開用: 同じフォルダに ogp-kettyaku.png を配置） -->
+  <meta name="description" content="3〜12人の大人数じゃんけんで「決着がついた瞬間」を見抜く反射神経ゲーム！最高記録を目指してXでシェアしよう。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="決着を見逃すな！！" />
+  <meta property="og:title" content="決着を見逃すな！！" />
+  <meta property="og:description" content="3〜12人の大人数じゃんけんで「決着がついた瞬間」を見抜く反射神経ゲーム！" />
+  <meta property="og:url" content="https://nazokatu.github.io/kettyaku.html" />
+  <meta property="og:image" content="https://nazokatu.github.io/ogp-kettyaku.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="決着を見逃すな！！" />
+  <meta name="twitter:description" content="3〜12人の大人数じゃんけんで「決着がついた瞬間」を見抜く反射神経ゲーム！" />
+  <meta name="twitter:image" content="https://nazokatu.github.io/ogp-kettyaku.png" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      color-scheme: light;
+    }
+    body {
+      font-family: 'Noto Sans JP', 'Inter', system-ui, -apple-system, sans-serif;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    @keyframes handPop {
+      0% { transform: scale(0.55) rotate(-8deg); opacity: 0; }
+      65% { transform: scale(1.12) rotate(3deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+    .hand-pop {
+      animation: handPop 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @keyframes bubblePop {
+      0% { transform: scale(0.6) translateY(6px); opacity: 0; }
+      75% { transform: scale(1.06) translateY(-1px); opacity: 1; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .bubble-pop {
+      animation: bubblePop 0.22s ease-out both;
+    }
+    @keyframes calloutZoom {
+      0% { transform: scale(0.5); opacity: 0; }
+      60% { transform: scale(1.15); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .callout-zoom {
+      animation: calloutZoom 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+    .shake {
+      animation: shake 0.36s ease-in-out;
+    }
+    @keyframes confettiFall {
+      0% { transform: translateY(-12vh) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+    }
+    .confetti-piece {
+      position: fixed;
+      top: -12vh;
+      width: 10px;
+      height: 18px;
+      border-radius: 3px;
+      pointer-events: none;
+      z-index: 60;
+      animation: confettiFall linear forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 text-slate-900 overflow-x-hidden">
+  <!-- 最高記録更新時の紙吹雪レイヤー -->
+  <div id="confettiLayer" class="fixed inset-0 pointer-events-none z-50 overflow-hidden"></div>
+
+  <!-- 最高記録更新バナー -->
+  <div
+    id="recordBanner"
+    class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-300 to-rose-400 text-slate-950 font-black text-sm sm:text-base shadow-2xl border-2 border-white flex items-center gap-2 callout-zoom"
+  >
+    <span>👑</span>
+    <span id="recordBannerText">NEW RECORD!</span>
+  </div>
+
+  <!-- スコアカウントアップ演出オーバーレイ（数秒で消えて通常表示へ戻る） -->
+  <div
+    id="scoreRollOverlay"
+    class="hidden fixed inset-0 z-40 pointer-events-none flex items-center justify-center px-4 bg-slate-950/55 backdrop-blur-[2px] transition-opacity duration-300"
+  >
+    <div class="callout-zoom px-8 sm:px-12 py-6 sm:py-8 rounded-3xl bg-slate-950/90 border-4 border-amber-300 text-center shadow-2xl">
+      <div class="text-xs sm:text-sm font-black tracking-widest text-amber-300 mb-1">SCORE</div>
+      <div id="scoreRollValue" class="text-6xl sm:text-8xl font-black text-white font-mono tabular-nums">0</div>
+      <div class="text-xs font-bold text-slate-300 mt-2">pt</div>
+    </div>
+  </div>
+
+  <!-- 掛け声オーバーレイ（背景フラッシュなしで中央に表示） -->
+  <div
+    id="calloutOverlay"
+    class="hidden fixed inset-0 z-40 pointer-events-none flex items-center justify-center px-4"
+  >
+    <div
+      id="calloutText"
+      class="callout-zoom px-8 py-4 rounded-3xl bg-slate-950/80 text-white font-black tracking-wider border border-white/25 shadow-2xl text-5xl sm:text-7xl"
+    >
+      ぽん
+    </div>
+  </div>
+
+  <div class="min-h-screen flex flex-col max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-6">
+    <!-- ヘッダー -->
+    <header class="flex flex-wrap items-center justify-between gap-3 mb-4 sm:mb-6">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-rose-500 flex items-center justify-center text-2xl shadow-lg">
+          ✌️
+        </div>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-black text-white tracking-tight">決着を見逃すな！！</h1>
+          <p class="text-xs text-indigo-200/80">大人数じゃんけん決着判定ゲーム</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 text-xs font-bold">
+        <div class="px-3 py-1.5 rounded-full bg-white/10 text-amber-300 border border-white/15">
+          最高スコア: <span id="headerBestScore">0</span>pt
+        </div>
+        <div class="px-3 py-1.5 rounded-full bg-white/10 text-emerald-300 border border-white/15">
+          最大連続: <span id="headerBestStreak">0</span>回
+        </div>
+      </div>
+    </header>
+
+    <!-- タイトル／設定画面 -->
+    <main id="titleScreen" class="flex-1 flex items-center justify-center">
+      <section class="w-full max-w-2xl bg-white/95 backdrop-blur rounded-3xl shadow-2xl border border-white p-5 sm:p-8">
+        <div class="text-center mb-6">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 text-xs font-black mb-2">
+            ⚡ 反射神経 × 決着判定
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-black text-slate-900">決着がついた瞬間に押せ！</h2>
+          <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
+            あいこや3すくみはスルー。勝敗が確定した瞬間に「決着ついた！」（または <kbd class="px-1.5 py-0.5 bg-slate-100 border rounded text-slate-800 font-mono">Space</kbd>）を押そう！
+          </p>
+        </div>
+
+        <!-- 参加人数設定（3〜12人、デフォルト8人） -->
+        <div class="mb-6 bg-slate-50 rounded-2xl p-4 border border-slate-200">
+          <div class="flex items-center justify-between mb-2">
+            <label for="playerCountRange" class="text-sm font-black text-slate-800">参加人数</label>
+            <span class="px-3 py-1 rounded-full bg-indigo-600 text-white text-xs font-black">
+              <span id="playerCountLabel">8</span>人
+            </span>
+          </div>
+          <input
+            id="playerCountRange"
+            type="range"
+            min="3"
+            max="12"
+            value="8"
+            class="w-full accent-indigo-600 cursor-pointer"
+          />
+          <div class="flex justify-between text-[11px] text-slate-400 font-bold mt-1">
+            <span>3人</span>
+            <span>6人</span>
+            <span>9人</span>
+            <span>12人</span>
+          </div>
+        </div>
+
+        <!-- 難易度選択 -->
+        <div class="mb-6">
+          <div class="text-sm font-black text-slate-800 mb-2">スピード設定</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="difficultyGroup">
+            <button
+              type="button"
+              data-diff="slow"
+              class="diff-btn rounded-2xl border-2 border-slate-200 bg-white p-3.5 text-left transition hover:border-indigo-400 cursor-pointer"
+            >
+              <div class="font-black text-slate-900">ゆっくり</div>
+              <div class="text-xs text-slate-500 mt-0.5">変化 2.4秒 / 基礎 1,000pt</div>
+            </button>
+            <button
+              type="button"
+              data-diff="normal"
+              class="diff-btn rounded-2xl border-2 border-indigo-600 bg-indigo-50 p-3.5 text-left transition cursor-pointer"
+            >
+              <div class="font-black text-indigo-900">ふつう</div>
+              <div class="text-xs text-indigo-700 mt-0.5">変化 1.8秒 / 基礎 1,200pt</div>
+            </button>
+            <button
+              type="button"
+              data-diff="fast"
+              class="diff-btn rounded-2xl border-2 border-slate-200 bg-white p-3.5 text-left transition hover:border-indigo-400 cursor-pointer"
+            >
+              <div class="font-black text-slate-900">少しはやい</div>
+              <div class="text-xs text-slate-500 mt-0.5">変化 1.35秒 / 基礎 1,500pt</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- 手の出方モード選択 -->
+        <div class="mb-6">
+          <div class="text-sm font-black text-slate-800 mb-2">手の出方モード</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="handModeGroup">
+            <button
+              type="button"
+              data-hand-mode="scheduled"
+              class="hand-mode-btn rounded-2xl border-2 border-indigo-600 bg-indigo-50 p-3.5 text-left transition cursor-pointer"
+            >
+              <div class="font-black text-indigo-900">決着つきやすい</div>
+              <div class="text-xs text-indigo-700 mt-0.5">正規分布で決着予定・引っかかり盤面あり</div>
+            </button>
+            <button
+              type="button"
+              data-hand-mode="random"
+              class="hand-mode-btn rounded-2xl border-2 border-slate-200 bg-white p-3.5 text-left transition hover:border-indigo-400 cursor-pointer"
+            >
+              <div class="font-black text-slate-900">完全ランダム</div>
+              <div class="text-xs text-slate-500 mt-0.5">毎回グー・チョキ・パーを完全等確率で抽選</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- スコア計算式の説明 -->
+        <div class="mb-6 rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3 text-xs text-amber-900">
+          <span class="font-black">スコア計算：</span>
+          基礎点 × max(0.25, 1 − 判断時間 ÷ 変化間隔)（四捨五入）。早く見抜くほど高得点！
+        </div>
+
+        <button
+          id="startBtn"
+          type="button"
+          class="w-full py-4 rounded-2xl bg-gradient-to-r from-indigo-600 via-violet-600 to-rose-500 hover:from-indigo-500 hover:to-rose-400 text-white font-black text-lg shadow-xl shadow-indigo-500/25 transition active:scale-[0.99] cursor-pointer"
+        >
+          ゲームスタート
+        </button>
+      </section>
+    </main>
+
+    <!-- ゲーム画面 -->
+    <main id="gameScreen" class="hidden flex-1 flex flex-col gap-3 sm:gap-4">
+      <!-- ステータスバー -->
+      <div class="bg-white/95 rounded-2xl px-3 sm:px-5 py-3 shadow-lg flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 sm:gap-4 flex-wrap">
+          <span id="diffBadge" class="px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-black">ふつう・決着つきやすい</span>
+          <div class="text-xs sm:text-sm font-black text-slate-800">
+            スコア: <span id="scoreText" class="text-indigo-600 text-base sm:text-lg">0</span>
+          </div>
+          <div class="text-xs sm:text-sm font-bold text-slate-600">
+            連続: <span id="streakText" class="text-emerald-600 font-black">0</span>
+          </div>
+          <div class="hidden sm:block text-xs font-bold text-slate-500">
+            直前反応: <span id="reactionText" class="text-slate-800 font-black">--</span>
+          </div>
+        </div>
+        <button
+          id="quitToTitleBtn"
+          type="button"
+          class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer"
+        >
+          中断する
+        </button>
+      </div>
+
+      <!-- 判断制限時間メーター -->
+      <div class="bg-white/95 rounded-2xl px-4 py-2.5 shadow-lg">
+        <div class="flex items-center justify-between text-xs font-black mb-1.5">
+          <span id="meterLabel" class="text-slate-700">次の手が変わるまで</span>
+          <span id="meterPercent" class="text-indigo-600 font-mono">100%</span>
+        </div>
+        <div class="w-full h-3 rounded-full bg-slate-200 overflow-hidden">
+          <div
+            id="meterBar"
+            class="h-full w-full rounded-full bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500 transition-[width] duration-75"
+          ></div>
+        </div>
+      </div>
+
+      <!-- プレイヤー手札アリーナ -->
+      <section
+        id="arenaCard"
+        class="flex-1 bg-white/95 rounded-3xl p-3 sm:p-5 shadow-2xl border border-white flex flex-col justify-center"
+      >
+        <div id="playersGrid" class="w-full grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3"></div>
+      </section>
+
+      <!-- 決着ボタン（スマホでも押しやすい下部スティッキー配置） -->
+      <div class="sticky bottom-3 z-20 pt-1">
+        <button
+          id="decideBtn"
+          type="button"
+          class="w-full py-4 sm:py-5 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-white font-black text-xl sm:text-2xl shadow-2xl shadow-emerald-500/30 border-2 border-white/60 transition active:scale-[0.98] cursor-pointer"
+        >
+          決着ついた！
+        </button>
+      </div>
+    </main>
+
+    <!-- リザルト画面 -->
+    <main id="resultScreen" class="hidden flex-1 flex flex-col justify-center gap-4 py-2">
+      <section class="w-full max-w-2xl mx-auto bg-white/95 rounded-3xl shadow-2xl border border-white p-6 sm:p-8 text-center">
+        <div class="flex items-center justify-center gap-2 flex-wrap mb-2">
+          <span
+            id="resultBadge"
+            class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-black bg-emerald-100 text-emerald-800"
+          >
+            CLEAR!
+          </span>
+          <span
+            id="newRecordBadge"
+            class="hidden inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-black bg-amber-300 text-slate-950"
+          >
+            👑 NEW RECORD!
+          </span>
+        </div>
+
+        <h2 id="resultTitle" class="text-2xl sm:text-3xl font-black text-slate-900">決着クリア！！</h2>
+        <p id="resultReason" class="text-xs sm:text-sm text-slate-600 mt-2"></p>
+
+        <div class="grid grid-cols-3 gap-3 my-6">
+          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3">
+            <div class="text-[11px] font-bold text-slate-500">スコア</div>
+            <div id="finalScoreText" class="text-xl sm:text-2xl font-black text-indigo-600 mt-0.5">0</div>
+          </div>
+          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3">
+            <div class="text-[11px] font-bold text-slate-500">成功回数</div>
+            <div id="finalSuccessText" class="text-xl sm:text-2xl font-black text-emerald-600 mt-0.5">0回</div>
+          </div>
+          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3">
+            <div class="text-[11px] font-bold text-slate-500">平均反応</div>
+            <div id="finalAvgReactionText" class="text-xl sm:text-2xl font-black text-slate-800 mt-0.5">--</div>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-3 justify-center">
+          <button
+            id="retryBtn"
+            type="button"
+            class="flex-1 py-3.5 px-6 rounded-2xl bg-gradient-to-r from-amber-500 to-rose-500 hover:from-amber-400 hover:to-rose-400 text-white font-black text-base shadow-lg shadow-rose-500/20 transition cursor-pointer"
+          >
+            もう一度挑戦
+          </button>
+          <a
+            id="shareXBtn"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="flex-1 py-3.5 px-6 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-black text-base shadow-lg transition flex items-center justify-center gap-2"
+          >
+            <span>𝕏</span>
+            <span>Xに投稿する</span>
+          </a>
+          <button
+            id="backTitleBtn"
+            type="button"
+            class="py-3.5 px-5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-base transition cursor-pointer"
+          >
+            設定へ
+          </button>
+        </div>
+      </section>
+
+      <!-- 終了時の手・勝敗見直しエリア（クリア／お手つき共通） -->
+      <section
+        id="reviewSection"
+        class="hidden bg-white/95 rounded-3xl shadow-xl border border-white p-4 sm:p-6 max-w-4xl w-full mx-auto"
+      >
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h3 class="text-sm sm:text-base font-black text-slate-900">最後の手を見直す</h3>
+            <p id="reviewSummaryText" class="text-xs text-slate-500 font-bold"></p>
+          </div>
+          <span
+            id="reviewWinnerBadge"
+            class="px-3 py-1 rounded-full text-xs font-black bg-slate-100 text-slate-700"
+          ></span>
+        </div>
+        <div id="reviewPlayersGrid" class="w-full grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3"></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      const HANDS = ['rock', 'scissors', 'paper'];
+      const HAND_META = {
+        rock: { emoji: '✊', label: 'グー' },
+        scissors: { emoji: '✌️', label: 'チョキ' },
+        paper: { emoji: '✋', label: 'パー' },
+      };
+
+      const DIFFICULTIES = {
+        slow: { label: 'ゆっくり', intervalMs: 2400, basePoints: 1000 },
+        normal: { label: 'ふつう', intervalMs: 1800, basePoints: 1200 },
+        fast: { label: '少しはやい', intervalMs: 1350, basePoints: 1500 },
+      };
+
+      const PLAYER_PROFILES = [
+        { name: '1番', avatar: '🦊' },
+        { name: '2番', avatar: '🐱' },
+        { name: '3番', avatar: '🐶' },
+        { name: '4番', avatar: '🐼' },
+        { name: '5番', avatar: '🐸' },
+        { name: '6番', avatar: '🐯' },
+        { name: '7番', avatar: '🐨' },
+        { name: '8番', avatar: '🐧' },
+        { name: '9番', avatar: '🐰' },
+        { name: '10番', avatar: '🦁' },
+        { name: '11番', avatar: '🐵' },
+        { name: '12番', avatar: '🦉' },
+      ];
+
+      const WIN_LINES = ['よっしゃ！', '勝ち〜！', '決まった！', 'ドヤッ', '完璧！'];
+      const STORAGE_KEY = 'kettyaku_best_record_v1';
+
+      const state = {
+        mode: 'title',
+        difficulty: 'normal',
+        handMode: 'scheduled',
+        playerCount: 8,
+        hands: [],
+        speechMap: {},
+        lastEval: { isDecided: false, winningHand: null, reason: '' },
+        score: 0,
+        streak: 0,
+        successCount: 0,
+        reactionsMs: [],
+        roundStartAt: 0,
+        roundCount: 0,
+        targetDecideRound: 4,
+        callActive: false,
+        isNewBestScore: false,
+        timers: [],
+        rafId: null,
+        scoreRollRafId: null,
+      };
+
+      const els = {
+        titleScreen: document.getElementById('titleScreen'),
+        gameScreen: document.getElementById('gameScreen'),
+        resultScreen: document.getElementById('resultScreen'),
+        arenaCard: document.getElementById('arenaCard'),
+        playersGrid: document.getElementById('playersGrid'),
+        playerCountRange: document.getElementById('playerCountRange'),
+        playerCountLabel: document.getElementById('playerCountLabel'),
+        difficultyGroup: document.getElementById('difficultyGroup'),
+        handModeGroup: document.getElementById('handModeGroup'),
+        startBtn: document.getElementById('startBtn'),
+        quitToTitleBtn: document.getElementById('quitToTitleBtn'),
+        decideBtn: document.getElementById('decideBtn'),
+        diffBadge: document.getElementById('diffBadge'),
+        scoreText: document.getElementById('scoreText'),
+        streakText: document.getElementById('streakText'),
+        reactionText: document.getElementById('reactionText'),
+        meterLabel: document.getElementById('meterLabel'),
+        meterPercent: document.getElementById('meterPercent'),
+        meterBar: document.getElementById('meterBar'),
+        calloutOverlay: document.getElementById('calloutOverlay'),
+        calloutText: document.getElementById('calloutText'),
+        headerBestScore: document.getElementById('headerBestScore'),
+        headerBestStreak: document.getElementById('headerBestStreak'),
+        resultBadge: document.getElementById('resultBadge'),
+        newRecordBadge: document.getElementById('newRecordBadge'),
+        resultTitle: document.getElementById('resultTitle'),
+        resultReason: document.getElementById('resultReason'),
+        finalScoreText: document.getElementById('finalScoreText'),
+        finalSuccessText: document.getElementById('finalSuccessText'),
+        finalAvgReactionText: document.getElementById('finalAvgReactionText'),
+        retryBtn: document.getElementById('retryBtn'),
+        shareXBtn: document.getElementById('shareXBtn'),
+        backTitleBtn: document.getElementById('backTitleBtn'),
+        reviewSection: document.getElementById('reviewSection'),
+        reviewSummaryText: document.getElementById('reviewSummaryText'),
+        reviewWinnerBadge: document.getElementById('reviewWinnerBadge'),
+        reviewPlayersGrid: document.getElementById('reviewPlayersGrid'),
+        recordBanner: document.getElementById('recordBanner'),
+        recordBannerText: document.getElementById('recordBannerText'),
+        confettiLayer: document.getElementById('confettiLayer'),
+        scoreRollOverlay: document.getElementById('scoreRollOverlay'),
+        scoreRollValue: document.getElementById('scoreRollValue'),
+      };
+
+      let audioCtx = null;
+      function getAudioCtx() {
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (Ctx) audioCtx = new Ctx();
+          }
+          if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume().catch(() => {});
+          }
+          return audioCtx;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function playTone(freq, duration = 0.12, type = 'sine', volume = 0.08, delay = 0) {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime + delay;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(volume, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        } catch (_) {}
+      }
+
+      function playCallSound(emphasize = false) {
+        playTone(emphasize ? 587.33 : 392.0, emphasize ? 0.22 : 0.12, 'triangle', emphasize ? 0.13 : 0.08);
+        if (emphasize) playTone(880.0, 0.24, 'sine', 0.08, 0.04);
+      }
+
+      function playSuccessFanfare(isRecord = false) {
+        const notes = isRecord ? [523.25, 659.25, 783.99, 1046.5, 1318.5] : [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((n, i) => playTone(n, 0.2, 'triangle', 0.11, i * 0.08));
+      }
+
+      function playFailSound() {
+        playTone(220, 0.18, 'sawtooth', 0.09, 0);
+        playTone(155, 0.28, 'sawtooth', 0.09, 0.14);
+      }
+
+      function loadBestRecord() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return { bestScore: 0, bestStreak: 0 };
+          const parsed = JSON.parse(raw);
+          return {
+            bestScore: Number(parsed.bestScore) || 0,
+            bestStreak: Number(parsed.bestStreak) || 0,
+          };
+        } catch (_) {
+          return { bestScore: 0, bestStreak: 0 };
+        }
+      }
+
+      function saveBestRecord(record) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(record));
+        } catch (_) {}
+      }
+
+      function updateBestRecordUI() {
+        const best = loadBestRecord();
+        els.headerBestScore.textContent = best.bestScore.toLocaleString();
+        els.headerBestStreak.textContent = `${best.bestStreak}回`;
+      }
+
+      function showRecordBanner(score) {
+        els.recordBannerText.textContent = `NEW RECORD! ${score.toLocaleString()}pt 達成！`;
+        els.recordBanner.classList.remove('hidden');
+        spawnConfetti();
+        setTimeout(() => {
+          els.recordBanner.classList.add('hidden');
+        }, 3200);
+      }
+
+      function spawnConfetti() {
+        const colors = ['#f59e0b', '#ec4899', '#10b981', '#6366f1', '#38bdf8', '#facc15'];
+        for (let i = 0; i < 36; i++) {
+          const piece = document.createElement('div');
+          piece.className = 'confetti-piece';
+          piece.style.left = `${Math.random() * 100}%`;
+          piece.style.backgroundColor = colors[i % colors.length];
+          piece.style.animationDuration = `${1.6 + Math.random() * 1.4}s`;
+          piece.style.animationDelay = `${Math.random() * 0.35}s`;
+          els.confettiLayer.appendChild(piece);
+          setTimeout(() => piece.remove(), 3400);
+        }
+      }
+
+      function clearTimers() {
+        state.timers.forEach((id) => clearTimeout(id));
+        state.timers = [];
+        if (state.rafId) {
+          cancelAnimationFrame(state.rafId);
+          state.rafId = null;
+        }
+        if (state.scoreRollRafId) {
+          cancelAnimationFrame(state.scoreRollRafId);
+          state.scoreRollRafId = null;
+        }
+      }
+
+      function schedule(fn, delayMs) {
+        const id = setTimeout(fn, delayMs);
+        state.timers.push(id);
+        return id;
+      }
+
+      function playScoreTick(progress) {
+        const freq = 520 + progress * 680;
+        playTone(freq, 0.045, 'square', 0.035);
+      }
+
+      function runScoreRollOverlay(targetScore) {
+        if (state.scoreRollRafId) {
+          cancelAnimationFrame(state.scoreRollRafId);
+          state.scoreRollRafId = null;
+        }
+        if (targetScore <= 0) {
+          els.scoreRollOverlay.classList.add('hidden');
+          return;
+        }
+
+        els.scoreRollValue.textContent = '0';
+        els.scoreRollOverlay.classList.remove('hidden', 'opacity-0');
+        els.scoreRollOverlay.classList.add('opacity-100');
+
+        const durationMs = 950;
+        const startAt = performance.now();
+        let lastTickStep = -1;
+
+        const step = (now) => {
+          const elapsed = now - startAt;
+          const progress = Math.min(1, elapsed / durationMs);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          const currentVal = Math.round(targetScore * eased);
+          els.scoreRollValue.textContent = currentVal.toLocaleString();
+
+          const tickStep = Math.floor(progress * 10);
+          if (tickStep !== lastTickStep && progress < 1) {
+            lastTickStep = tickStep;
+            playScoreTick(progress);
+          }
+
+          if (progress < 1) {
+            state.scoreRollRafId = requestAnimationFrame(step);
+          } else {
+            els.scoreRollValue.textContent = targetScore.toLocaleString();
+            schedule(() => {
+              els.scoreRollOverlay.classList.remove('opacity-100');
+              els.scoreRollOverlay.classList.add('opacity-0');
+              schedule(() => {
+                els.scoreRollOverlay.classList.add('hidden');
+              }, 300);
+            }, 550);
+          }
+        };
+
+        state.scoreRollRafId = requestAnimationFrame(step);
+      }
+
+      function showCallout(text, durationMs = 500, emphasize = false) {
+        els.calloutText.textContent = text;
+        els.calloutText.className = emphasize
+          ? 'callout-zoom px-9 py-5 rounded-3xl bg-amber-400 text-slate-950 font-black tracking-wider border-4 border-white shadow-2xl text-6xl sm:text-8xl'
+          : 'callout-zoom px-8 py-4 rounded-3xl bg-slate-950/80 text-white font-black tracking-wider border border-white/25 shadow-2xl text-5xl sm:text-7xl';
+        els.calloutOverlay.classList.remove('hidden');
+        playCallSound(emphasize);
+        schedule(() => {
+          if (state.mode === 'result') return;
+          els.calloutOverlay.classList.add('hidden');
+        }, durationMs);
+      }
+
+      function evaluateJanken(hands) {
+        const present = new Set(hands);
+        if (present.size !== 2) {
+          if (present.size === 1) {
+            const only = hands[0];
+            return {
+              isDecided: false,
+              winningHand: null,
+              reason: `全員${HAND_META[only].label}であいこ！`,
+            };
+          }
+          return {
+            isDecided: false,
+            winningHand: null,
+            reason: 'グー・チョキ・パーが揃って3すくみ（あいこ）！',
+          };
+        }
+
+        const [a, b] = Array.from(present);
+        const beats = (x, y) =>
+          (x === 'rock' && y === 'scissors') ||
+          (x === 'scissors' && y === 'paper') ||
+          (x === 'paper' && y === 'rock');
+
+        const winningHand = beats(a, b) ? a : b;
+        const losingHand = winningHand === a ? b : a;
+        const winCount = hands.filter((h) => h === winningHand).length;
+        const loseCount = hands.length - winCount;
+
+        return {
+          isDecided: true,
+          winningHand,
+          reason: `${HAND_META[winningHand].label}（${winCount}人）が${HAND_META[losingHand].label}（${loseCount}人）に勝利！`,
+        };
+      }
+
+      function sampleNormalDecideRound(mean = 4.5, stdDev = 1.8) {
+        const u1 = Math.max(1e-6, Math.random());
+        const u2 = Math.random();
+        const z = Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(2.0 * Math.PI * u2);
+        return Math.max(2, Math.min(11, Math.round(mean + z * stdDev)));
+      }
+
+      function pickRandom(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
+      }
+
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function generateUndecidedHands(count) {
+        const pattern = Math.random();
+        if (count >= 3 && pattern < 0.55) {
+          const [handA, handB, outlier] = shuffleArray(HANDS);
+          const remaining = count - 1;
+          const countA = Math.max(1, Math.floor(remaining / 2) + (Math.random() < 0.5 ? 0 : 1));
+          const safeCountA = Math.min(remaining - 1, Math.max(1, countA));
+          const countB = remaining - safeCountA;
+          return shuffleArray([
+            ...Array(safeCountA).fill(handA),
+            ...Array(countB).fill(handB),
+            outlier,
+          ]);
+        }
+        if (count >= 3 && pattern < 0.8) {
+          const base = shuffleArray(HANDS);
+          const hands = [];
+          for (let i = 0; i < count; i++) hands.push(base[i % 3]);
+          return shuffleArray(hands);
+        }
+        const sameHand = pickRandom(HANDS);
+        return Array.from({ length: count }, () => sameHand);
+      }
+
+      function generateDecidedHands(count) {
+        const [winner, loser] = shuffleArray(HANDS).slice(0, 2);
+        const winnerCount = Math.max(1, Math.min(count - 1, Math.floor(Math.random() * (count - 1)) + 1));
+        return shuffleArray([
+          ...Array(winnerCount).fill(winner),
+          ...Array(count - winnerCount).fill(loser),
+        ]);
+      }
+
+      function generateHandsForRound(count, roundNumber, targetRound) {
+        if (state.handMode === 'random') {
+          return Array.from({ length: count }, () => pickRandom(HANDS));
+        }
+        if (roundNumber >= targetRound) {
+          const decided = generateDecidedHands(count);
+          if (evaluateJanken(decided).isDecided) return decided;
+        }
+        const undecided = generateUndecidedHands(count);
+        if (!evaluateJanken(undecided).isDecided) return undecided;
+        return Array.from({ length: count }, () => HANDS[0]);
+      }
+
+      function getGridClass(count) {
+        if (count <= 3) return 'grid-cols-3';
+        if (count === 4) return 'grid-cols-2 sm:grid-cols-4';
+        if (count <= 6) return 'grid-cols-2 sm:grid-cols-3';
+        if (count <= 8) return 'grid-cols-2 sm:grid-cols-4';
+        if (count <= 9) return 'grid-cols-3 sm:grid-cols-3';
+        return 'grid-cols-4 sm:grid-cols-6';
+      }
+
+      function renderPlayers(animateHands = true) {
+        const count = state.playerCount;
+        els.playersGrid.className = `w-full grid ${getGridClass(count)}`;
+        const isMobile = !window.matchMedia('(min-width: 640px)').matches;
+        const compact = count >= 9 || (isMobile && count >= 6);
+        const ultraCompact = isMobile && count >= 10;
+        const evalRes = state.lastEval;
+
+        els.playersGrid.innerHTML = state.hands
+          .map((hand, idx) => {
+            const profile = PLAYER_PROFILES[idx] || { name: `${idx + 1}番`, avatar: '🧑' };
+            const meta = HAND_META[hand];
+            const hideHands = state.callActive || state.mode === 'intro';
+            const showWinnerHighlight =
+              !hideHands && state.mode === 'result' && evalRes.isDecided && hand === evalRes.winningHand;
+            const speech = state.speechMap[idx];
+
+            const cardTone = hideHands
+              ? 'bg-slate-50 border-slate-200'
+              : showWinnerHighlight
+              ? 'bg-emerald-50/90 border-emerald-300 shadow-sm'
+              : 'bg-white border-slate-200';
+
+            const handContent = hideHands
+              ? `<div class="${ultraCompact ? 'text-xl' : compact ? 'text-2xl sm:text-3xl' : 'text-4xl sm:text-5xl'} text-slate-300 font-black leading-none">？</div>
+                 <div class="${ultraCompact ? 'text-[9px]' : 'text-[11px]'} font-bold text-slate-400 mt-0.5">${state.mode === 'intro' ? '待機中…' : 'ぽん！'}</div>`
+              : `<div class="${ultraCompact ? 'text-2xl' : compact ? 'text-2xl sm:text-4xl lg:text-5xl' : 'text-4xl sm:text-5xl lg:text-6xl'} leading-none ${animateHands ? 'hand-pop' : ''}">${meta.emoji}</div>
+                 <div class="${ultraCompact ? 'text-[9px]' : 'text-[10px] sm:text-xs'} font-black text-slate-600 mt-0.5">${meta.label}</div>`;
+
+            const bubbleHtml = speech
+              ? `<div class="bubble-pop mt-1 px-1.5 py-0.5 rounded-lg bg-amber-300 text-slate-950 font-black ${ultraCompact ? 'text-[9px]' : 'text-[10px] sm:text-xs'} shadow leading-tight">
+                   ${speech}
+                 </div>`
+              : '';
+
+            return `
+              <div class="rounded-2xl border-2 ${cardTone} ${ultraCompact ? 'p-1.5' : compact ? 'p-2 sm:p-3' : 'p-3 sm:p-4'} flex flex-col items-center justify-center text-center transition min-w-0">
+                <div class="flex items-center gap-1 ${ultraCompact ? 'text-[9px]' : compact ? 'text-[10px] sm:text-xs' : 'text-xs'} font-bold text-slate-500 mb-0.5 truncate max-w-full">
+                  <span>${profile.avatar}</span>
+                  <span class="truncate">${profile.name}</span>
+                </div>
+                ${handContent}
+                ${bubbleHtml}
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      function renderReviewHands(evalRes) {
+        const count = state.playerCount;
+        els.reviewPlayersGrid.className = `w-full grid ${getGridClass(count)}`;
+        const isMobile = !window.matchMedia('(min-width: 640px)').matches;
+        const compact = count >= 9 || (isMobile && count >= 6);
+        const ultraCompact = isMobile && count >= 10;
+
+        els.reviewSummaryText.textContent = evalRes.reason;
+        if (evalRes.isDecided && evalRes.winningHand) {
+          const winMeta = HAND_META[evalRes.winningHand];
+          els.reviewWinnerBadge.textContent = `勝ち手: ${winMeta.emoji} ${winMeta.label}`;
+          els.reviewWinnerBadge.className =
+            'px-3 py-1 rounded-full text-xs font-black bg-emerald-100 text-emerald-800 border border-emerald-300';
+        } else {
+          els.reviewWinnerBadge.textContent = '決着なし（あいこ / 3すくみ）';
+          els.reviewWinnerBadge.className =
+            'px-3 py-1 rounded-full text-xs font-black bg-rose-100 text-rose-800 border border-rose-300';
+        }
+
+        els.reviewPlayersGrid.innerHTML = state.hands
+          .map((hand, idx) => {
+            const profile = PLAYER_PROFILES[idx] || { name: `${idx + 1}番`, avatar: '🧑' };
+            const meta = HAND_META[hand];
+            const isWinner = evalRes.isDecided && hand === evalRes.winningHand;
+            const speech = state.speechMap[idx];
+
+            const cardTone = isWinner
+              ? 'bg-emerald-50 border-emerald-400 shadow-sm'
+              : 'bg-slate-50 border-slate-200';
+
+            const speechHtml = speech
+              ? `<div class="mt-1 px-1.5 py-0.5 rounded-lg bg-amber-300 text-slate-950 font-black ${ultraCompact ? 'text-[9px]' : 'text-[10px] sm:text-xs'} leading-tight">
+                   ${speech}
+                 </div>`
+              : '';
+
+            return `
+              <div class="rounded-2xl border-2 ${cardTone} ${ultraCompact ? 'p-1.5' : compact ? 'p-2 sm:p-3' : 'p-3'} flex flex-col items-center justify-center text-center min-w-0">
+                <div class="flex items-center gap-1 ${ultraCompact ? 'text-[9px]' : 'text-[10px] sm:text-xs'} font-bold text-slate-600 mb-0.5 truncate max-w-full">
+                  <span>${profile.avatar}</span>
+                  <span class="truncate">${profile.name}</span>
+                </div>
+                <div class="${ultraCompact ? 'text-xl' : compact ? 'text-2xl sm:text-4xl' : 'text-3xl sm:text-5xl'} leading-none">${meta.emoji}</div>
+                <div class="${ultraCompact ? 'text-[9px]' : 'text-[10px] sm:text-xs'} font-black ${isWinner ? 'text-emerald-700' : 'text-slate-600'} mt-0.5">
+                  ${meta.label}${isWinner ? ' ★' : ''}
+                </div>
+                ${speechHtml}
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      function updateStatusBar() {
+        const modeLabel = state.handMode === 'random' ? '完全ランダム' : '決着つきやすい';
+        els.diffBadge.textContent = `${DIFFICULTIES[state.difficulty].label}・${modeLabel}`;
+        els.scoreText.textContent = state.score.toLocaleString();
+        els.streakText.textContent = `${state.streak}回`;
+      }
+
+      function startMeterLoop() {
+        if (state.rafId) cancelAnimationFrame(state.rafId);
+        const intervalMs = DIFFICULTIES[state.difficulty].intervalMs;
+
+        const tick = () => {
+          if (state.mode !== 'playing') return;
+          const elapsed = performance.now() - state.roundStartAt;
+          const remainRatio = Math.max(0, 1 - elapsed / intervalMs);
+          const pct = Math.round(remainRatio * 100);
+          els.meterBar.style.width = `${pct}%`;
+          els.meterPercent.textContent = `${pct}%`;
+
+          if (elapsed >= intervalMs) {
+            const evalRes = evaluateJanken(state.hands);
+            if (evalRes.isDecided) {
+              state.lastEval = evalRes;
+              finishGame('見逃し！', `決着がついていたのに押し損ねた！（${evalRes.reason}）`, {
+                isClear: false,
+                isTimeout: true,
+                evalRes,
+              });
+              return;
+            }
+            startRound(false);
+            return;
+          }
+
+          state.rafId = requestAnimationFrame(tick);
+        };
+
+        state.rafId = requestAnimationFrame(tick);
+      }
+
+      function startRound(skipCallout = false) {
+        if (state.mode !== 'playing') return;
+        state.roundCount += 1;
+        state.hands = generateHandsForRound(state.playerCount, state.roundCount, state.targetDecideRound);
+        state.speechMap = {};
+        state.lastEval = evaluateJanken(state.hands);
+
+        if (!skipCallout) {
+          state.callActive = true;
+          renderPlayers(false);
+          showCallout('ぽん', 320, false);
+          schedule(() => {
+            if (state.mode !== 'playing') return;
+            state.callActive = false;
+            state.roundStartAt = performance.now();
+            renderPlayers(true);
+            startMeterLoop();
+          }, 260);
+        } else {
+          state.callActive = false;
+          state.roundStartAt = performance.now();
+          renderPlayers(true);
+          startMeterLoop();
+        }
+      }
+
+      function startGame() {
+        clearTimers();
+        getAudioCtx();
+
+        state.mode = 'intro';
+        state.score = 0;
+        state.streak = 0;
+        state.successCount = 0;
+        state.reactionsMs = [];
+        state.roundCount = 0;
+        state.targetDecideRound = sampleNormalDecideRound(4.5, 1.8);
+        state.speechMap = {};
+        state.isNewBestScore = false;
+        state.callActive = true;
+        state.hands = Array.from({ length: state.playerCount }, () => HANDS[0]);
+        state.lastEval = { isDecided: false, winningHand: null, reason: '' };
+
+        els.reactionText.textContent = '--';
+        els.meterLabel.textContent = 'イントロ中…';
+        els.meterPercent.textContent = '100%';
+        els.meterBar.style.width = '100%';
+        updateStatusBar();
+
+        els.titleScreen.classList.add('hidden');
+        els.resultScreen.classList.add('hidden');
+        els.reviewSection.classList.add('hidden');
+        els.gameScreen.classList.remove('hidden');
+
+        renderPlayers(false);
+
+        showCallout('じゃん', 520, false);
+        schedule(() => {
+          if (state.mode !== 'intro') return;
+          showCallout('けん', 520, false);
+        }, 620);
+        schedule(() => {
+          if (state.mode !== 'intro') return;
+          showCallout('ぽん', 700, true);
+        }, 1240);
+        schedule(() => {
+          if (state.mode !== 'intro') return;
+          state.mode = 'playing';
+          els.meterLabel.textContent = '次の手が変わるまで';
+          startRound(true);
+        }, 1960);
+      }
+
+      function finishGame(title, reason, options = {}) {
+        const { isClear = false, isTimeout = false, evalRes = state.lastEval } = options;
+        clearTimers();
+        state.mode = 'result';
+        state.callActive = false;
+        els.calloutOverlay.classList.add('hidden');
+        renderPlayers(false);
+
+        if (isClear) {
+          playSuccessFanfare(state.isNewBestScore);
+        } else {
+          playFailSound();
+          els.arenaCard.classList.remove('shake');
+          void els.arenaCard.offsetWidth;
+          els.arenaCard.classList.add('shake');
+        }
+
+        const best = loadBestRecord();
+        const updatedBestScore = Math.max(best.bestScore, state.score);
+        const updatedBestStreak = Math.max(best.bestStreak, state.streak);
+        const isRecord = state.score > 0 && state.score > best.bestScore;
+        if (isRecord) state.isNewBestScore = true;
+
+        saveBestRecord({ bestScore: updatedBestScore, bestStreak: updatedBestStreak });
+        updateBestRecordUI();
+        if (isRecord) showRecordBanner(state.score);
+
+        els.gameScreen.classList.add('hidden');
+        els.resultScreen.classList.remove('hidden');
+        els.reviewSection.classList.remove('hidden');
+        renderReviewHands(evalRes || evaluateJanken(state.hands));
+
+        if (isClear) {
+          els.resultBadge.textContent = 'CLEAR!';
+          els.resultBadge.className =
+            'inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-black bg-emerald-100 text-emerald-800 mb-3';
+        } else {
+          els.resultBadge.textContent = isTimeout ? 'TIME UP' : 'GAME OVER';
+          els.resultBadge.className =
+            'inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-black bg-rose-100 text-rose-700 mb-3';
+        }
+        els.resultTitle.textContent = title;
+        els.resultReason.textContent = reason;
+        els.newRecordBadge.classList.toggle('hidden', !state.isNewBestScore);
+
+        els.finalScoreText.textContent = state.score.toLocaleString();
+        els.finalSuccessText.textContent = `${state.successCount}回`;
+        runScoreRollOverlay(state.score);
+
+        if (state.reactionsMs.length > 0) {
+          const avgSec = (
+            state.reactionsMs.reduce((a, b) => a + b, 0) /
+            state.reactionsMs.length /
+            1000
+          ).toFixed(2);
+          els.finalAvgReactionText.textContent = `${avgSec}秒`;
+        } else {
+          els.finalAvgReactionText.textContent = '--';
+        }
+
+        const diffLabel = DIFFICULTIES[state.difficulty].label;
+        const modeLabel = state.handMode === 'random' ? '完全ランダム' : '決着つきやすい';
+        const recordTag = state.isNewBestScore ? '👑NEW RECORD! ' : '';
+        const statusTag = isClear ? 'クリア達成！' : '挑戦結果：';
+        const shareText = `${recordTag}${statusTag}「決着を見逃すな！！」で${state.score.toLocaleString()}pt獲得！（${diffLabel}・${modeLabel}・${state.playerCount}人）\nあなたもこちらから挑戦！https://nazokatu.github.io/kettyaku.html`;
+        els.shareXBtn.href = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}`;
+      }
+
+      function handleDecidePress() {
+        if (state.mode !== 'playing') return;
+
+        const reactionMs = Math.max(0, performance.now() - state.roundStartAt);
+        const evalRes = evaluateJanken(state.hands);
+
+        if (!evalRes.isDecided) {
+          state.speechMap = {};
+          state.lastEval = evalRes;
+          finishGame('お手つき！', evalRes.reason, { isClear: false, isTimeout: false, evalRes });
+          return;
+        }
+
+        clearTimers();
+        const diff = DIFFICULTIES[state.difficulty];
+        const speedFactor = Math.max(0.25, 1 - reactionMs / diff.intervalMs);
+        const gained = Math.round(diff.basePoints * speedFactor);
+
+        state.score += gained;
+        state.successCount += 1;
+        state.streak += 1;
+        state.reactionsMs.push(reactionMs);
+        state.lastEval = evalRes;
+
+        const best = loadBestRecord();
+        if (state.score > best.bestScore) {
+          state.isNewBestScore = true;
+          saveBestRecord({
+            bestScore: state.score,
+            bestStreak: Math.max(best.bestStreak, state.streak),
+          });
+          updateBestRecordUI();
+        }
+
+        state.speechMap = {};
+        state.hands.forEach((hand, idx) => {
+          if (hand === evalRes.winningHand && Math.random() < 0.75) {
+            state.speechMap[idx] = WIN_LINES[Math.floor(Math.random() * WIN_LINES.length)];
+          }
+        });
+
+        const secText = (reactionMs / 1000).toFixed(2);
+        els.reactionText.textContent = `${secText}秒`;
+        updateStatusBar();
+
+        finishGame(
+          '決着クリア！！',
+          `${evalRes.reason}（判断タイム ${secText}秒 / +${gained.toLocaleString()}pt）`,
+          { isClear: true, isTimeout: false, evalRes }
+        );
+      }
+
+      els.playerCountRange.addEventListener('input', () => {
+        state.playerCount = Number(els.playerCountRange.value);
+        els.playerCountLabel.textContent = String(state.playerCount);
+      });
+
+      els.difficultyGroup.querySelectorAll('.diff-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const diff = btn.dataset.diff;
+          if (!DIFFICULTIES[diff]) return;
+          state.difficulty = diff;
+          els.difficultyGroup.querySelectorAll('.diff-btn').forEach((b) => {
+            const active = b.dataset.diff === diff;
+            b.className = active
+              ? 'diff-btn rounded-2xl border-2 border-indigo-600 bg-indigo-50 p-3.5 text-left transition cursor-pointer'
+              : 'diff-btn rounded-2xl border-2 border-slate-200 bg-white p-3.5 text-left transition hover:border-indigo-400 cursor-pointer';
+          });
+        });
+      });
+
+      els.handModeGroup.querySelectorAll('.hand-mode-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const mode = btn.dataset.handMode;
+          if (mode !== 'scheduled' && mode !== 'random') return;
+          state.handMode = mode;
+          els.handModeGroup.querySelectorAll('.hand-mode-btn').forEach((b) => {
+            const active = b.dataset.handMode === mode;
+            b.className = active
+              ? 'hand-mode-btn rounded-2xl border-2 border-indigo-600 bg-indigo-50 p-3.5 text-left transition cursor-pointer'
+              : 'hand-mode-btn rounded-2xl border-2 border-slate-200 bg-white p-3.5 text-left transition hover:border-indigo-400 cursor-pointer';
+          });
+        });
+      });
+
+      els.startBtn.addEventListener('click', startGame);
+      els.retryBtn.addEventListener('click', startGame);
+
+      els.quitToTitleBtn.addEventListener('click', () => {
+        clearTimers();
+        state.mode = 'title';
+        state.callActive = false;
+        els.calloutOverlay.classList.add('hidden');
+        els.scoreRollOverlay.classList.add('hidden');
+        els.gameScreen.classList.add('hidden');
+        els.resultScreen.classList.add('hidden');
+        els.reviewSection.classList.add('hidden');
+        els.titleScreen.classList.remove('hidden');
+        updateBestRecordUI();
+      });
+
+      els.backTitleBtn.addEventListener('click', () => {
+        clearTimers();
+        state.mode = 'title';
+        els.scoreRollOverlay.classList.add('hidden');
+        els.resultScreen.classList.add('hidden');
+        els.reviewSection.classList.add('hidden');
+        els.titleScreen.classList.remove('hidden');
+        updateBestRecordUI();
+      });
+
+      els.decideBtn.addEventListener('click', handleDecidePress);
+
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'Space' && state.mode === 'playing') {
+          e.preventDefault();
+          handleDecidePress();
+        }
+      });
+
+      let resizeTimerId = null;
+      window.addEventListener('resize', () => {
+        if (resizeTimerId) clearTimeout(resizeTimerId);
+        resizeTimerId = setTimeout(() => {
+          if (state.mode !== 'title' && state.hands.length > 0) renderPlayers(false);
+          if (state.mode === 'result' && !els.reviewSection.classList.contains('hidden')) {
+            renderReviewHands(state.lastEval);
+          }
+        }, 120);
+      });
+
+      updateBestRecordUI();
+    })();
+  </script>
+</body>
+</html>
