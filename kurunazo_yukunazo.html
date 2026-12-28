@@ -4,18 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>くる謎 ゆく謎｜お正月謎解きゲーム</title>
-  <meta name="description" content="謎解きが物理的に右から「来て」左へ去って「行く」お正月謎解きゲーム！動体視力とひらめきで全八問を解き明かせ！">
+  <meta name="description" content="謎解きが物理的に右から「来て」左へ去って「行く」お正月謎解きゲーム！動体視力とひらめきで全九問を解き明かせ！">
 
   <!-- OGP / X (Twitter) Card 設定 -->
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://nazokatu.github.io/kurunazo_yukunazo.html">
   <meta property="og:title" content="くる謎 ゆく謎｜お正月謎解きゲーム">
-  <meta property="og:description" content="謎解きが物理的に右から『来て』左へ去って『行く』お正月謎解きゲーム！動体視力とひらめきで全八問を解き明かせ！">
+  <meta property="og:description" content="謎解きが物理的に右から『来て』左へ去って『行く』お正月謎解きゲーム！動体視力とひらめきで全九問を解き明かせ！">
   <meta property="og:image" content="https://nazokatu.github.io/%E3%81%8F%E3%82%8B%E8%AC%8E%E3%82%86%E3%81%8F%E8%AC%8E.jpg">
   <meta property="og:site_name" content="くる謎 ゆく謎">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="くる謎 ゆく謎｜お正月謎解きゲーム">
-  <meta name="twitter:description" content="謎解きが物理的に右から『来て』左へ去って『行く』お正月謎解きゲーム！動体視力とひらめきで全八問を解き明かせ！">
+  <meta name="twitter:description" content="謎解きが物理的に右から『来て』左へ去って『行く』お正月謎解きゲーム！動体視力とひらめきで全九問を解き明かせ！">
   <meta name="twitter:image" content="https://nazokatu.github.io/%E3%81%8F%E3%82%8B%E8%AC%8E%E3%82%86%E3%81%8F%E8%AC%8E.jpg">
 
   <!-- 和風・筆感がありつつ可読性の高いフォント (Google Fonts) -->
@@ -675,6 +675,20 @@
       text-shadow: 0 0 2px rgba(0, 184, 212, 0.35);
     }
 
+    .nazo-icon {
+      width: 82%;
+      height: 82%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .nazo-icon svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
     /* 消滅エフェクト（第5問） */
     .vanish-burst {
       position: absolute;
@@ -856,6 +870,14 @@
       margin-bottom: 1.4rem;
     }
 
+    .correct-note {
+      font-size: clamp(0.84rem, 2.6vw, 0.98rem);
+      color: #5a463a;
+      line-height: 1.5;
+      margin-top: -0.9rem;
+      margin-bottom: 1.35rem;
+    }
+
     /* ========================
        4. クリア画面
     ======================== */
@@ -898,7 +920,57 @@
       font-size: clamp(1.1rem, 3.6vw, 1.35rem);
       color: var(--sumi);
       line-height: 1.8;
-      margin-bottom: 1.8rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .clear-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.35rem;
+      margin-bottom: 1.45rem;
+      padding: 0.8rem 0.4rem;
+      background: rgba(255, 252, 244, 0.85);
+      border: 1.5px solid var(--kin);
+      border-radius: 8px;
+      box-shadow: inset 0 1px 4px rgba(139, 98, 52, 0.1);
+    }
+
+    .clear-stat-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.25rem;
+      padding: 0.15rem 0.2rem;
+    }
+
+    .clear-stat-item + .clear-stat-item {
+      border-left: 1px dashed var(--washi-border);
+    }
+
+    .clear-stat-label {
+      font-size: clamp(0.72rem, 2.2vw, 0.84rem);
+      color: #6b5344;
+      white-space: nowrap;
+    }
+
+    .clear-stat-value {
+      font-family: var(--font-brush-bold);
+      font-weight: 800;
+      font-size: clamp(0.95rem, 3vw, 1.22rem);
+      color: var(--shu-dark);
+      line-height: 1.25;
+      white-space: nowrap;
+      text-align: center;
+    }
+
+    .clear-stat-sub {
+      display: block;
+      font-size: clamp(0.62rem, 1.9vw, 0.72rem);
+      font-weight: 700;
+      color: var(--shu);
+      margin-top: 0.08rem;
+      line-height: 1.2;
     }
 
     .clear-actions {
@@ -906,6 +978,21 @@
       flex-direction: column;
       gap: 0.9rem;
       align-items: center;
+    }
+
+    .x-share-wrap {
+      width: min(100%, 340px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .share-encourage {
+      font-size: clamp(0.88rem, 2.7vw, 1.02rem);
+      color: #5a463a;
+      letter-spacing: 0.04em;
+      line-height: 1.4;
     }
 
     .btn-x-share {
@@ -1094,7 +1181,7 @@
       <p class="intro-text">
         くる謎 ゆく謎 はその名の通り謎解きが物理的に右から"来て"左へ去って"行く"謎解きじゃ！　お主の動体視力とひらめきですべての謎に正解し、よい新年を迎えるのじゃ！！
       </p>
-      <div class="intro-count">問題は全部で八問</div>
+      <div class="intro-count">問題は全部で九問</div>
       <div>
         <button type="button" class="btn-wa" id="btn-start-game">いざ、挑戦！</button>
       </div>
@@ -1107,7 +1194,7 @@
   <section id="screen-game" class="screen">
     <!-- 上部ヘッダー -->
     <header class="game-header">
-      <div class="q-counter" id="q-counter">第一問 ／ 全八問</div>
+      <div class="q-counter" id="q-counter">第一問 ／ 全九問</div>
       <div class="progress-dots" id="progress-dots" aria-hidden="true"></div>
     </header>
 
@@ -1122,7 +1209,7 @@
       <!-- 紙が飛ぶレイヤー -->
       <div class="flight-layer" id="flight-layer"></div>
 
-      <!-- 第八問で3回以上「もう一度見る」を押した時の表示 -->
+      <!-- 第九問で3回以上「もう一度見る」を押した時の表示 -->
       <div class="q8-hint-msg" id="q8-hint-msg" role="status" aria-live="polite">…何も 来ん のぉ</div>
 
       <!-- 右側パネル：くる -->
@@ -1161,6 +1248,7 @@
     <div class="washi-card correct-modal">
       <div class="hanamaru">◎ 正解！</div>
       <div class="correct-answer-display" id="correct-answer-display">答え：急須</div>
+      <div class="correct-note" id="correct-note" style="display: none;"></div>
       <button type="button" class="btn-wa" id="btn-next-q">次の謎へ ▶</button>
     </div>
   </div>
@@ -1176,16 +1264,33 @@
         見事な動体視力とひらめきじゃ！<br>
         どうか幸多き、よい新年を迎えるのじゃ🎍✨
       </p>
+      <div class="clear-stats" aria-label="クリア記録">
+        <div class="clear-stat-item">
+          <span class="clear-stat-label">クリア時間</span>
+          <span class="clear-stat-value" id="stat-clear-time">0秒</span>
+        </div>
+        <div class="clear-stat-item">
+          <span class="clear-stat-label">もう一度見た</span>
+          <span class="clear-stat-value" id="stat-replay-count">0回</span>
+        </div>
+        <div class="clear-stat-item">
+          <span class="clear-stat-label">ミス回数</span>
+          <span class="clear-stat-value" id="stat-wrong-count">0回</span>
+        </div>
+      </div>
       <div class="clear-actions">
-        <a
-          id="btn-x-share"
-          class="btn-x-share"
-          href="#"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <span>𝕏</span><span>クリアをポストする</span>
-        </a>
+        <div class="x-share-wrap">
+          <p class="share-encourage">感想を書いてくれたら嬉しいです</p>
+          <a
+            id="btn-x-share"
+            class="btn-x-share"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span>𝕏</span><span>クリアをポストする</span>
+          </a>
+        </div>
         <button type="button" class="btn-wa btn-wa-sub btn-restart" id="btn-restart">もう一度最初から遊ぶ</button>
       </div>
     </div>
@@ -1201,10 +1306,96 @@
       const FLY_DIRECTION = 'rtl';
 
       const GAME_URL = 'https://nazokatu.github.io/kurunazo_yukunazo.html';
-      const KANJI_NUMS = ['一', '二', '三', '四', '五', '六', '七', '八'];
+      const KANJI_NUMS = ['一', '二', '三', '四', '五', '六', '七', '八', '九'];
+
+      // 第七問用イラスト（インラインSVG・環境依存なし）
+      const ICONS = {
+        rabbit: `<svg viewBox="0 0 100 100" aria-hidden="true">
+          <ellipse cx="34" cy="30" rx="11" ry="25" transform="rotate(-10 34 30)" fill="#ffffff" stroke="#3a281e" stroke-width="4"/>
+          <ellipse cx="34" cy="31" rx="6" ry="17" transform="rotate(-10 34 31)" fill="#f7a8b8"/>
+          <ellipse cx="66" cy="30" rx="11" ry="25" transform="rotate(10 66 30)" fill="#ffffff" stroke="#3a281e" stroke-width="4"/>
+          <ellipse cx="66" cy="31" rx="6" ry="17" transform="rotate(10 66 31)" fill="#f7a8b8"/>
+          <ellipse cx="50" cy="64" rx="30" ry="25" fill="#ffffff" stroke="#3a281e" stroke-width="4"/>
+          <ellipse cx="30" cy="68" rx="6" ry="4" fill="#ffc2cf" opacity="0.85"/>
+          <ellipse cx="70" cy="68" rx="6" ry="4" fill="#ffc2cf" opacity="0.85"/>
+          <circle cx="38" cy="60" r="4.5" fill="#2c1d16"/>
+          <circle cx="39.5" cy="58.5" r="1.6" fill="#ffffff"/>
+          <circle cx="62" cy="60" r="4.5" fill="#2c1d16"/>
+          <circle cx="63.5" cy="58.5" r="1.6" fill="#ffffff"/>
+          <ellipse cx="50" cy="67.5" rx="4.2" ry="3.1" fill="#eb7892"/>
+          <path d="M50,70.5 L50,74 M43,75.5 Q46.5,80 50,74 Q53.5,80 57,75.5" fill="none" stroke="#3a281e" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>`,
+        snake: `<svg viewBox="0 0 100 100" aria-hidden="true">
+          <path d="M29,31 L12,31 M18,31 L10,24 M18,31 L10,38" fill="none" stroke="#d93025" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M44,30 C70,30 74,47 49,55 C27,63 28,79 56,80 C69,80 77,77 80,72" fill="none" stroke="#1d3b1e" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M44,30 C70,30 74,47 49,55 C27,63 28,79 56,80 C69,80 77,77 80,72" fill="none" stroke="#56b349" stroke-width="13.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M44,30 C70,30 74,47 49,55 C27,63 28,79 56,80 C69,80 77,77 80,72" fill="none" stroke="#a6e37f" stroke-width="4.8" stroke-dasharray="4 10" stroke-linecap="round"/>
+          <ellipse cx="44" cy="29" rx="19" ry="15" fill="#56b349" stroke="#1d3b1e" stroke-width="4"/>
+          <circle cx="36" cy="25" r="4.3" fill="#ffffff" stroke="#1d3b1e" stroke-width="2"/>
+          <circle cx="35" cy="25" r="2.3" fill="#1b1412"/>
+          <circle cx="49" cy="24" r="4.8" fill="#ffffff" stroke="#1d3b1e" stroke-width="2"/>
+          <circle cx="47.5" cy="24" r="2.6" fill="#1b1412"/>
+          <circle cx="32" cy="32" r="1.4" fill="#1d3b1e"/>
+          <path d="M27,32 Q36,38 45,34" fill="none" stroke="#1d3b1e" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>`,
+        mouse: `<svg viewBox="0 0 100 100" aria-hidden="true">
+          <circle cx="28" cy="34" r="17" fill="#9ea6ad" stroke="#2d3136" stroke-width="4"/>
+          <circle cx="29" cy="35" r="10.5" fill="#f7a6b6"/>
+          <circle cx="72" cy="34" r="17" fill="#9ea6ad" stroke="#2d3136" stroke-width="4"/>
+          <circle cx="71" cy="35" r="10.5" fill="#f7a6b6"/>
+          <path d="M23,56 C23,37 77,37 77,56 C77,73 61,85 50,85 C39,85 23,73 23,56 Z" fill="#a8b0b8" stroke="#2d3136" stroke-width="4" stroke-linejoin="round"/>
+          <circle cx="38" cy="59" r="4.2" fill="#1e1b18"/>
+          <circle cx="39.3" cy="57.5" r="1.4" fill="#ffffff"/>
+          <circle cx="62" cy="59" r="4.2" fill="#1e1b18"/>
+          <circle cx="63.3" cy="57.5" r="1.4" fill="#ffffff"/>
+          <path d="M30,68 L10,63 M30,72 L9,72 M30,76 L11,80" fill="none" stroke="#2d3136" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M70,68 L90,63 M70,72 L91,72 M70,76 L89,80" fill="none" stroke="#2d3136" stroke-width="2.6" stroke-linecap="round"/>
+          <ellipse cx="50" cy="71" rx="6.5" ry="5" fill="#eb758f" stroke="#2d3136" stroke-width="2.6"/>
+          <ellipse cx="48" cy="69.2" rx="2" ry="1.2" fill="#ffd9e2"/>
+          <path d="M44,79.5 Q50,82.5 56,79.5" fill="none" stroke="#2d3136" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>`,
+        dragon: `<svg viewBox="0 0 100 100" aria-hidden="true">
+          <path d="M16,46 Q7,31 22,29 Q17,15 35,25 Q50,13 65,25 Q83,15 78,29 Q93,31 84,46 Q94,60 77,65 Q81,79 65,77 Q50,89 35,77 Q19,79 23,65 Q6,60 16,46 Z" fill="#f0a828" stroke="#4a1610" stroke-width="3.5" stroke-linejoin="round"/>
+          <path d="M36,32 L28,12 M31,19 L20,15 M32,22 L38,14 M64,32 L72,12 M69,19 L80,15 M68,22 L62,14" fill="none" stroke="#4a1610" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M36,32 L28,12 M31,19 L20,15 M32,22 L38,14 M64,32 L72,12 M69,19 L80,15 M68,22 L62,14" fill="none" stroke="#ffd54f" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M27,48 C27,31 73,31 73,48 C73,63 67,74 50,74 C33,74 27,63 27,48 Z" fill="#d93829" stroke="#4a1610" stroke-width="4"/>
+          <path d="M29,43 Q39,37 46,44 M71,43 Q61,37 54,44" fill="none" stroke="#ffd54f" stroke-width="4.4" stroke-linecap="round"/>
+          <ellipse cx="38" cy="49" rx="5.5" ry="4.5" fill="#ffffff" stroke="#4a1610" stroke-width="2.2"/>
+          <circle cx="39" cy="49" r="2.6" fill="#2b1410"/>
+          <ellipse cx="62" cy="49" rx="5.5" ry="4.5" fill="#ffffff" stroke="#4a1610" stroke-width="2.2"/>
+          <circle cx="61" cy="49" r="2.6" fill="#2b1410"/>
+          <ellipse cx="50" cy="63" rx="22" ry="11" fill="#e85838" stroke="#4a1610" stroke-width="3.6"/>
+          <ellipse cx="42" cy="60" rx="3" ry="2.2" fill="#4a1610"/>
+          <ellipse cx="58" cy="60" rx="3" ry="2.2" fill="#4a1610"/>
+          <path d="M35,68 Q50,79 65,68 Q50,72 35,68 Z" fill="#4a1610"/>
+          <polygon points="37,68 41,78 45,70" fill="#ffffff" stroke="#4a1610" stroke-width="1.5" stroke-linejoin="round"/>
+          <polygon points="63,68 59,78 55,70" fill="#ffffff" stroke="#4a1610" stroke-width="1.5" stroke-linejoin="round"/>
+          <path d="M31,64 C17,65 11,55 13,46 M69,64 C83,65 89,55 87,46" fill="none" stroke="#4a1610" stroke-width="6.5" stroke-linecap="round"/>
+          <path d="M31,64 C17,65 11,55 13,46 M69,64 C83,65 89,55 87,46" fill="none" stroke="#ffd54f" stroke-width="3.2" stroke-linecap="round"/>
+        </svg>`,
+        boar: `<svg viewBox="0 0 100 100" aria-hidden="true">
+          <path d="M32,34 L37,16 L44,28 L50,12 L56,28 L63,16 L68,34 Z" fill="#3a2315" stroke="#24150c" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M22,42 L15,24 L35,31 Z" fill="#6d4329" stroke="#24150c" stroke-width="3.6" stroke-linejoin="round"/>
+          <path d="M78,42 L85,24 L65,31 Z" fill="#6d4329" stroke="#24150c" stroke-width="3.6" stroke-linejoin="round"/>
+          <ellipse cx="50" cy="57" rx="33" ry="27" fill="#7c4d30" stroke="#24150c" stroke-width="4"/>
+          <path d="M28,45 L42,49 M72,45 L58,49" fill="none" stroke="#24150c" stroke-width="3.2" stroke-linecap="round"/>
+          <circle cx="35" cy="54" r="4" fill="#1e130c"/>
+          <circle cx="36" cy="52.6" r="1.4" fill="#ffffff"/>
+          <circle cx="65" cy="54" r="4" fill="#1e130c"/>
+          <circle cx="66" cy="52.6" r="1.4" fill="#ffffff"/>
+          <ellipse cx="50" cy="67" rx="17" ry="12" fill="#d9a888" stroke="#24150c" stroke-width="3.6"/>
+          <ellipse cx="44" cy="67" rx="3.2" ry="4.5" fill="#3a2315"/>
+          <ellipse cx="56" cy="67" rx="3.2" ry="4.5" fill="#3a2315"/>
+          <path d="M35,71 Q20,69 18,54 Q26,62 36,66 Z" fill="#fffdf5" stroke="#24150c" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M65,71 Q80,69 82,54 Q74,62 64,66 Z" fill="#fffdf5" stroke="#24150c" stroke-width="3" stroke-linejoin="round"/>
+        </svg>`,
+        arrowRight: `<svg viewBox="0 0 100 100" aria-hidden="true">
+          <path d="M12,35 L56,35 L56,16 L88,50 L56,84 L56,65 L12,65 Z" fill="#221d1a" stroke="#14100e" stroke-width="3" stroke-linejoin="round"/>
+        </svg>`
+      };
 
       // ==========================================================
-      // 全八問の定義
+      // 全九問の定義
       // ==========================================================
       const QUESTIONS = [
         {
@@ -1272,6 +1463,32 @@
         },
         {
           id: 7,
+          question: 'ハテナに当てはまる言葉が何か答えるのじゃ！',
+          displayAnswer: 'ネタツイ',
+          note: '※ネタの（笑いをとる目的の）ツイートのこと。',
+          answers: ['ネタツイ', 'ねたつい'],
+          type: 'multi',
+          // 前半4枚（うさぎ・蛇・➡・海）→ 間隔 → 後半8枚（ネズミ・竜・イノシシ・➡・？・？・？・？）
+          items: [
+            { icon: 'rabbit' },
+            { icon: 'snake' },
+            { icon: 'arrowRight' },
+            { text: '海', gapAfterMs: 850 },
+            { icon: 'mouse' },
+            { icon: 'dragon' },
+            { icon: 'boar' },
+            { icon: 'arrowRight' },
+            { text: '？' },
+            { text: '？' },
+            { text: '？' },
+            { text: '？' }
+          ],
+          intervalMs: 290,
+          durationMs: 1100,
+          steadyArc: true
+        },
+        {
+          id: 8,
           question: 'これが表しているのは何か答えるのじゃ！',
           displayAnswer: '占い',
           answers: ['占い', 'うらない', '裏ない', '裏無い', 'うら無い', '占ない'],
@@ -1280,7 +1497,7 @@
           durationMs: 1220
         },
         {
-          id: 8,
+          id: 9,
           question: 'これが表している動物が何か答えるのじゃ！　ヒント：鳴き声',
           displayAnswer: '狐',
           answers: ['狐', 'きつね'],
@@ -1315,8 +1532,12 @@
 
       const correctOverlay = document.getElementById('correct-overlay');
       const correctAnswerDisplay = document.getElementById('correct-answer-display');
+      const correctNote = document.getElementById('correct-note');
       const btnNextQ = document.getElementById('btn-next-q');
 
+      const statClearTime = document.getElementById('stat-clear-time');
+      const statReplayCount = document.getElementById('stat-replay-count');
+      const statWrongCount = document.getElementById('stat-wrong-count');
       const btnXShare = document.getElementById('btn-x-share');
       const btnRestart = document.getElementById('btn-restart');
 
@@ -1325,6 +1546,10 @@
       // ==========================================================
       let currentIndex = 0;
       let q8ReplayCount = 0;
+      let gameStartTime = 0;
+      let gameEndTime = 0;
+      let totalReplayCount = 0;
+      let totalWrongCount = 0;
       let activeRafIds = [];
       let activeTimers = [];
       let soundEnabled = true;
@@ -1490,6 +1715,7 @@
       function launchPaper(options) {
         const {
           text = '',
+          icon = null,
           durationMs = 950,
           isCyan = false,
           fastSpin = false,
@@ -1512,12 +1738,19 @@
         // 表面
         const frontFace = document.createElement('div');
         frontFace.className = 'nazo-face front';
-        const charEl = document.createElement('div');
-        charEl.className = 'nazo-char';
-        if (text.length >= 2) charEl.classList.add('small-text');
-        if (isCyan) charEl.classList.add('cyan-text');
-        charEl.textContent = text;
-        frontFace.appendChild(charEl);
+        if (icon && ICONS[icon]) {
+          const iconEl = document.createElement('div');
+          iconEl.className = 'nazo-icon';
+          iconEl.innerHTML = ICONS[icon];
+          frontFace.appendChild(iconEl);
+        } else {
+          const charEl = document.createElement('div');
+          charEl.className = 'nazo-char';
+          if (text.length >= 2) charEl.classList.add('small-text');
+          if (isCyan) charEl.classList.add('cyan-text');
+          charEl.textContent = text;
+          frontFace.appendChild(charEl);
+        }
 
         // 裏面（白紙）
         const backFace = document.createElement('div');
@@ -1651,20 +1884,26 @@
 
         if (q.type === 'multi') {
           let delay = 80;
-          q.items.forEach((char, idx) => {
+          q.items.forEach((item, idx) => {
+            const isObj = typeof item === 'object' && item !== null;
+            const char = isObj ? (item.text || '') : item;
+            const icon = isObj ? (item.icon || null) : null;
+            const gapAfterMs = isObj ? (item.gapAfterMs || 0) : 0;
+
             const timerId = setTimeout(() => {
-              // 重なりすぎて枚数が分からなくならないよう、わずかに高さを散らす
-              const yOffset = ((idx % 3) - 1) * 16 + (Math.random() * 8 - 4);
-              const arcVariance = ((idx % 2) === 0 ? 12 : -10);
+              // 重なりすぎて枚数が分からなくならないよう、わずかに高さを散らす（steadyArc時は一定軌道）
+              const yOffset = q.steadyArc ? 0 : ((idx % 3) - 1) * 16 + (Math.random() * 8 - 4);
+              const arcVariance = q.steadyArc ? 0 : ((idx % 2) === 0 ? 12 : -10);
               launchPaper({
                 text: char,
+                icon,
                 durationMs: q.durationMs,
                 yOffset,
                 arcVariance
               });
             }, delay);
             activeTimers.push(timerId);
-            delay += q.intervalMs + (idx === 0 && q.firstGapBonusMs ? q.firstGapBonusMs : 0);
+            delay += q.intervalMs + (idx === 0 && q.firstGapBonusMs ? q.firstGapBonusMs : 0) + gapAfterMs;
           });
           return;
         }
@@ -1737,7 +1976,7 @@
         q8HintMsg.classList.remove('show');
         const q = QUESTIONS[currentIndex];
 
-        qCounter.textContent = `第${KANJI_NUMS[currentIndex]}問 ／ 全八問`;
+        qCounter.textContent = `第${KANJI_NUMS[currentIndex]}問 ／ 全九問`;
         questionText.textContent = q.question;
         answerInput.value = '';
         feedbackMsg.textContent = '';
@@ -1772,15 +2011,55 @@
       }
 
       // ==========================================================
+      // 経過時間のフォーマット・ゲーム開始処理
+      // ==========================================================
+      function formatDuration(ms) {
+        const totalSec = Math.max(0, Math.floor(ms / 1000));
+        const hours = Math.floor(totalSec / 3600);
+        const mins = Math.floor((totalSec % 3600) / 60);
+        const secs = totalSec % 60;
+        if (hours > 0) return `${hours}時間${mins}分${secs}秒`;
+        if (mins > 0) return `${mins}分${secs}秒`;
+        return `${secs}秒`;
+      }
+
+      function startNewRun() {
+        gameStartTime = performance.now();
+        gameEndTime = 0;
+        totalReplayCount = 0;
+        totalWrongCount = 0;
+        showScreen(screenGame);
+        loadQuestion(0);
+      }
+
+      // ==========================================================
       // クリア画面のセットアップ（XポストURL生成）
       // ==========================================================
       function showClearScreen() {
         clearFlightAnimations();
+        const elapsedMs = gameStartTime > 0
+          ? Math.max(0, (gameEndTime || performance.now()) - gameStartTime)
+          : 0;
+        const clearTimeText = formatDuration(elapsedMs);
+        const wrongText = totalWrongCount === 0 ? '0回（ノーミス）' : `${totalWrongCount}回`;
+
+        statClearTime.textContent = clearTimeText;
+        statReplayCount.textContent = `${totalReplayCount}回`;
+        if (totalWrongCount === 0) {
+          statWrongCount.innerHTML = '0回<span class="clear-stat-sub">ノーミス</span>';
+        } else {
+          statWrongCount.textContent = wrongText;
+        }
+
         const tweetText =
-          `お正月謎解き「くる謎 ゆく謎」全八問を解き明かしたぞ！🎍✨\n` +
+          `お正月謎解き「くる謎 ゆく謎」全九問を解き明かしたぞ！🎍\n` +
+          `クリア時間：${clearTimeText}\n` +
+          `もう一度見た回数：${totalReplayCount}回\n` +
+          `ミス回数：${wrongText}\n` +
           `あなたもこのリンクから挑戦！\n` +
           `${GAME_URL}\n` +
-          `#くる謎ゆく謎`;
+          `制作：@Nazo_katu\n` +
+          `#くる謎ゆく謎 #正月 #謎解き`;
 
         btnXShare.href = `https://x.com/intent/tweet?text=${encodeURIComponent(tweetText)}`;
         showScreen(screenClear);
@@ -1811,8 +2090,7 @@
       btnStartGame.addEventListener('click', () => {
         initAudio();
         playTone(659.25, 0.22, 'triangle', 0.12);
-        showScreen(screenGame);
-        loadQuestion(0);
+        startNewRun();
       });
 
       // クレジットリンクのタップがスタート画面のクリックに伝播しないようにする
@@ -1823,10 +2101,11 @@
       // 「もう一度見る」ボタン
       btnReplay.addEventListener('click', () => {
         initAudio();
+        totalReplayCount += 1;
         feedbackMsg.textContent = '';
         playCurrentQuestionAnimation();
 
-        if (QUESTIONS[currentIndex] && QUESTIONS[currentIndex].id === 8) {
+        if (QUESTIONS[currentIndex] && QUESTIONS[currentIndex].type === 'none') {
           q8ReplayCount += 1;
           if (q8ReplayCount >= 3 && !q8HintMsg.classList.contains('show')) {
             q8HintMsg.classList.add('show');
@@ -1848,16 +2127,27 @@
 
         const q = QUESTIONS[currentIndex];
         if (isCorrectAnswer(raw, q)) {
+          if (currentIndex === QUESTIONS.length - 1 && gameEndTime === 0) {
+            gameEndTime = performance.now();
+          }
           playCorrectSound();
           feedbackMsg.textContent = '';
           answerInput.blur();
           correctAnswerDisplay.textContent = `答え：「${q.displayAnswer}」`;
+          if (q.note) {
+            correctNote.textContent = q.note;
+            correctNote.style.display = 'block';
+          } else {
+            correctNote.textContent = '';
+            correctNote.style.display = 'none';
+          }
           btnNextQ.textContent = (currentIndex === QUESTIONS.length - 1)
             ? '結果を見る ▶'
             : '次の謎へ ▶';
           correctOverlay.classList.add('show');
           btnNextQ.focus();
         } else {
+          totalWrongCount += 1;
           playWrongSound();
           feedbackMsg.textContent = 'うーむ、違うようじゃ…もう一度見て考えてみるのじゃ！';
           answerInput.classList.remove('shake');
@@ -1879,8 +2169,7 @@
       // 最初からもう一度遊ぶ
       btnRestart.addEventListener('click', () => {
         initAudio();
-        showScreen(screenGame);
-        loadQuestion(0);
+        startNewRun();
       });
 
       // 初期化：桜の花びらを準備
