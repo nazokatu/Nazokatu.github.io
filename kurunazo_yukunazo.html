@@ -1,0 +1,1891 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>くる謎 ゆく謎｜お正月謎解きゲーム</title>
+  <meta name="description" content="謎解きが物理的に右から「来て」左へ去って「行く」お正月謎解きゲーム！動体視力とひらめきで全八問を解き明かせ！">
+
+  <!-- OGP / X (Twitter) Card 設定 -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://nazokatu.github.io/kurunazo_yukunazo.html">
+  <meta property="og:title" content="くる謎 ゆく謎｜お正月謎解きゲーム">
+  <meta property="og:description" content="謎解きが物理的に右から『来て』左へ去って『行く』お正月謎解きゲーム！動体視力とひらめきで全八問を解き明かせ！">
+  <meta property="og:image" content="https://nazokatu.github.io/%E3%81%8F%E3%82%8B%E8%AC%8E%E3%82%86%E3%81%8F%E8%AC%8E.jpg">
+  <meta property="og:site_name" content="くる謎 ゆく謎">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="くる謎 ゆく謎｜お正月謎解きゲーム">
+  <meta name="twitter:description" content="謎解きが物理的に右から『来て』左へ去って『行く』お正月謎解きゲーム！動体視力とひらめきで全八問を解き明かせ！">
+  <meta name="twitter:image" content="https://nazokatu.github.io/%E3%81%8F%E3%82%8B%E8%AC%8E%E3%82%86%E3%81%8F%E8%AC%8E.jpg">
+
+  <!-- 和風・筆感がありつつ可読性の高いフォント (Google Fonts) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kaisei+Tokumin:wght@500;700;800&family=Shippori+Mincho:wght@500;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --font-brush: 'Kaisei Tokumin', 'Shippori Mincho', '游明朝', 'Yu Mincho', 'Hiragino Mincho ProN', serif;
+      --font-brush-bold: 'Kaisei Tokumin', 'Shippori Mincho', '游明朝', 'Yu Mincho', 'Hiragino Mincho ProN', serif;
+      --shu: #b8292f;       /* 朱色 */
+      --shu-dark: #8c1c21;
+      --kin: #d4a644;       /* 金色 */
+      --kin-light: #f5df98;
+      --sumi: #221d1a;      /* 墨色 */
+      --washi: #faf4e6;     /* 和紙 */
+      --washi-border: #cbb793;
+      --wood-bg: #6d472a;
+      --wood-dark: #452915;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-brush);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100dvh;
+      background-color: #1c1412;
+      color: var(--sumi);
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    button, input {
+      font-family: var(--font-brush);
+    }
+
+    /* ========================
+       画面共通管理
+    ======================== */
+    .screen {
+      display: none;
+      width: 100%;
+      min-height: 100dvh;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .screen.active {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ========================
+       1. スタート画面
+    ======================== */
+    #screen-start {
+      background: radial-gradient(circle at center, #3b1c1a 0%, #140b0a 100%);
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .start-wrapper {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .start-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      max-width: 100%;
+      max-height: 100dvh;
+      filter: drop-shadow(0 0 28px rgba(0, 0, 0, 0.7));
+    }
+
+    /* 画像が見つからない場合のフォールバック表示 */
+    .start-fallback {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+      color: var(--washi);
+      background: linear-gradient(180deg, #b8292f 0%, #f2c97d 60%, #faf4e6 100%);
+      width: 100%;
+      height: 100%;
+    }
+    .start-fallback h1 {
+      font-family: var(--font-brush-bold);
+      font-weight: 800;
+      font-size: clamp(3rem, 12vw, 6rem);
+      color: #1f1614;
+      text-shadow: 0 3px 10px rgba(255,255,255,0.8);
+      letter-spacing: 0.12em;
+    }
+
+    .tap-prompt {
+      position: absolute;
+      bottom: clamp(46px, 7vh, 58px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(24, 15, 13, 0.78);
+      color: var(--kin-light);
+      border: 2px solid var(--kin);
+      padding: 0.65rem 1.8rem;
+      border-radius: 999px;
+      font-size: clamp(1.1rem, 3.8vw, 1.5rem);
+      letter-spacing: 0.15em;
+      white-space: nowrap;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+      animation: pulseTap 1.9s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes pulseTap {
+      0%, 100% { opacity: 0.95; transform: translateX(-50%) scale(1); }
+      50% { opacity: 0.45; transform: translateX(-50%) scale(0.96); }
+    }
+
+    /* ========================
+       屋外のお正月背景（富士山・初日の出・桜）
+    ======================== */
+    .outdoor-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      background: linear-gradient(
+        180deg,
+        #79b4d9 0%,
+        #b8d8eb 32%,
+        #f7dfc4 62%,
+        #f5be8e 82%,
+        #d7e3c5 100%
+      );
+      pointer-events: none;
+    }
+
+    /* 初日の出 */
+    .sun-container {
+      position: absolute;
+      left: 50%;
+      bottom: 24%;
+      transform: translateX(-50%);
+      width: clamp(180px, 34vw, 320px);
+      height: clamp(180px, 34vw, 320px);
+      z-index: 1;
+    }
+
+    .sun-rays {
+      position: absolute;
+      inset: -45%;
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(255, 224, 130, 0.28) 0deg 10deg,
+        transparent 10deg 22.5deg
+      );
+      border-radius: 50%;
+      animation: spinSlow 60s linear infinite;
+    }
+
+    .sun-disc {
+      position: absolute;
+      inset: 14%;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff3c4 0%, #ff7a45 55%, #d93829 100%);
+      box-shadow: 0 0 60px rgba(255, 138, 76, 0.65);
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* 富士山＆遠景SVG */
+    .fuji-svg {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: max(100%, 900px);
+      height: auto;
+      max-height: 62vh;
+      z-index: 2;
+    }
+
+    /* 桜の枝（左右上部） */
+    .sakura-branch {
+      position: absolute;
+      top: -10px;
+      z-index: 3;
+      width: clamp(160px, 32vw, 340px);
+      height: auto;
+      opacity: 0.92;
+      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.12));
+    }
+    .sakura-branch.left { left: -12px; }
+    .sakura-branch.right { right: -12px; transform: scaleX(-1); }
+
+    /* 舞い散る桜の花びら */
+    .petals-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .petal {
+      position: absolute;
+      top: -10%;
+      background: radial-gradient(circle at 30% 30%, #fff0f5, #ffb7c5 65%, #f28ca6 100%);
+      border-radius: 150% 0 150% 0;
+      opacity: 0.82;
+      animation: fallPetal linear infinite;
+    }
+
+    @keyframes fallPetal {
+      0% {
+        transform: translate3d(0, -10vh, 0) rotate(0deg) rotateX(0deg);
+        opacity: 0;
+      }
+      10% { opacity: 0.85; }
+      90% { opacity: 0.85; }
+      100% {
+        transform: translate3d(-22vw, 110vh, 0) rotate(540deg) rotateX(360deg);
+        opacity: 0;
+      }
+    }
+
+    /* 音声切替ボタン */
+    .sound-toggle {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      z-index: 50;
+      background: rgba(250, 244, 230, 0.9);
+      border: 2px solid var(--shu);
+      color: var(--sumi);
+      border-radius: 999px;
+      padding: 0.35rem 0.85rem;
+      font-size: 0.95rem;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+      transition: transform 0.15s ease;
+      display: none;
+    }
+    .sound-toggle.visible { display: inline-flex; align-items: center; gap: 0.3rem; }
+    .sound-toggle:active { transform: scale(0.95); }
+
+    /* 制作者クレジット（全画面で常時表示） */
+    .creator-credit {
+      position: fixed;
+      bottom: 8px;
+      right: 10px;
+      z-index: 70;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.28rem 0.72rem;
+      background: rgba(250, 244, 230, 0.92);
+      border: 1.5px solid var(--shu);
+      border-radius: 999px;
+      color: var(--sumi);
+      text-decoration: none;
+      font-size: clamp(0.75rem, 2.3vw, 0.88rem);
+      font-weight: 700;
+      line-height: 1.2;
+      white-space: nowrap;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22);
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+    .creator-credit:hover { filter: brightness(1.04); }
+    .creator-credit:active { transform: scale(0.96); }
+    .creator-credit .credit-handle {
+      color: var(--shu-dark);
+    }
+
+    /* 第8問：3回以上リプレイ時の表示 */
+    .q8-hint-msg {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 18;
+      display: none;
+      padding: 0.45rem 1.35rem;
+      background: rgba(250, 244, 230, 0.92);
+      border: 2px solid var(--shu);
+      border-radius: 999px;
+      color: var(--sumi);
+      font-family: var(--font-brush-bold);
+      font-weight: 700;
+      font-size: clamp(1.15rem, 3.8vw, 1.55rem);
+      letter-spacing: 0.12em;
+      white-space: nowrap;
+      box-shadow: 0 6px 18px rgba(34, 20, 12, 0.25);
+      pointer-events: none;
+    }
+    .q8-hint-msg.show {
+      display: block;
+      animation: fadeUpCenter 0.45s ease-out;
+    }
+    @keyframes fadeUpCenter {
+      from { opacity: 0; transform: translate(-50%, -40%); }
+      to { opacity: 1; transform: translate(-50%, -50%); }
+    }
+
+    /* ========================
+       和紙カード共通スタイル
+    ======================== */
+    .washi-card {
+      position: relative;
+      z-index: 10;
+      background: var(--washi);
+      background-image:
+        radial-gradient(rgba(184, 154, 110, 0.13) 1px, transparent 0),
+        linear-gradient(180deg, rgba(255,255,255,0.65), rgba(242,231,208,0.85));
+      background-size: 16px 16px, 100% 100%;
+      border: 3px solid var(--shu);
+      box-shadow:
+        0 0 0 4px var(--washi),
+        0 0 0 6px var(--kin),
+        0 14px 36px rgba(34, 20, 12, 0.32);
+      border-radius: 8px;
+    }
+
+    /* 和風ボタン */
+    .btn-wa {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.7rem 1.8rem;
+      font-size: clamp(1.1rem, 3.6vw, 1.35rem);
+      font-family: var(--font-brush-bold);
+      font-weight: 700;
+      color: #fffaf0;
+      background: linear-gradient(180deg, #cf353c 0%, var(--shu) 55%, var(--shu-dark) 100%);
+      border: 2px solid var(--kin);
+      border-radius: 8px;
+      cursor: pointer;
+      letter-spacing: 0.12em;
+      box-shadow: 0 5px 14px rgba(105, 19, 23, 0.35), inset 0 1px 0 rgba(255,255,255,0.3);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+    }
+    .btn-wa:hover { filter: brightness(1.07); }
+    .btn-wa:active {
+      transform: translateY(2px) scale(0.98);
+      box-shadow: 0 2px 6px rgba(105, 19, 23, 0.35);
+    }
+
+    .btn-wa-sub {
+      background: linear-gradient(180deg, #4b3d35 0%, #2d231e 100%);
+      border-color: var(--kin);
+      color: var(--kin-light);
+      box-shadow: 0 4px 12px rgba(25, 18, 14, 0.3);
+    }
+
+    /* ========================
+       2. 説明画面
+    ======================== */
+    #screen-intro {
+      padding: 1.5rem 1rem 3rem;
+    }
+
+    .intro-box {
+      width: min(92vw, 620px);
+      padding: clamp(1.6rem, 4.5vw, 2.8rem) clamp(1.3rem, 4vw, 2.4rem);
+      text-align: center;
+      animation: fadeUp 0.55s ease-out;
+    }
+
+    .intro-badge {
+      display: inline-block;
+      background: var(--shu);
+      color: var(--kin-light);
+      border: 1.5px solid var(--kin);
+      padding: 0.25rem 1.2rem;
+      border-radius: 999px;
+      font-size: clamp(1rem, 3vw, 1.2rem);
+      letter-spacing: 0.2em;
+      margin-bottom: 1.1rem;
+    }
+
+    .intro-title {
+      font-family: var(--font-brush-bold);
+      font-weight: 800;
+      font-size: clamp(2rem, 7vw, 3rem);
+      color: var(--sumi);
+      margin-bottom: 1.2rem;
+      letter-spacing: 0.12em;
+      text-shadow: 1px 1px 0 rgba(212, 166, 68, 0.45);
+    }
+
+    .intro-text {
+      font-size: clamp(1.15rem, 3.8vw, 1.42rem);
+      line-height: 1.95;
+      color: var(--sumi);
+      text-align: left;
+      margin-bottom: 1.3rem;
+    }
+
+    .intro-count {
+      display: inline-block;
+      font-family: var(--font-brush-bold);
+      font-weight: 700;
+      font-size: clamp(1.35rem, 4.5vw, 1.75rem);
+      color: var(--shu-dark);
+      border-top: 2px dashed var(--kin);
+      border-bottom: 2px dashed var(--kin);
+      padding: 0.45rem 1.4rem;
+      margin-bottom: 1.8rem;
+      letter-spacing: 0.15em;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ========================
+       3. ゲーム画面
+    ======================== */
+    #screen-game {
+      justify-content: space-between;
+      padding: 0.7rem 0.6rem 2.8rem;
+      gap: 0.6rem;
+    }
+
+    /* 上部ステータスバー */
+    .game-header {
+      position: relative;
+      z-index: 15;
+      width: min(96vw, 820px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.45rem 1rem;
+      background: rgba(250, 244, 230, 0.9);
+      border: 2px solid var(--shu);
+      border-radius: 999px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      margin-top: 0.1rem;
+    }
+
+    .q-counter {
+      font-family: var(--font-brush-bold);
+      font-weight: 700;
+      font-size: clamp(1.15rem, 3.8vw, 1.55rem);
+      color: var(--shu-dark);
+      letter-spacing: 0.1em;
+    }
+
+    .progress-dots {
+      display: flex;
+      gap: 0.35rem;
+      align-items: center;
+      padding-right: 4.8rem; /* 音声ボタン避け */
+    }
+    @media (min-width: 720px) {
+      .progress-dots { padding-right: 0; }
+    }
+
+    .p-dot {
+      width: clamp(10px, 2.4vw, 14px);
+      height: clamp(10px, 2.4vw, 14px);
+      border-radius: 50%;
+      border: 1.5px solid var(--shu);
+      background: rgba(255, 255, 255, 0.7);
+      transition: all 0.25s ease;
+    }
+    .p-dot.done {
+      background: var(--shu);
+      box-shadow: 0 0 6px rgba(184, 41, 47, 0.6);
+    }
+    .p-dot.current {
+      background: var(--kin);
+      transform: scale(1.25);
+      box-shadow: 0 0 8px rgba(212, 166, 68, 0.9);
+    }
+
+    /* 謎飛行ステージ */
+    .stage-area {
+      position: relative;
+      z-index: 10;
+      width: min(98vw, 920px);
+      height: clamp(230px, 40vh, 360px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      overflow: hidden;
+      border-radius: 12px;
+      /* 背景の富士山と空が透けて見えるように透明 */
+    }
+
+    /* 左右の「ゆく」「くる」パネル */
+    .side-panel {
+      position: relative;
+      z-index: 20;
+      width: clamp(54px, 12vw, 84px);
+      height: clamp(150px, 27vh, 220px);
+      background: linear-gradient(180deg, #7c5130 0%, var(--wood-bg) 50%, var(--wood-dark) 100%);
+      border: 3px solid var(--kin);
+      border-radius: 8px;
+      box-shadow:
+        inset 0 0 0 2px rgba(255, 232, 175, 0.3),
+        0 8px 20px rgba(25, 14, 8, 0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* 木札の上部飾り（紐穴風） */
+    .side-panel::before {
+      content: "";
+      position: absolute;
+      top: 10px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--shu);
+      border: 2px solid var(--kin-light);
+    }
+
+    /* 木札の支柱 */
+    .side-panel::after {
+      content: "";
+      position: absolute;
+      bottom: -48px;
+      width: 14px;
+      height: 48px;
+      background: linear-gradient(90deg, #3c2211, #684125, #3c2211);
+      z-index: -1;
+    }
+
+    .panel-label {
+      writing-mode: vertical-rl;
+      text-orientation: upright;
+      font-family: var(--font-brush-bold);
+      font-weight: 800;
+      font-size: clamp(1.7rem, 5.2vw, 2.5rem);
+      color: var(--washi);
+      letter-spacing: 0.22em;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
+      margin-top: 8px;
+    }
+
+    .panel-arrow {
+      font-size: clamp(0.95rem, 2.5vw, 1.2rem);
+      color: var(--kin-light);
+      margin-top: 4px;
+      opacity: 0.9;
+    }
+
+    .panel-left {
+      margin-left: 4px;
+    }
+
+    .panel-right {
+      margin-right: 4px;
+    }
+
+    /* 飛行レイヤー */
+    .flight-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 15;
+      pointer-events: none;
+      perspective: 900px;
+    }
+
+    /* 飛んでいく和紙の札 */
+    .nazo-paper-wrapper {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: clamp(72px, 16vw, 108px);
+      height: clamp(88px, 19vw, 128px);
+      will-change: transform, opacity;
+      transform-style: preserve-3d;
+    }
+
+    .nazo-paper-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+
+    .nazo-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background: linear-gradient(145deg, #fffdf7 0%, #f5ebd6 100%);
+      border: 2px solid #c9b592;
+      border-radius: 4px;
+      box-shadow:
+        0 8px 18px rgba(34, 20, 10, 0.28),
+        inset 0 0 12px rgba(203, 183, 147, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+    }
+
+    /* 和紙の内枠飾り */
+    .nazo-face::after {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      border: 1px solid rgba(184, 41, 47, 0.25);
+      pointer-events: none;
+    }
+
+    .nazo-face.back {
+      transform: rotateY(180deg);
+      background: linear-gradient(145deg, #fcfaf2 0%, #ede2ca 100%);
+    }
+
+    .nazo-char {
+      font-family: var(--font-brush-bold);
+      font-weight: 800;
+      font-size: clamp(2.1rem, 6.2vw, 3.3rem);
+      color: #191412;
+      line-height: 1;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .nazo-char.small-text {
+      font-size: clamp(1.35rem, 4.1vw, 2.05rem);
+      letter-spacing: -0.02em;
+    }
+
+    .nazo-char.cyan-text {
+      color: #00b8d4;
+      text-shadow: 0 0 2px rgba(0, 184, 212, 0.35);
+    }
+
+    /* 消滅エフェクト（第5問） */
+    .vanish-burst {
+      position: absolute;
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      pointer-events: none;
+      transform: translate(-50%, -50%) scale(0.3);
+      background: radial-gradient(circle, rgba(255,255,255,0.95) 0%, rgba(255,222,130,0.7) 45%, transparent 72%);
+      animation: burstAnim 0.42s ease-out forwards;
+      z-index: 25;
+    }
+
+    @keyframes burstAnim {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(0.25); }
+      55% { opacity: 0.9; transform: translate(-50%, -50%) scale(1.25); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(1.7); }
+    }
+
+    .vanish-label {
+      position: absolute;
+      z-index: 30;
+      transform: translate(-50%, -50%);
+      font-family: var(--font-brush-bold);
+      font-weight: 700;
+      font-size: clamp(0.85rem, 2.8vw, 1.05rem);
+      color: #fff;
+      background: rgba(140, 28, 33, 0.88);
+      border: 1.5px solid var(--kin-light);
+      padding: 0.18rem 0.65rem;
+      border-radius: 999px;
+      white-space: nowrap;
+      pointer-events: none;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+      animation: vanishTextPop 0.72s ease-out forwards;
+    }
+
+    @keyframes vanishTextPop {
+      0% { opacity: 0; transform: translate(-50%, -35%) scale(0.8); }
+      18% { opacity: 1; transform: translate(-50%, -55%) scale(1.06); }
+      72% { opacity: 1; transform: translate(-50%, -62%) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -80%) scale(0.95); }
+    }
+
+    /* 下部：固定問題文＆回答エリア */
+    .control-panel {
+      position: relative;
+      z-index: 15;
+      width: min(95vw, 680px);
+      padding: clamp(0.9rem, 2.8vw, 1.35rem) clamp(1rem, 3.5vw, 1.8rem);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .question-text {
+      font-family: var(--font-brush-bold);
+      font-weight: 700;
+      font-size: clamp(1.25rem, 4.3vw, 1.75rem);
+      color: var(--sumi);
+      text-align: center;
+      line-height: 1.45;
+      letter-spacing: 0.06em;
+    }
+
+    .replay-row {
+      display: flex;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .btn-replay {
+      padding: 0.45rem 1.35rem;
+      font-size: clamp(1rem, 3.2vw, 1.18rem);
+    }
+
+    .answer-form {
+      width: 100%;
+      display: flex;
+      gap: 0.55rem;
+      align-items: stretch;
+    }
+
+    .answer-input {
+      flex: 1;
+      min-width: 0;
+      padding: 0.65rem 0.9rem;
+      font-size: clamp(1.1rem, 3.8vw, 1.35rem);
+      color: var(--sumi);
+      background: #fffdf8;
+      border: 2.5px solid var(--washi-border);
+      border-radius: 8px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .answer-input:focus {
+      border-color: var(--shu);
+      box-shadow: 0 0 0 3px rgba(184, 41, 47, 0.18);
+    }
+
+    .answer-input.shake {
+      animation: shakeInput 0.36s ease;
+      border-color: #d93025;
+    }
+
+    @keyframes shakeInput {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    .btn-submit {
+      padding: 0.65rem 1.3rem;
+      font-size: clamp(1.05rem, 3.6vw, 1.28rem);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .feedback-msg {
+      min-height: 1.5em;
+      font-size: clamp(1rem, 3.2vw, 1.15rem);
+      text-align: center;
+      color: var(--shu);
+      letter-spacing: 0.05em;
+    }
+
+    /* 正解モーダルオーバーレイ */
+    .correct-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(20, 12, 10, 0.62);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .correct-overlay.show {
+      display: flex;
+      animation: fadeInOverlay 0.22s ease-out;
+    }
+
+    @keyframes fadeInOverlay {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .correct-modal {
+      width: min(90vw, 440px);
+      padding: 2rem 1.5rem;
+      text-align: center;
+      animation: popModal 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes popModal {
+      from { transform: scale(0.82); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .hanamaru {
+      font-family: var(--font-brush-bold);
+      font-weight: 800;
+      font-size: clamp(3.2rem, 11vw, 4.4rem);
+      color: var(--shu);
+      line-height: 1.1;
+      margin-bottom: 0.4rem;
+      text-shadow: 0 2px 10px rgba(184, 41, 47, 0.25);
+    }
+
+    .correct-answer-display {
+      font-size: clamp(1.2rem, 4vw, 1.5rem);
+      color: var(--sumi);
+      margin-bottom: 1.4rem;
+    }
+
+    /* ========================
+       4. クリア画面
+    ======================== */
+    #screen-clear {
+      padding: 1.5rem 1rem 3rem;
+    }
+
+    .clear-box {
+      width: min(92vw, 620px);
+      padding: clamp(1.8rem, 5vw, 3rem) clamp(1.4rem, 4vw, 2.4rem);
+      text-align: center;
+      animation: fadeUp 0.65s ease-out;
+    }
+
+    .clear-emblem {
+      display: inline-block;
+      font-family: var(--font-brush-bold);
+      font-weight: 700;
+      font-size: clamp(1.1rem, 3.6vw, 1.35rem);
+      color: var(--kin-light);
+      background: var(--shu);
+      border: 2px solid var(--kin);
+      padding: 0.3rem 1.4rem;
+      border-radius: 999px;
+      letter-spacing: 0.25em;
+      margin-bottom: 1.1rem;
+    }
+
+    .clear-heading {
+      font-family: var(--font-brush-bold);
+      font-weight: 800;
+      font-size: clamp(1.75rem, 6.2vw, 2.65rem);
+      color: var(--shu-dark);
+      line-height: 1.45;
+      margin-bottom: 1.2rem;
+      text-shadow: 0 2px 8px rgba(212, 166, 68, 0.45);
+    }
+
+    .clear-sub {
+      font-size: clamp(1.1rem, 3.6vw, 1.35rem);
+      color: var(--sumi);
+      line-height: 1.8;
+      margin-bottom: 1.8rem;
+    }
+
+    .clear-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+      align-items: center;
+    }
+
+    .btn-x-share {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.55rem;
+      width: min(100%, 340px);
+      padding: 0.85rem 1.5rem;
+      font-size: clamp(1.1rem, 3.8vw, 1.35rem);
+      font-family: var(--font-brush-bold);
+      font-weight: 700;
+      color: #ffffff;
+      background: linear-gradient(180deg, #272727 0%, #090909 100%);
+      border: 2px solid var(--kin);
+      border-radius: 999px;
+      text-decoration: none;
+      letter-spacing: 0.1em;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.32);
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+    .btn-x-share:hover { filter: brightness(1.15); }
+    .btn-x-share:active { transform: scale(0.97); }
+
+    .btn-restart {
+      width: min(100%, 340px);
+      border-radius: 999px;
+    }
+
+    /* 紙吹雪（クリア演出用） */
+    .confetti-piece {
+      position: fixed;
+      top: -15px;
+      z-index: 40;
+      pointer-events: none;
+      animation: confettiFall linear forwards;
+    }
+
+    @keyframes confettiFall {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      90% { opacity: 1; }
+      100% { transform: translateY(108vh) rotate(720deg); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================
+       屋外のお正月背景（説明・ゲーム・クリア画面で表示）
+  ======================== -->
+  <div class="outdoor-bg" id="outdoor-bg" style="display: none;">
+    <!-- 初日の出 -->
+    <div class="sun-container">
+      <div class="sun-rays"></div>
+      <div class="sun-disc"></div>
+    </div>
+
+    <!-- 富士山・雲・松林 SVG -->
+    <svg class="fuji-svg" viewBox="0 0 1200 460" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="fujiGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#355d8c"/>
+          <stop offset="55%" stop-color="#4e79a8"/>
+          <stop offset="100%" stop-color="#7fa2c4"/>
+        </linearGradient>
+        <linearGradient id="groundGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#7c9c6b"/>
+          <stop offset="100%" stop-color="#4e6e44"/>
+        </linearGradient>
+      </defs>
+
+      <!-- 遠景の山並み -->
+      <path d="M0,390 Q200,320 420,375 T860,360 T1200,380 L1200,460 L0,460 Z" fill="#89a7b8" opacity="0.55"/>
+
+      <!-- 富士山本体 -->
+      <path d="M210,430 Q435,345 535,135 Q600,126 665,135 Q765,345 990,430 Z" fill="url(#fujiGrad)"/>
+      <!-- 富士山の冠雪 -->
+      <path d="M535,135 Q600,126 665,135 Q692,193 724,234 L684,218 L658,242 L626,214 L598,245 L566,215 L536,238 L508,218 L476,234 Q508,193 535,135 Z" fill="#fffdf9"/>
+
+      <!-- 和風の霞雲（左） -->
+      <g fill="#fff8eb" opacity="0.82">
+        <rect x="65" y="255" width="210" height="22" rx="11"/>
+        <rect x="135" y="272" width="175" height="18" rx="9"/>
+        <rect x="40" y="270" width="110" height="14" rx="7"/>
+      </g>
+      <!-- 和風の霞雲（右） -->
+      <g fill="#fff8eb" opacity="0.82">
+        <rect x="895" y="220" width="225" height="22" rx="11"/>
+        <rect x="840" y="238" width="180" height="18" rx="9"/>
+        <rect x="980" y="236" width="130" height="14" rx="7"/>
+      </g>
+
+      <!-- 手前の丘・松林 -->
+      <path d="M0,415 Q320,365 610,408 T1200,395 L1200,460 L0,460 Z" fill="url(#groundGrad)"/>
+      <!-- 簡易松シルエット -->
+      <g fill="#2e4d30" opacity="0.85">
+        <polygon points="80,420 110,365 140,420"/>
+        <polygon points="125,425 150,380 175,425"/>
+        <polygon points="1030,420 1062,362 1094,420"/>
+        <polygon points="1080,426 1110,378 1140,426"/>
+      </g>
+    </svg>
+
+    <!-- 桜の枝（左） -->
+    <svg class="sakura-branch left" viewBox="0 0 320 180" aria-hidden="true">
+      <path d="M-10,25 Q85,35 165,78 Q225,110 285,105" stroke="#5c3a28" stroke-width="10" fill="none" stroke-linecap="round"/>
+      <path d="M90,46 Q140,22 205,28" stroke="#5c3a28" stroke-width="6" fill="none" stroke-linecap="round"/>
+      <path d="M150,72 Q175,110 218,136" stroke="#5c3a28" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <!-- 桜の花 -->
+      <g fill="#ffc7d6" stroke="#f28ea8" stroke-width="1.2">
+        <circle cx="52" cy="36" r="16"/><circle cx="72" cy="24" r="14"/><circle cx="84" cy="48" r="15"/>
+        <circle cx="132" cy="34" r="15"/><circle cx="155" cy="22" r="13"/><circle cx="195" cy="28" r="14"/>
+        <circle cx="165" cy="78" r="17"/><circle cx="192" cy="95" r="14"/><circle cx="222" cy="108" r="16"/>
+        <circle cx="264" cy="102" r="14"/><circle cx="215" cy="136" r="13"/><circle cx="115" cy="68" r="13"/>
+      </g>
+      <g fill="#ffeff4">
+        <circle cx="52" cy="36" r="6"/><circle cx="84" cy="48" r="5"/><circle cx="132" cy="34" r="5"/>
+        <circle cx="165" cy="78" r="6"/><circle cx="222" cy="108" r="5"/><circle cx="264" cy="102" r="5"/>
+      </g>
+    </svg>
+
+    <!-- 桜の枝（右） -->
+    <svg class="sakura-branch right" viewBox="0 0 320 180" aria-hidden="true">
+      <path d="M-10,25 Q85,35 165,78 Q225,110 285,105" stroke="#5c3a28" stroke-width="10" fill="none" stroke-linecap="round"/>
+      <path d="M90,46 Q140,22 205,28" stroke="#5c3a28" stroke-width="6" fill="none" stroke-linecap="round"/>
+      <path d="M150,72 Q175,110 218,136" stroke="#5c3a28" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <g fill="#ffc7d6" stroke="#f28ea8" stroke-width="1.2">
+        <circle cx="52" cy="36" r="16"/><circle cx="72" cy="24" r="14"/><circle cx="84" cy="48" r="15"/>
+        <circle cx="132" cy="34" r="15"/><circle cx="155" cy="22" r="13"/><circle cx="195" cy="28" r="14"/>
+        <circle cx="165" cy="78" r="17"/><circle cx="192" cy="95" r="14"/><circle cx="222" cy="108" r="16"/>
+        <circle cx="264" cy="102" r="14"/><circle cx="215" cy="136" r="13"/><circle cx="115" cy="68" r="13"/>
+      </g>
+      <g fill="#ffeff4">
+        <circle cx="52" cy="36" r="6"/><circle cx="84" cy="48" r="5"/><circle cx="132" cy="34" r="5"/>
+        <circle cx="165" cy="78" r="6"/><circle cx="222" cy="108" r="5"/><circle cx="264" cy="102" r="5"/>
+      </g>
+    </svg>
+
+    <!-- 舞い散る桜の花びらレイヤー -->
+    <div class="petals-layer" id="petals-layer"></div>
+  </div>
+
+  <!-- 効果音ON/OFFボタン -->
+  <button type="button" class="sound-toggle" id="sound-toggle" aria-label="効果音の切り替え">🔊 音あり</button>
+
+  <!-- 制作者クレジット（全画面で常時表示・Xプロフィールリンク） -->
+  <a
+    href="https://x.com/Nazo_katu"
+    target="_blank"
+    rel="noopener noreferrer"
+    class="creator-credit"
+    id="creator-credit"
+    aria-label="制作：ぼーさん @Nazo_katu のXプロフィールを開く"
+  >
+    <span>制作：ぼーさん</span>
+    <span class="credit-handle">@Nazo_katu</span>
+  </a>
+
+  <!-- ========================
+       1. スタート画面
+  ======================== -->
+  <section id="screen-start" class="screen active" role="button" tabindex="0" aria-label="タップして謎解きゲームを始める">
+    <div class="start-wrapper">
+      <img
+        src="./くる謎ゆく謎.jpg"
+        alt="くる謎 ゆく謎"
+        class="start-img"
+        id="start-img"
+        onerror="this.style.display='none'; document.getElementById('start-fallback').style.display='flex';"
+      >
+      <div class="start-fallback" id="start-fallback">
+        <h1>くる謎 ゆく謎</h1>
+        <p style="margin-top: 1rem; font-size: 1.3rem; color: #3a231c;">お正月 動体視力謎解き</p>
+      </div>
+      <div class="tap-prompt">画面をタップして始める</div>
+    </div>
+  </section>
+
+  <!-- ========================
+       2. 説明画面
+  ======================== -->
+  <section id="screen-intro" class="screen">
+    <div class="washi-card intro-box">
+      <div class="intro-badge">お正月謎解き</div>
+      <h1 class="intro-title">くる謎 ゆく謎</h1>
+      <p class="intro-text">
+        くる謎 ゆく謎 はその名の通り謎解きが物理的に右から"来て"左へ去って"行く"謎解きじゃ！　お主の動体視力とひらめきですべての謎に正解し、よい新年を迎えるのじゃ！！
+      </p>
+      <div class="intro-count">問題は全部で八問</div>
+      <div>
+        <button type="button" class="btn-wa" id="btn-start-game">いざ、挑戦！</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================
+       3. ゲーム画面
+  ======================== -->
+  <section id="screen-game" class="screen">
+    <!-- 上部ヘッダー -->
+    <header class="game-header">
+      <div class="q-counter" id="q-counter">第一問 ／ 全八問</div>
+      <div class="progress-dots" id="progress-dots" aria-hidden="true"></div>
+    </header>
+
+    <!-- 謎が飛ぶステージ -->
+    <main class="stage-area" id="stage-area">
+      <!-- 左側パネル：ゆく -->
+      <div class="side-panel panel-left">
+        <div class="panel-label">ゆく</div>
+        <div class="panel-arrow">◀</div>
+      </div>
+
+      <!-- 紙が飛ぶレイヤー -->
+      <div class="flight-layer" id="flight-layer"></div>
+
+      <!-- 第八問で3回以上「もう一度見る」を押した時の表示 -->
+      <div class="q8-hint-msg" id="q8-hint-msg" role="status" aria-live="polite">…何も 来ん のぉ</div>
+
+      <!-- 右側パネル：くる -->
+      <div class="side-panel panel-right">
+        <div class="panel-label">くる</div>
+        <div class="panel-arrow">◀</div>
+      </div>
+    </main>
+
+    <!-- 固定問題文＆回答ボックス -->
+    <section class="washi-card control-panel">
+      <div class="question-text" id="question-text">これが表している物が何か答えるのじゃ！</div>
+
+      <div class="replay-row">
+        <button type="button" class="btn-wa btn-wa-sub btn-replay" id="btn-replay">↻ もう一度見る</button>
+      </div>
+
+      <form class="answer-form" id="answer-form" autocomplete="off">
+        <input
+          type="text"
+          id="answer-input"
+          class="answer-input"
+          placeholder="ここに答えを入力…"
+          aria-label="答えを入力"
+          enterkeyhint="send"
+        >
+        <button type="submit" class="btn-wa btn-submit">回答</button>
+      </form>
+
+      <div class="feedback-msg" id="feedback-msg" role="status" aria-live="polite"></div>
+    </section>
+  </section>
+
+  <!-- 正解モーダル -->
+  <div class="correct-overlay" id="correct-overlay" role="dialog" aria-modal="true">
+    <div class="washi-card correct-modal">
+      <div class="hanamaru">◎ 正解！</div>
+      <div class="correct-answer-display" id="correct-answer-display">答え：急須</div>
+      <button type="button" class="btn-wa" id="btn-next-q">次の謎へ ▶</button>
+    </div>
+  </div>
+
+  <!-- ========================
+       4. クリア画面
+  ======================== -->
+  <section id="screen-clear" class="screen">
+    <div class="washi-card clear-box">
+      <div class="clear-emblem">全問制覇</div>
+      <h1 class="clear-heading">お見事！お主はすべての謎を解き明かした！！</h1>
+      <p class="clear-sub">
+        見事な動体視力とひらめきじゃ！<br>
+        どうか幸多き、よい新年を迎えるのじゃ🎍✨
+      </p>
+      <div class="clear-actions">
+        <a
+          id="btn-x-share"
+          class="btn-x-share"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span>𝕏</span><span>クリアをポストする</span>
+        </a>
+        <button type="button" class="btn-wa btn-wa-sub btn-restart" id="btn-restart">もう一度最初から遊ぶ</button>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    (() => {
+      // ==========================================================
+      // 設定：謎の移動方向
+      // 'rtl' = 右（「くる」パネル）から左（「ゆく」パネル）へ移動
+      // ※もし左から右へ変更したい場合は 'ltr' に書き換えてください
+      // ==========================================================
+      const FLY_DIRECTION = 'rtl';
+
+      const GAME_URL = 'https://nazokatu.github.io/kurunazo_yukunazo.html';
+      const KANJI_NUMS = ['一', '二', '三', '四', '五', '六', '七', '八'];
+
+      // ==========================================================
+      // 全八問の定義
+      // ==========================================================
+      const QUESTIONS = [
+        {
+          id: 1,
+          question: 'これが表している物が何か答えるのじゃ！',
+          displayAnswer: '急須',
+          answers: ['急須', 'きゅうす', 'きゅーす'],
+          type: 'multi',
+          items: Array(9).fill('す'),
+          intervalMs: 175,
+          durationMs: 920
+        },
+        {
+          id: 2,
+          question: 'これが表している物が何か答えるのじゃ！',
+          displayAnswer: 'イチゴジュース',
+          answers: [
+            'いちごじゅーす', 'いちごじゅうす',
+            '苺じゅーす', '苺じゅうす'
+          ],
+          type: 'multi',
+          // 「す」10枚の中に「ご」1枚を等間隔のままさらっと紛れ込ませる
+          items: ['す', 'す', 'す', 'す', 'す', 'す', 'ご', 'す', 'す', 'す', 'す'],
+          intervalMs: 175,
+          durationMs: 940
+        },
+        {
+          id: 3,
+          question: 'これが表している花は何か答えるのじゃ！',
+          displayAnswer: 'ひまわり',
+          answers: ['ひまわり', '向日葵', '日回り', '日廻り', '日まわり'],
+          type: 'fastSpin',
+          text: 'ひ',
+          durationMs: 1050
+        },
+        {
+          id: 4,
+          question: 'これが表している和な物は何か答えるのじゃ！',
+          displayAnswer: 'こしあん',
+          answers: ['こしあん', 'こし餡', '漉し餡', '濾し餡', '漉餡', '濾餡', '漉しあん', '濾しあん'],
+          type: 'cyan',
+          text: 'こ',
+          durationMs: 900
+        },
+        {
+          id: 5,
+          question: 'これが表しているのは何か答えるのじゃ！',
+          displayAnswer: '正月',
+          answers: ['正月', 'しょうがつ', 'お正月', 'おしょうがつ'],
+          type: 'vanish',
+          text: 'め→が',
+          durationMs: 1080
+        },
+        {
+          id: 6,
+          question: 'これが表しているのは何か答えるのじゃ！',
+          displayAnswer: 'おもてなし',
+          answers: [
+            'おもてなし', '表なし', '表無し', 'おもて無し',
+            'お持て成し', '御持て成し', 'お持てなし', '御持てなし'
+          ],
+          type: 'flip',
+          text: '裏',
+          durationMs: 1220
+        },
+        {
+          id: 7,
+          question: 'これが表しているのは何か答えるのじゃ！',
+          displayAnswer: '占い',
+          answers: ['占い', 'うらない', '裏ない', '裏無い', 'うら無い', '占ない'],
+          type: 'flip',
+          text: '表',
+          durationMs: 1220
+        },
+        {
+          id: 8,
+          question: 'これが表している動物が何か答えるのじゃ！　ヒント：鳴き声',
+          displayAnswer: '狐',
+          answers: ['狐', 'きつね'],
+          type: 'none',
+          durationMs: 0
+        }
+      ];
+
+      // ==========================================================
+      // DOM要素
+      // ==========================================================
+      const screenStart = document.getElementById('screen-start');
+      const screenIntro = document.getElementById('screen-intro');
+      const screenGame = document.getElementById('screen-game');
+      const screenClear = document.getElementById('screen-clear');
+      const outdoorBg = document.getElementById('outdoor-bg');
+      const petalsLayer = document.getElementById('petals-layer');
+      const soundToggleBtn = document.getElementById('sound-toggle');
+      const creatorCredit = document.getElementById('creator-credit');
+
+      const btnStartGame = document.getElementById('btn-start-game');
+      const qCounter = document.getElementById('q-counter');
+      const progressDots = document.getElementById('progress-dots');
+      const stageArea = document.getElementById('stage-area');
+      const flightLayer = document.getElementById('flight-layer');
+      const q8HintMsg = document.getElementById('q8-hint-msg');
+      const questionText = document.getElementById('question-text');
+      const btnReplay = document.getElementById('btn-replay');
+      const answerForm = document.getElementById('answer-form');
+      const answerInput = document.getElementById('answer-input');
+      const feedbackMsg = document.getElementById('feedback-msg');
+
+      const correctOverlay = document.getElementById('correct-overlay');
+      const correctAnswerDisplay = document.getElementById('correct-answer-display');
+      const btnNextQ = document.getElementById('btn-next-q');
+
+      const btnXShare = document.getElementById('btn-x-share');
+      const btnRestart = document.getElementById('btn-restart');
+
+      // ==========================================================
+      // 状態管理
+      // ==========================================================
+      let currentIndex = 0;
+      let q8ReplayCount = 0;
+      let activeRafIds = [];
+      let activeTimers = [];
+      let soundEnabled = true;
+      let audioCtx = null;
+
+      // ==========================================================
+      // 簡易和風効果音（Web Audio API・外部ファイル不要）
+      // ==========================================================
+      function initAudio() {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) {
+            audioCtx = new AudioContextClass();
+          }
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+      }
+
+      function playTone(freq, duration, type = 'sine', volume = 0.12, delay = 0) {
+        if (!soundEnabled || !audioCtx) return;
+        const now = audioCtx.currentTime + delay;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(volume, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      function playWhoosh() {
+        if (!soundEnabled || !audioCtx) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(340, now);
+        osc.frequency.exponentialRampToValueAtTime(160, now + 0.16);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.06, now + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.17);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.18);
+      }
+
+      function playVanishSound() {
+        if (!soundEnabled || !audioCtx) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, now);
+        osc.frequency.exponentialRampToValueAtTime(220, now + 0.22);
+        gain.gain.setValueAtTime(0.09, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.25);
+      }
+
+      function playCorrectSound() {
+        // 和風ペンタトニック風の明るい和音
+        playTone(523.25, 0.24, 'triangle', 0.14, 0);
+        playTone(659.25, 0.26, 'triangle', 0.14, 0.09);
+        playTone(783.99, 0.42, 'triangle', 0.16, 0.18);
+      }
+
+      function playWrongSound() {
+        playTone(210, 0.15, 'sawtooth', 0.07, 0);
+        playTone(175, 0.22, 'sawtooth', 0.07, 0.12);
+      }
+
+      function playClearFanfare() {
+        const notes = [523.25, 587.33, 659.25, 783.99, 1046.5];
+        notes.forEach((n, idx) => {
+          playTone(n, idx === notes.length - 1 ? 0.75 : 0.22, 'triangle', 0.14, idx * 0.11);
+        });
+      }
+
+      soundToggleBtn.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        soundToggleBtn.textContent = soundEnabled ? '🔊 音あり' : '🔇 音なし';
+        if (soundEnabled) {
+          initAudio();
+          playTone(587.33, 0.12, 'triangle', 0.08);
+        }
+      });
+
+      // ==========================================================
+      // 桜の花びら生成
+      // ==========================================================
+      function createSakuraPetals() {
+        petalsLayer.innerHTML = '';
+        const count = 18;
+        for (let i = 0; i < count; i++) {
+          const p = document.createElement('div');
+          p.className = 'petal';
+          const size = 9 + Math.random() * 10;
+          p.style.width = `${size}px`;
+          p.style.height = `${size * 0.72}px`;
+          p.style.left = `${Math.random() * 115}%`;
+          p.style.animationDuration = `${7 + Math.random() * 8}s`;
+          p.style.animationDelay = `${-Math.random() * 12}s`;
+          petalsLayer.appendChild(p);
+        }
+      }
+
+      // ==========================================================
+      // 画面切り替え
+      // ==========================================================
+      function showScreen(target) {
+        [screenStart, screenIntro, screenGame, screenClear].forEach(s => s.classList.remove('active'));
+        target.classList.add('active');
+        const isStart = (target === screenStart);
+        outdoorBg.style.display = isStart ? 'none' : 'block';
+        soundToggleBtn.classList.toggle('visible', !isStart);
+      }
+
+      // ==========================================================
+      // 表記ゆれ正規化関数（カタカナ→ひらがな、空白・記号除去）
+      // ==========================================================
+      function normalizeText(str) {
+        if (!str) return '';
+        let s = str.trim();
+        // 全角・半角スペース、中黒、句読点などを除去
+        s = s.replace(/[\s　・、。,.!！?？「」『』]/g, '');
+        // 全角カタカナをひらがなに変換
+        s = s.replace(/[\u30A1-\u30F6]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60));
+        // 半角長音などがあれば全角長音「ー」に統一
+        s = s.replace(/[ｰ\-－―]/g, 'ー');
+        return s.toLowerCase();
+      }
+
+      function isCorrectAnswer(userInput, q) {
+        const normalizedInput = normalizeText(userInput);
+        if (!normalizedInput) return false;
+        return q.answers.some(ans => normalizeText(ans) === normalizedInput);
+      }
+
+      // ==========================================================
+      // アニメーション管理＆クリーンアップ
+      // ==========================================================
+      function clearFlightAnimations() {
+        activeRafIds.forEach(id => cancelAnimationFrame(id));
+        activeRafIds = [];
+        activeTimers.forEach(id => clearTimeout(id));
+        activeTimers = [];
+        flightLayer.innerHTML = '';
+      }
+
+      // ==========================================================
+      // 1枚の紙を放物線軌道で飛ばすコア関数
+      // ==========================================================
+      function launchPaper(options) {
+        const {
+          text = '',
+          durationMs = 950,
+          isCyan = false,
+          fastSpin = false,
+          vanishAtCenter = false,
+          flipAtCenter = false,
+          yOffset = 0,
+          arcVariance = 0
+        } = options;
+
+        const stageRect = stageArea.getBoundingClientRect();
+        const stageW = stageRect.width;
+        const stageH = stageRect.height;
+
+        const wrapper = document.createElement('div');
+        wrapper.className = 'nazo-paper-wrapper';
+
+        const inner = document.createElement('div');
+        inner.className = 'nazo-paper-inner';
+
+        // 表面
+        const frontFace = document.createElement('div');
+        frontFace.className = 'nazo-face front';
+        const charEl = document.createElement('div');
+        charEl.className = 'nazo-char';
+        if (text.length >= 2) charEl.classList.add('small-text');
+        if (isCyan) charEl.classList.add('cyan-text');
+        charEl.textContent = text;
+        frontFace.appendChild(charEl);
+
+        // 裏面（白紙）
+        const backFace = document.createElement('div');
+        backFace.className = 'nazo-face back';
+
+        inner.appendChild(frontFace);
+        inner.appendChild(backFace);
+        wrapper.appendChild(inner);
+        flightLayer.appendChild(wrapper);
+
+        const paperW = wrapper.offsetWidth || 88;
+        const paperH = wrapper.offsetHeight || 106;
+
+        // 開始Xと終了X（左右のパネルの内側付近から出て吸い込まれるように）
+        const marginX = Math.min(stageW * 0.06, 42);
+        const rightX = stageW - marginX - paperW * 0.3;
+        const leftX = marginX - paperW * 0.7;
+
+        const startX = (FLY_DIRECTION === 'rtl') ? rightX : leftX;
+        const endX = (FLY_DIRECTION === 'rtl') ? leftX : rightX;
+
+        // 放物線の基準高さと弧の盛り上がり
+        const baseY = stageH * 0.56 - paperH / 2 + yOffset;
+        const arcHeight = Math.min(stageH * 0.34, 105) + arcVariance;
+
+        // 通常の軽い傾き・回転方向
+        const startRot = (Math.random() * 24 - 12);
+        const normalRotDelta = (FLY_DIRECTION === 'rtl' ? -1 : 1) * (35 + Math.random() * 25);
+        // 第3問（ひまわり）は圧倒的な高速回転！
+        const totalRotDelta = fastSpin ? (FLY_DIRECTION === 'rtl' ? -1980 : 1980) : normalRotDelta;
+
+        const startTime = performance.now();
+        let vanished = false;
+
+        playWhoosh();
+
+        function tick(now) {
+          const elapsed = now - startTime;
+          const t = Math.min(elapsed / durationMs, 1);
+
+          // X座標：等速移動
+          const x = startX + (endX - startX) * t;
+          // Y座標：緩い放物線（t=0.5で頂点）
+          const y = baseY - arcHeight * 4 * t * (1 - t);
+
+          // 第5問：画面中央で急に消滅！
+          if (vanishAtCenter && t >= 0.5 && !vanished) {
+            vanished = true;
+            wrapper.remove();
+            spawnVanishEffect(x + paperW / 2, y + paperH / 2);
+            return;
+          }
+
+          // 回転（Z軸）
+          const rotZ = startRot + totalRotDelta * t;
+
+          // 第6・7問：画面中央付近（t = 0.34 〜 0.66）でクルッと裏返す
+          let rotY = 0;
+          if (flipAtCenter) {
+            if (t <= 0.34) {
+              rotY = 0;
+            } else if (t >= 0.66) {
+              rotY = 180;
+            } else {
+              const ft = (t - 0.34) / (0.66 - 0.34);
+              // イージングでクルッと鮮やかに反転
+              const eased = ft < 0.5
+                ? 2 * ft * ft
+                : 1 - Math.pow(-2 * ft + 2, 2) / 2;
+              rotY = 180 * eased;
+            }
+          }
+
+          // 端でスッと出現・消滅するフェード
+          let opacity = 1;
+          if (t < 0.06) opacity = t / 0.06;
+          else if (t > 0.94) opacity = (1 - t) / 0.06;
+
+          wrapper.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+          wrapper.style.opacity = opacity.toFixed(3);
+          inner.style.transform = `rotateY(${rotY}deg) rotateZ(${rotZ}deg)`;
+
+          if (t < 1) {
+            const rafId = requestAnimationFrame(tick);
+            activeRafIds.push(rafId);
+          } else {
+            wrapper.remove();
+          }
+        }
+
+        const rafId = requestAnimationFrame(tick);
+        activeRafIds.push(rafId);
+      }
+
+      // 第5問用：消滅エフェクト＋一瞬の「消滅した！？」表示
+      function spawnVanishEffect(cx, cy) {
+        playVanishSound();
+
+        const burst = document.createElement('div');
+        burst.className = 'vanish-burst';
+        burst.style.left = `${cx}px`;
+        burst.style.top = `${cy}px`;
+        flightLayer.appendChild(burst);
+
+        const label = document.createElement('div');
+        label.className = 'vanish-label';
+        label.textContent = '消滅した！？';
+        label.style.left = `${cx}px`;
+        label.style.top = `${Math.max(cy - 18, 28)}px`;
+        flightLayer.appendChild(label);
+
+        const t1 = setTimeout(() => {
+          burst.remove();
+          label.remove();
+        }, 760);
+        activeTimers.push(t1);
+      }
+
+      // ==========================================================
+      // 現在の問題の演出を再生
+      // ==========================================================
+      function playCurrentQuestionAnimation() {
+        clearFlightAnimations();
+        const q = QUESTIONS[currentIndex];
+        if (!q) return;
+
+        if (q.type === 'none') {
+          // 第八問（ラスト）：何も移動させない。何も通過しない。
+          return;
+        }
+
+        if (q.type === 'multi') {
+          let delay = 80;
+          q.items.forEach((char, idx) => {
+            const timerId = setTimeout(() => {
+              // 重なりすぎて枚数が分からなくならないよう、わずかに高さを散らす
+              const yOffset = ((idx % 3) - 1) * 16 + (Math.random() * 8 - 4);
+              const arcVariance = ((idx % 2) === 0 ? 12 : -10);
+              launchPaper({
+                text: char,
+                durationMs: q.durationMs,
+                yOffset,
+                arcVariance
+              });
+            }, delay);
+            activeTimers.push(timerId);
+            delay += q.intervalMs + (idx === 0 && q.firstGapBonusMs ? q.firstGapBonusMs : 0);
+          });
+          return;
+        }
+
+        if (q.type === 'fastSpin') {
+          const timerId = setTimeout(() => {
+            launchPaper({
+              text: q.text,
+              durationMs: q.durationMs,
+              fastSpin: true
+            });
+          }, 120);
+          activeTimers.push(timerId);
+          return;
+        }
+
+        if (q.type === 'cyan') {
+          const timerId = setTimeout(() => {
+            launchPaper({
+              text: q.text,
+              durationMs: q.durationMs,
+              isCyan: true
+            });
+          }, 120);
+          activeTimers.push(timerId);
+          return;
+        }
+
+        if (q.type === 'vanish') {
+          const timerId = setTimeout(() => {
+            launchPaper({
+              text: q.text,
+              durationMs: q.durationMs,
+              vanishAtCenter: true
+            });
+          }, 120);
+          activeTimers.push(timerId);
+          return;
+        }
+
+        if (q.type === 'flip') {
+          const timerId = setTimeout(() => {
+            launchPaper({
+              text: q.text,
+              durationMs: q.durationMs,
+              flipAtCenter: true
+            });
+          }, 120);
+          activeTimers.push(timerId);
+        }
+      }
+
+      // ==========================================================
+      // 問題の読み込みと表示更新
+      // ==========================================================
+      function renderProgressDots() {
+        progressDots.innerHTML = '';
+        QUESTIONS.forEach((_, idx) => {
+          const dot = document.createElement('span');
+          dot.className = 'p-dot';
+          if (idx < currentIndex) dot.classList.add('done');
+          else if (idx === currentIndex) dot.classList.add('current');
+          progressDots.appendChild(dot);
+        });
+      }
+
+      function loadQuestion(index) {
+        currentIndex = index;
+        q8ReplayCount = 0;
+        q8HintMsg.classList.remove('show');
+        const q = QUESTIONS[currentIndex];
+
+        qCounter.textContent = `第${KANJI_NUMS[currentIndex]}問 ／ 全八問`;
+        questionText.textContent = q.question;
+        answerInput.value = '';
+        feedbackMsg.textContent = '';
+        renderProgressDots();
+
+        // 少し間を置いてから謎が飛んでくる
+        clearFlightAnimations();
+        const startTimer = setTimeout(() => {
+          playCurrentQuestionAnimation();
+        }, 420);
+        activeTimers.push(startTimer);
+      }
+
+      // ==========================================================
+      // 紙吹雪（クリア画面演出）
+      // ==========================================================
+      function launchClearConfetti() {
+        const colors = ['#b8292f', '#d4a644', '#ffb7c5', '#ffffff', '#f5df98'];
+        for (let i = 0; i < 42; i++) {
+          const piece = document.createElement('div');
+          piece.className = 'confetti-piece';
+          piece.style.left = `${Math.random() * 100}vw`;
+          const size = 7 + Math.random() * 9;
+          piece.style.width = `${size}px`;
+          piece.style.height = `${size * (0.6 + Math.random() * 0.8)}px`;
+          piece.style.backgroundColor = colors[i % colors.length];
+          piece.style.animationDuration = `${2.6 + Math.random() * 2.4}s`;
+          piece.style.animationDelay = `${Math.random() * 0.8}s`;
+          document.body.appendChild(piece);
+          setTimeout(() => piece.remove(), 5800);
+        }
+      }
+
+      // ==========================================================
+      // クリア画面のセットアップ（XポストURL生成）
+      // ==========================================================
+      function showClearScreen() {
+        clearFlightAnimations();
+        const tweetText =
+          `お正月謎解き「くる謎 ゆく謎」全八問を解き明かしたぞ！🎍✨\n` +
+          `あなたもこのリンクから挑戦！\n` +
+          `${GAME_URL}\n` +
+          `#くる謎ゆく謎`;
+
+        btnXShare.href = `https://x.com/intent/tweet?text=${encodeURIComponent(tweetText)}`;
+        showScreen(screenClear);
+        playClearFanfare();
+        launchClearConfetti();
+      }
+
+      // ==========================================================
+      // イベントリスナー
+      // ==========================================================
+      // スタート画面のどこかをタップで説明画面へ
+      function handleStartTap() {
+        initAudio();
+        playTone(523.25, 0.2, 'triangle', 0.12);
+        playTone(783.99, 0.3, 'triangle', 0.12, 0.08);
+        showScreen(screenIntro);
+      }
+
+      screenStart.addEventListener('click', handleStartTap);
+      screenStart.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          handleStartTap();
+        }
+      });
+
+      // 説明画面 → 第一問へ
+      btnStartGame.addEventListener('click', () => {
+        initAudio();
+        playTone(659.25, 0.22, 'triangle', 0.12);
+        showScreen(screenGame);
+        loadQuestion(0);
+      });
+
+      // クレジットリンクのタップがスタート画面のクリックに伝播しないようにする
+      creatorCredit.addEventListener('click', (e) => {
+        e.stopPropagation();
+      });
+
+      // 「もう一度見る」ボタン
+      btnReplay.addEventListener('click', () => {
+        initAudio();
+        feedbackMsg.textContent = '';
+        playCurrentQuestionAnimation();
+
+        if (QUESTIONS[currentIndex] && QUESTIONS[currentIndex].id === 8) {
+          q8ReplayCount += 1;
+          if (q8ReplayCount >= 3 && !q8HintMsg.classList.contains('show')) {
+            q8HintMsg.classList.add('show');
+          }
+        }
+      });
+
+      // 回答送信
+      answerForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        initAudio();
+
+        const raw = answerInput.value;
+        if (!raw.trim()) {
+          feedbackMsg.textContent = '答えを入力してから回答するのじゃ！';
+          answerInput.focus();
+          return;
+        }
+
+        const q = QUESTIONS[currentIndex];
+        if (isCorrectAnswer(raw, q)) {
+          playCorrectSound();
+          feedbackMsg.textContent = '';
+          answerInput.blur();
+          correctAnswerDisplay.textContent = `答え：「${q.displayAnswer}」`;
+          btnNextQ.textContent = (currentIndex === QUESTIONS.length - 1)
+            ? '結果を見る ▶'
+            : '次の謎へ ▶';
+          correctOverlay.classList.add('show');
+          btnNextQ.focus();
+        } else {
+          playWrongSound();
+          feedbackMsg.textContent = 'うーむ、違うようじゃ…もう一度見て考えてみるのじゃ！';
+          answerInput.classList.remove('shake');
+          void answerInput.offsetWidth; // リフローでアニメーション再実行
+          answerInput.classList.add('shake');
+        }
+      });
+
+      // 正解モーダル → 次の問題 or クリア画面へ
+      btnNextQ.addEventListener('click', () => {
+        correctOverlay.classList.remove('show');
+        if (currentIndex + 1 < QUESTIONS.length) {
+          loadQuestion(currentIndex + 1);
+        } else {
+          showClearScreen();
+        }
+      });
+
+      // 最初からもう一度遊ぶ
+      btnRestart.addEventListener('click', () => {
+        initAudio();
+        showScreen(screenGame);
+        loadQuestion(0);
+      });
+
+      // 初期化：桜の花びらを準備
+      createSakuraPetals();
+    })();
+  </script>
+</body>
+</html>
