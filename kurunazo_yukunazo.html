@@ -281,6 +281,140 @@
     .sound-toggle.visible { display: inline-flex; align-items: center; gap: 0.3rem; }
     .sound-toggle:active { transform: scale(0.95); }
 
+    /* ヒントボタン（画面右上） */
+    .hint-toggle {
+      position: fixed;
+      top: 62px;
+      right: 12px;
+      z-index: 50;
+      background: rgba(250, 244, 230, 0.94);
+      border: 2px solid var(--kin);
+      color: var(--shu-dark);
+      border-radius: 999px;
+      padding: 0.35rem 0.85rem;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22);
+      transition: transform 0.15s ease, filter 0.15s ease;
+      display: none;
+      white-space: nowrap;
+    }
+    .hint-toggle.visible { display: inline-flex; align-items: center; gap: 0.3rem; }
+    .hint-toggle:hover { filter: brightness(1.04); }
+    .hint-toggle:active { transform: scale(0.95); }
+
+    /* 各問の中央「来い！！」ボタン＋案内ラベル */
+    .koi-wrap {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 25;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .koi-wrap.hidden { display: none; }
+
+    .koi-tap-label {
+      font-family: var(--font-brush-bold);
+      font-weight: 700;
+      font-size: clamp(0.92rem, 2.8vw, 1.1rem);
+      color: var(--shu-dark);
+      background: rgba(250, 244, 230, 0.92);
+      border: 1.5px solid var(--kin);
+      border-radius: 999px;
+      padding: 0.18rem 0.85rem;
+      letter-spacing: 0.1em;
+      white-space: nowrap;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22);
+      user-select: none;
+      cursor: pointer;
+    }
+
+    .btn-wa.btn-koi {
+      padding: clamp(0.75rem, 2.4vw, 1.05rem) clamp(1.7rem, 5.5vw, 2.5rem);
+      font-size: clamp(1.3rem, 4.5vw, 1.85rem);
+      white-space: nowrap;
+      box-shadow: 0 8px 24px rgba(105, 19, 23, 0.45), inset 0 1px 0 rgba(255,255,255,0.35);
+      animation: pulseKoi 1.5s ease-in-out infinite;
+    }
+    .btn-wa.btn-koi:active {
+      animation: none;
+      transform: scale(0.96);
+    }
+    @keyframes pulseKoi {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.07); }
+    }
+
+    /* ヒントモーダル */
+    .hint-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(20, 12, 10, 0.62);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .hint-overlay.show {
+      display: flex;
+      animation: fadeInOverlay 0.22s ease-out;
+    }
+    .hint-modal {
+      width: min(92vw, 480px);
+      padding: 1.6rem 1.4rem 1.4rem;
+      text-align: center;
+      animation: popModal 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .hint-title {
+      font-family: var(--font-brush-bold);
+      font-weight: 800;
+      font-size: clamp(1.3rem, 4.4vw, 1.65rem);
+      color: var(--shu-dark);
+      margin-bottom: 1rem;
+      letter-spacing: 0.1em;
+    }
+    .hint-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      text-align: left;
+      margin-bottom: 1.2rem;
+    }
+    .hint-item {
+      background: rgba(255, 253, 247, 0.9);
+      border: 1.5px solid var(--washi-border);
+      border-left: 4px solid var(--shu);
+      border-radius: 6px;
+      padding: 0.65rem 0.85rem;
+      font-size: clamp(1rem, 3.3vw, 1.15rem);
+      line-height: 1.55;
+      color: var(--sumi);
+      animation: fadeUp 0.25s ease-out;
+    }
+    .hint-end-note {
+      font-size: 0.92rem;
+      color: #6b5344;
+      margin-top: -0.45rem;
+      margin-bottom: 1rem;
+    }
+    .hint-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      justify-content: center;
+    }
+    .hint-actions .btn-wa {
+      padding: 0.55rem 1.35rem;
+      font-size: clamp(0.98rem, 3.2vw, 1.12rem);
+    }
+
     /* 制作者クレジット（全画面で常時表示） */
     .creator-credit {
       position: fixed;
@@ -925,10 +1059,10 @@
 
     .clear-stats {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 0.35rem;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.55rem 0.35rem;
       margin-bottom: 1.45rem;
-      padding: 0.8rem 0.4rem;
+      padding: 0.8rem 0.5rem;
       background: rgba(255, 252, 244, 0.85);
       border: 1.5px solid var(--kin);
       border-radius: 8px;
@@ -944,8 +1078,13 @@
       padding: 0.15rem 0.2rem;
     }
 
-    .clear-stat-item + .clear-stat-item {
+    .clear-stat-item:nth-child(even) {
       border-left: 1px dashed var(--washi-border);
+    }
+
+    .clear-stat-item:nth-child(n + 3) {
+      border-top: 1px dashed var(--washi-border);
+      padding-top: 0.55rem;
     }
 
     .clear-stat-label {
@@ -1137,6 +1276,8 @@
 
   <!-- 効果音ON/OFFボタン -->
   <button type="button" class="sound-toggle" id="sound-toggle" aria-label="効果音の切り替え">🔊 音あり</button>
+  <!-- ヒントボタン（ゲーム画面で右上に表示） -->
+  <button type="button" class="hint-toggle" id="hint-toggle" aria-label="この謎のヒントを見る">この謎のヒント</button>
 
   <!-- 制作者クレジット（全画面で常時表示・Xプロフィールリンク） -->
   <a
@@ -1209,6 +1350,12 @@
       <!-- 紙が飛ぶレイヤー -->
       <div class="flight-layer" id="flight-layer"></div>
 
+      <!-- 各問の中央「来い！！」ボタン＋案内 -->
+      <div class="koi-wrap" id="koi-wrap">
+        <div class="koi-tap-label" id="koi-tap-label">▼ ここをタップ ▼</div>
+        <button type="button" class="btn-wa btn-koi" id="btn-koi">来い！！</button>
+      </div>
+
       <!-- 第九問で3回以上「もう一度見る」を押した時の表示 -->
       <div class="q8-hint-msg" id="q8-hint-msg" role="status" aria-live="polite">…何も 来ん のぉ</div>
 
@@ -1253,6 +1400,19 @@
     </div>
   </div>
 
+  <!-- ヒントモーダル -->
+  <div class="hint-overlay" id="hint-overlay" role="dialog" aria-modal="true" aria-labelledby="hint-title">
+    <div class="washi-card hint-modal">
+      <div class="hint-title" id="hint-title">この謎のヒント</div>
+      <div class="hint-list" id="hint-list"></div>
+      <div class="hint-end-note" id="hint-end-note" style="display: none;">ヒントは以上じゃ</div>
+      <div class="hint-actions">
+        <button type="button" class="btn-wa" id="btn-hint-next">次のヒントを見る</button>
+        <button type="button" class="btn-wa btn-wa-sub" id="btn-hint-close">閉じる</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ========================
        4. クリア画面
   ======================== -->
@@ -1276,6 +1436,10 @@
         <div class="clear-stat-item">
           <span class="clear-stat-label">ミス回数</span>
           <span class="clear-stat-value" id="stat-wrong-count">0回</span>
+        </div>
+        <div class="clear-stat-item">
+          <span class="clear-stat-label">ヒント閲覧回数</span>
+          <span class="clear-stat-value" id="stat-hint-count">0回</span>
         </div>
       </div>
       <div class="clear-actions">
@@ -1305,7 +1469,7 @@
       // ==========================================================
       const FLY_DIRECTION = 'rtl';
 
-      const GAME_URL = 'https://nazokatu.github.io/kurunazo_yukunazo.html';
+      const GAME_URL = 'https://nazokatu.github.io/kurunazo_yukunazo.html?v=2';
       const KANJI_NUMS = ['一', '二', '三', '四', '五', '六', '七', '八', '九'];
 
       // 第七問用イラスト（インラインSVG・環境依存なし）
@@ -1397,6 +1561,8 @@
       // ==========================================================
       // 全九問の定義
       // ==========================================================
+      const CIRCLED_NUMS = ['①', '②', '③'];
+
       const QUESTIONS = [
         {
           id: 1,
@@ -1406,7 +1572,11 @@
           type: 'multi',
           items: Array(9).fill('す'),
           intervalMs: 175,
-          durationMs: 920
+          durationMs: 920,
+          hints: [
+            '①何個あるかがポイントじゃ！',
+            '②「きゅう」個の「す」じゃ！'
+          ]
         },
         {
           id: 2,
@@ -1417,10 +1587,15 @@
             '苺じゅーす', '苺じゅうす'
           ],
           type: 'multi',
-          // 「す」10枚の中に「ご」1枚を等間隔のままさらっと紛れ込ませる
-          items: ['す', 'す', 'す', 'す', 'す', 'す', 'ご', 'す', 'す', 'す', 'す'],
+          // 「ご」を最初にして、そのあとに「す」を10連続で飛ばす
+          items: ['ご', 'す', 'す', 'す', 'す', 'す', 'す', 'す', 'す', 'す', 'す'],
           intervalMs: 175,
-          durationMs: 940
+          durationMs: 940,
+          hints: [
+            '①一問目と同じでそれぞれ何個あるかがポイントじゃ！',
+            '②「いち」を付けることも忘れないことじゃ！',
+            '③「ご」が１個　「す」が１０個じゃ！'
+          ]
         },
         {
           id: 3,
@@ -1429,7 +1604,11 @@
           answers: ['ひまわり', '向日葵', '日回り', '日廻り', '日まわり'],
           type: 'fastSpin',
           text: 'ひ',
-          durationMs: 1050
+          durationMs: 1050,
+          hints: [
+            '①何かの文字が"回っている"のじゃ！',
+            '②回っている文字は「ひ」じゃ！'
+          ]
         },
         {
           id: 4,
@@ -1438,7 +1617,11 @@
           answers: ['こしあん', 'こし餡', '漉し餡', '濾し餡', '漉餡', '濾餡', '漉しあん', '濾しあん'],
           type: 'cyan',
           text: 'こ',
-          durationMs: 900
+          durationMs: 900,
+          hints: [
+            '①何色かがポイントじゃ！三原色の一つで、カタカナで表記される色じゃ！',
+            '②色の名前は「シアン」じゃ！'
+          ]
         },
         {
           id: 5,
@@ -1447,7 +1630,12 @@
           answers: ['正月', 'しょうがつ', 'お正月', 'おしょうがつ'],
           type: 'vanish',
           text: 'め→が',
-          durationMs: 1080
+          durationMs: 1080,
+          hints: [
+            '①途中で何が起こっているかがポイントじゃ！',
+            '②「め→が」と書かれているのじゃ！',
+            '③途中で「しょうめつ」しているのじゃ！'
+          ]
         },
         {
           id: 6,
@@ -1459,7 +1647,11 @@
           ],
           type: 'flip',
           text: '裏',
-          durationMs: 1220
+          durationMs: 1220,
+          hints: [
+            '①裏はあるのじゃが…',
+            '②表はないのぉ…'
+          ]
         },
         {
           id: 7,
@@ -1485,7 +1677,10 @@
           ],
           intervalMs: 290,
           durationMs: 1100,
-          steadyArc: true
+          steadyArc: true,
+          hints: [
+            '①これは干支じゃ！何が書かれているか刮目するのじゃ！答えは人によっては聞きなじみのない言葉かもしれんのぉ…'
+          ]
         },
         {
           id: 8,
@@ -1494,7 +1689,11 @@
           answers: ['占い', 'うらない', '裏ない', '裏無い', 'うら無い', '占ない'],
           type: 'flip',
           text: '表',
-          durationMs: 1220
+          durationMs: 1220,
+          hints: [
+            '①前に似たような謎を見たのぉ…',
+            '②表はあるのじゃが…'
+          ]
         },
         {
           id: 9,
@@ -1502,7 +1701,10 @@
           displayAnswer: '狐',
           answers: ['狐', 'きつね'],
           type: 'none',
-          durationMs: 0
+          durationMs: 0,
+          hints: [
+            '①「↻もう一度見る」を何回か押してみるのじゃ！'
+          ]
         }
       ];
 
@@ -1516,6 +1718,7 @@
       const outdoorBg = document.getElementById('outdoor-bg');
       const petalsLayer = document.getElementById('petals-layer');
       const soundToggleBtn = document.getElementById('sound-toggle');
+      const hintToggleBtn = document.getElementById('hint-toggle');
       const creatorCredit = document.getElementById('creator-credit');
 
       const btnStartGame = document.getElementById('btn-start-game');
@@ -1523,6 +1726,9 @@
       const progressDots = document.getElementById('progress-dots');
       const stageArea = document.getElementById('stage-area');
       const flightLayer = document.getElementById('flight-layer');
+      const koiWrap = document.getElementById('koi-wrap');
+      const koiTapLabel = document.getElementById('koi-tap-label');
+      const btnKoi = document.getElementById('btn-koi');
       const q8HintMsg = document.getElementById('q8-hint-msg');
       const questionText = document.getElementById('question-text');
       const btnReplay = document.getElementById('btn-replay');
@@ -1535,9 +1741,16 @@
       const correctNote = document.getElementById('correct-note');
       const btnNextQ = document.getElementById('btn-next-q');
 
+      const hintOverlay = document.getElementById('hint-overlay');
+      const hintList = document.getElementById('hint-list');
+      const hintEndNote = document.getElementById('hint-end-note');
+      const btnHintNext = document.getElementById('btn-hint-next');
+      const btnHintClose = document.getElementById('btn-hint-close');
+
       const statClearTime = document.getElementById('stat-clear-time');
       const statReplayCount = document.getElementById('stat-replay-count');
       const statWrongCount = document.getElementById('stat-wrong-count');
+      const statHintCount = document.getElementById('stat-hint-count');
       const btnXShare = document.getElementById('btn-x-share');
       const btnRestart = document.getElementById('btn-restart');
 
@@ -1546,10 +1759,12 @@
       // ==========================================================
       let currentIndex = 0;
       let q8ReplayCount = 0;
+      let unlockedHintCount = 0;
       let gameStartTime = 0;
       let gameEndTime = 0;
       let totalReplayCount = 0;
       let totalWrongCount = 0;
+      let totalHintCount = 0;
       let activeRafIds = [];
       let activeTimers = [];
       let soundEnabled = true;
@@ -1675,6 +1890,7 @@
         const isStart = (target === screenStart);
         outdoorBg.style.display = isStart ? 'none' : 'block';
         soundToggleBtn.classList.toggle('visible', !isStart);
+        hintToggleBtn.classList.toggle('visible', target === screenGame);
       }
 
       // ==========================================================
@@ -1970,10 +2186,33 @@
         });
       }
 
+      function renderHintModal() {
+        const q = QUESTIONS[currentIndex];
+        const hints = q && q.hints ? q.hints : [];
+        hintList.innerHTML = '';
+        const visibleCount = Math.min(unlockedHintCount, hints.length);
+        for (let i = 0; i < visibleCount; i++) {
+          const item = document.createElement('div');
+          item.className = 'hint-item';
+          item.textContent = hints[i];
+          hintList.appendChild(item);
+        }
+        if (visibleCount < hints.length) {
+          btnHintNext.style.display = 'inline-flex';
+          btnHintNext.textContent = `次のヒントを見る（${CIRCLED_NUMS[visibleCount] || (visibleCount + 1)}）`;
+          hintEndNote.style.display = 'none';
+        } else {
+          btnHintNext.style.display = 'none';
+          hintEndNote.style.display = 'block';
+        }
+      }
+
       function loadQuestion(index) {
         currentIndex = index;
         q8ReplayCount = 0;
+        unlockedHintCount = 0;
         q8HintMsg.classList.remove('show');
+        hintOverlay.classList.remove('show');
         const q = QUESTIONS[currentIndex];
 
         qCounter.textContent = `第${KANJI_NUMS[currentIndex]}問 ／ 全九問`;
@@ -1982,12 +2221,9 @@
         feedbackMsg.textContent = '';
         renderProgressDots();
 
-        // 少し間を置いてから謎が飛んでくる
+        // 「来い！！」ボタンが押されたら謎解きの紙が来る
         clearFlightAnimations();
-        const startTimer = setTimeout(() => {
-          playCurrentQuestionAnimation();
-        }, 420);
-        activeTimers.push(startTimer);
+        koiWrap.classList.remove('hidden');
       }
 
       // ==========================================================
@@ -2028,6 +2264,7 @@
         gameEndTime = 0;
         totalReplayCount = 0;
         totalWrongCount = 0;
+        totalHintCount = 0;
         showScreen(screenGame);
         loadQuestion(0);
       }
@@ -2050,12 +2287,14 @@
         } else {
           statWrongCount.textContent = wrongText;
         }
+        statHintCount.textContent = `${totalHintCount}回`;
 
         const tweetText =
           `お正月謎解き「くる謎 ゆく謎」全九問を解き明かしたぞ！🎍\n` +
           `クリア時間：${clearTimeText}\n` +
           `もう一度見た回数：${totalReplayCount}回\n` +
           `ミス回数：${wrongText}\n` +
+          `ヒント閲覧回数：${totalHintCount}回\n` +
           `あなたもこのリンクから挑戦！\n` +
           `${GAME_URL}\n` +
           `制作：@Nazo_katu\n` +
@@ -2098,9 +2337,56 @@
         e.stopPropagation();
       });
 
+      // 「来い！！」ボタン（「ここをタップ」ラベルからも反応）
+      btnKoi.addEventListener('click', () => {
+        initAudio();
+        koiWrap.classList.add('hidden');
+        playCurrentQuestionAnimation();
+      });
+      koiTapLabel.addEventListener('click', () => {
+        btnKoi.click();
+      });
+
+      // 「この謎のヒント」ボタン
+      hintToggleBtn.addEventListener('click', () => {
+        initAudio();
+        const q = QUESTIONS[currentIndex];
+        const hints = q && q.hints ? q.hints : [];
+        if (hints.length === 0) return;
+        if (unlockedHintCount === 0) {
+          unlockedHintCount = 1;
+          totalHintCount += 1;
+        }
+        renderHintModal();
+        hintOverlay.classList.add('show');
+      });
+
+      // 次のヒントを見る
+      btnHintNext.addEventListener('click', () => {
+        initAudio();
+        const q = QUESTIONS[currentIndex];
+        const hints = q && q.hints ? q.hints : [];
+        if (unlockedHintCount < hints.length) {
+          unlockedHintCount += 1;
+          totalHintCount += 1;
+          renderHintModal();
+        }
+      });
+
+      // ヒントモーダルを閉じる
+      btnHintClose.addEventListener('click', () => {
+        hintOverlay.classList.remove('show');
+      });
+      hintOverlay.addEventListener('click', (e) => {
+        if (e.target === hintOverlay) {
+          hintOverlay.classList.remove('show');
+        }
+      });
+
       // 「もう一度見る」ボタン
       btnReplay.addEventListener('click', () => {
         initAudio();
+        koiWrap.classList.add('hidden');
         totalReplayCount += 1;
         feedbackMsg.textContent = '';
         playCurrentQuestionAnimation();
