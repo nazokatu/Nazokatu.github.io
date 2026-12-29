@@ -1646,7 +1646,8 @@
             'お持て成し', '御持て成し', 'お持てなし', '御持てなし'
           ],
           type: 'flip',
-          text: '裏',
+          text: '✕',
+          backText: '裏',
           durationMs: 1220,
           hints: [
             '①裏はあるのじゃが…',
@@ -1689,6 +1690,7 @@
           answers: ['占い', 'うらない', '裏ない', '裏無い', 'うら無い', '占ない'],
           type: 'flip',
           text: '表',
+          backText: '✕',
           durationMs: 1220,
           hints: [
             '①前に似たような謎を見たのぉ…',
@@ -1931,6 +1933,7 @@
       function launchPaper(options) {
         const {
           text = '',
+          backText = '',
           icon = null,
           durationMs = 950,
           isCyan = false,
@@ -1968,9 +1971,16 @@
           frontFace.appendChild(charEl);
         }
 
-        // 裏面（白紙）
+        // 裏面（白紙または指定文字）
         const backFace = document.createElement('div');
         backFace.className = 'nazo-face back';
+        if (backText) {
+          const backCharEl = document.createElement('div');
+          backCharEl.className = 'nazo-char';
+          if (backText.length >= 2) backCharEl.classList.add('small-text');
+          backCharEl.textContent = backText;
+          backFace.appendChild(backCharEl);
+        }
 
         inner.appendChild(frontFace);
         inner.appendChild(backFace);
@@ -2164,6 +2174,7 @@
           const timerId = setTimeout(() => {
             launchPaper({
               text: q.text,
+              backText: q.backText || '',
               durationMs: q.durationMs,
               flipAtCenter: true
             });
