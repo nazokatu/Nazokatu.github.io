@@ -1,0 +1,3222 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>最後の試し刷り — 活版工房・白墨堂</title>
+<meta name="description" content="閉業前夜の小さな活版印刷工房「白墨堂」。鏡文字の活字、余白の言葉、茜の校正フィルター、そして二色の重ね刷り。師匠が最後に託した一枚を刷り上げ、扉を開けよう。">
+<!-- OGP / Twitter Card -->
+<meta property="og:title" content="最後の試し刷り — 活版工房・白墨堂">
+<meta property="og:description" content="閉業前夜の活版印刷工房を探索するポイント＆クリック脱出ゲーム。鏡文字・余白・色フィルター・二色刷りの先に待つ真実とは。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://nazokatu.github.io/kappan_hakuboku_w8k4.html">
+<meta property="og:image" content="https://nazokatu.github.io/kappan_hakuboku_w8k4_ogp.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="最後の試し刷り — 活版工房・白墨堂">
+<meta name="twitter:description" content="閉業前夜の活版印刷工房を探索するポイント＆クリック脱出ゲーム。師匠が託した最後の一枚を刷り上げよう。">
+<meta name="twitter:image" content="https://nazokatu.github.io/kappan_hakuboku_w8k4_ogp.png">
+<style>
+  :root {
+    --bg-dark: #16100c;
+    --wood-deep: #241913;
+    --wood-mid: #3a291f;
+    --wood-light: #5c4332;
+    --brass: #c9a354;
+    --brass-bright: #edd18a;
+    --paper: #f5eedb;
+    --paper-dim: #e5dac0;
+    --ink-black: #1b1815;
+    --ink-red: #c4362d;
+    --ink-blue: #1b4d78;
+    --text-main: #f3ebda;
+    --text-sub: #c6b69d;
+    --font-serif: "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif JP", Georgia, serif;
+    --font-sans: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", system-ui, sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--bg-dark);
+    color: var(--text-main);
+    font-family: var(--font-serif);
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* ===== App Shell ===== */
+  #game-shell {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100dvh;
+    background:
+      radial-gradient(ellipse at 50% 25%, #2b1e16 0%, #140e0a 78%);
+  }
+
+  /* ===== Top Header ===== */
+  #top-bar {
+    height: 48px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 12px;
+    background: linear-gradient(180deg, #271b14 0%, #1b130e 100%);
+    border-bottom: 1px solid #4c3728;
+    z-index: 20;
+    gap: 8px;
+  }
+
+  .bar-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .brand-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border: 1px solid var(--brass);
+    color: var(--brass-bright);
+    font-size: 13px;
+    font-weight: 700;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+
+  #view-label {
+    font-size: 14px;
+    letter-spacing: 0.08em;
+    color: var(--text-main);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .progress-lamps {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .lamp {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #33251d;
+    border: 1px solid #6b523d;
+    transition: background 0.5s ease, box-shadow 0.5s ease, border-color 0.5s ease;
+  }
+
+  .lamp.lit {
+    background: #f0ca72;
+    border-color: #fff2c2;
+    box-shadow: 0 0 8px rgba(240, 202, 114, 0.85);
+  }
+
+  .bar-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .ui-btn {
+    appearance: none;
+    background: rgba(66, 48, 36, 0.72);
+    color: var(--text-main);
+    border: 1px solid #6f543d;
+    border-radius: 4px;
+    padding: 5px 10px;
+    font-family: var(--font-sans);
+    font-size: 12px;
+    cursor: pointer;
+    transition: background 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
+    white-space: nowrap;
+  }
+
+  .ui-btn:hover {
+    background: rgba(98, 72, 52, 0.9);
+    border-color: var(--brass);
+  }
+
+  .ui-btn:active {
+    transform: scale(0.96);
+  }
+
+  .ui-btn.accent {
+    background: linear-gradient(180deg, #b88e3e 0%, #8e6825 100%);
+    color: #fffaf0;
+    border-color: var(--brass-bright);
+    font-weight: 700;
+  }
+
+  .ui-btn.accent:hover {
+    background: linear-gradient(180deg, #cc9f49 0%, #9f752b 100%);
+  }
+
+  /* ===== Stage / Room Viewport ===== */
+  #stage-wrap {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 10px;
+    overflow: hidden;
+  }
+
+  #room-viewport {
+    position: relative;
+    width: min(100%, calc((100dvh - 150px) * 1.6667));
+    aspect-ratio: 1200 / 720;
+    max-width: 1180px;
+    max-height: 100%;
+    border-radius: 6px;
+    overflow: hidden;
+    background: #17110d;
+    border: 2px solid #4e3929;
+    box-shadow: 0 22px 60px rgba(0, 0, 0, 0.72), inset 0 0 0 1px rgba(237, 209, 138, 0.15);
+    touch-action: pan-y;
+  }
+
+  .scene {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    pointer-events: none;
+    transform: scale(1.015);
+    transition: opacity 0.42s ease, transform 0.42s ease;
+  }
+
+  .scene.active {
+    opacity: 1;
+    pointer-events: auto;
+    transform: scale(1);
+  }
+
+  .scene svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* Clickable SVG Hotspots */
+  .hotspot {
+    cursor: pointer;
+    transition: filter 0.2s ease, opacity 0.2s ease;
+    outline: none;
+  }
+
+  .hotspot:hover,
+  .hotspot:focus-visible {
+    filter: brightness(1.16) drop-shadow(0 0 8px rgba(244, 211, 130, 0.55));
+  }
+
+  .hotspot:active {
+    filter: brightness(1.24);
+  }
+
+  /* Subtle ambient glow on lamp */
+  @keyframes lampBreath {
+    0%, 100% { opacity: 0.9; }
+    50% { opacity: 1; }
+  }
+  .lamp-glow {
+    animation: lampBreath 5.2s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  @keyframes dustDrift {
+    0% { transform: translateY(0) translateX(0); opacity: 0; }
+    25% { opacity: 0.55; }
+    75% { opacity: 0.45; }
+    100% { transform: translateY(-48px) translateX(18px); opacity: 0; }
+  }
+  .dust {
+    animation: dustDrift 10s linear infinite;
+    pointer-events: none;
+  }
+
+  /* Navigation Arrows */
+  .nav-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 44px;
+    height: 68px;
+    border-radius: 6px;
+    border: 1px solid rgba(201, 163, 84, 0.52);
+    background: rgba(24, 17, 13, 0.58);
+    color: var(--brass-bright);
+    font-size: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 10;
+    backdrop-filter: blur(2px);
+    transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+  }
+  .nav-arrow:hover {
+    background: rgba(58, 40, 28, 0.85);
+    border-color: var(--brass-bright);
+  }
+  .nav-arrow:active {
+    transform: translateY(-50%) scale(0.95);
+  }
+  #nav-prev { left: 10px; }
+  #nav-next { right: 10px; }
+
+  /* Subtle room view indicator badge inside frame */
+  #scene-chip {
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(20, 14, 10, 0.65);
+    border: 1px solid rgba(201, 163, 84, 0.35);
+    color: var(--text-sub);
+    font-family: var(--font-sans);
+    font-size: 11px;
+    padding: 3px 12px;
+    border-radius: 999px;
+    letter-spacing: 0.08em;
+    pointer-events: none;
+    z-index: 8;
+  }
+
+  /* ===== Toast ===== */
+  #toast {
+    position: absolute;
+    bottom: 92px;
+    left: 50%;
+    transform: translateX(-50%) translateY(14px);
+    background: rgba(24, 17, 12, 0.94);
+    border: 1px solid var(--brass);
+    color: var(--paper);
+    padding: 9px 18px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-family: var(--font-sans);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    z-index: 60;
+    max-width: min(90vw, 480px);
+    text-align: center;
+    line-height: 1.5;
+  }
+  #toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* ===== Inventory Bar ===== */
+  #inventory-bar {
+    height: 82px;
+    flex-shrink: 0;
+    background: linear-gradient(180deg, #251a13 0%, #17100c 100%);
+    border-top: 2px solid #533c2c;
+    display: flex;
+    align-items: center;
+    padding: 6px 12px;
+    gap: 10px;
+    z-index: 20;
+  }
+
+  #inv-items {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    min-width: 0;
+    scrollbar-width: thin;
+  }
+
+  .inv-slot {
+    flex: 0 0 auto;
+    width: 66px;
+    height: 64px;
+    background: linear-gradient(180deg, #32241b 0%, #201610 100%);
+    border: 1px solid #5c4331;
+    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    cursor: pointer;
+    padding: 3px;
+    color: var(--text-sub);
+    font-family: var(--font-sans);
+    font-size: 9.5px;
+    text-align: center;
+    line-height: 1.1;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease, background 0.2s ease;
+    position: relative;
+  }
+
+  .inv-slot svg {
+    width: 34px;
+    height: 34px;
+    display: block;
+  }
+
+  .inv-slot.selected {
+    border-color: var(--brass-bright);
+    background: linear-gradient(180deg, #4b3626 0%, #2e2017 100%);
+    color: var(--paper);
+    box-shadow: 0 0 12px rgba(237, 209, 138, 0.55);
+    transform: translateY(-2px);
+  }
+
+  @keyframes popIn {
+    0% { transform: scale(0.45); opacity: 0; }
+    65% { transform: scale(1.12); opacity: 1; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .inv-slot.just-added {
+    animation: popIn 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  #inv-empty {
+    color: #8f7b65;
+    font-family: var(--font-sans);
+    font-size: 12px;
+    padding-left: 4px;
+  }
+
+  #inv-side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 4px;
+    flex-shrink: 0;
+    min-width: 82px;
+  }
+
+  #inv-selected-name {
+    font-family: var(--font-sans);
+    font-size: 10.5px;
+    color: var(--brass-bright);
+    max-width: 112px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* ===== Fullscreen Overlays (Title / Ending) ===== */
+  .overlay-screen {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    background: rgba(12, 8, 6, 0.88);
+    backdrop-filter: blur(4px);
+    z-index: 100;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.45s ease;
+  }
+  .overlay-screen.visible {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .card-panel {
+    position: relative;
+    width: min(94vw, 560px);
+    max-height: 90dvh;
+    overflow-y: auto;
+    background: linear-gradient(180deg, #271b14 0%, #18110c 100%);
+    border: 1px solid #8a6c44;
+    border-radius: 10px;
+    padding: 32px 26px;
+    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.8), inset 0 0 0 1px rgba(237, 209, 138, 0.14);
+    text-align: center;
+  }
+
+  .card-subtitle {
+    font-family: var(--font-sans);
+    font-size: 11px;
+    letter-spacing: 0.28em;
+    color: var(--brass);
+    margin-bottom: 8px;
+  }
+
+  .card-title {
+    margin: 0 0 14px;
+    font-size: clamp(24px, 5vw, 34px);
+    letter-spacing: 0.12em;
+    color: var(--paper);
+    line-height: 1.35;
+    font-weight: 700;
+  }
+
+  .card-desc {
+    color: #d8ccb4;
+    font-size: 14px;
+    line-height: 1.9;
+    margin: 0 auto 24px;
+    max-width: 420px;
+  }
+
+  .title-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+  }
+
+  .big-btn {
+    padding: 12px 28px;
+    font-size: 15px;
+    letter-spacing: 0.12em;
+    border-radius: 6px;
+    font-family: var(--font-serif);
+  }
+
+  /* ===== Modal (Object Zoom / Puzzles / Docs) ===== */
+  #modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 7, 5, 0.78);
+    backdrop-filter: blur(3px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    z-index: 80;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease;
+  }
+  #modal-overlay.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  #modal-box {
+    position: relative;
+    width: min(95vw, 650px);
+    max-height: 89dvh;
+    overflow-y: auto;
+    background: linear-gradient(180deg, #2a1e16 0%, #1c130e 100%);
+    border: 1.5px solid #8c6e46;
+    border-radius: 10px;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.8);
+    padding: 18px 20px 22px;
+    color: var(--text-main);
+  }
+
+  #modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #4c3728;
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+    gap: 10px;
+  }
+
+  #modal-title {
+    margin: 0;
+    font-size: 17px;
+    letter-spacing: 0.08em;
+    color: var(--brass-bright);
+  }
+
+  #modal-close {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid #6e523a;
+    background: #231812;
+    color: var(--text-main);
+    font-size: 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  #modal-close:hover {
+    border-color: var(--brass-bright);
+    color: var(--brass-bright);
+  }
+
+  .modal-note {
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 1.7;
+    color: #d6c8af;
+    margin: 10px 0 0;
+    text-align: center;
+  }
+
+  /* Letter Paper Style */
+  .paper-sheet {
+    background: linear-gradient(160deg, #f8f2e1 0%, #ece0c4 100%);
+    color: #261e16;
+    border: 1px solid #c3b088;
+    border-radius: 4px;
+    padding: 20px 22px;
+    box-shadow: inset 0 0 28px rgba(130, 96, 52, 0.14), 0 8px 24px rgba(0, 0, 0, 0.35);
+    line-height: 1.95;
+    font-size: 14.5px;
+    position: relative;
+  }
+
+  .paper-sheet h4 {
+    margin: 0 0 10px;
+    text-align: center;
+    letter-spacing: 0.2em;
+    color: #3d2c1e;
+    border-bottom: 1px solid rgba(90, 66, 40, 0.25);
+    padding-bottom: 6px;
+  }
+
+  .paper-sign {
+    text-align: right;
+    margin-top: 14px;
+    font-weight: 600;
+    color: #463120;
+  }
+
+  /* Dial / Lock Controls */
+  .dial-row {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin: 16px 0;
+    flex-wrap: wrap;
+  }
+
+  .dial-unit {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .dial-btn {
+    width: 48px;
+    height: 30px;
+    border: 1px solid #8a6c44;
+    background: #33241a;
+    color: var(--brass-bright);
+    border-radius: 4px;
+    font-size: 15px;
+    cursor: pointer;
+    font-family: var(--font-sans);
+  }
+  .dial-btn:hover { background: #4b3526; }
+
+  .dial-face {
+    width: 50px;
+    height: 58px;
+    border-radius: 5px;
+    background: linear-gradient(180deg, #e5d2a1 0%, #c8a85e 45%, #e8d8ad 100%);
+    color: #1f170f;
+    border: 2px solid #6c512c;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    font-weight: 700;
+    box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.3);
+    font-family: var(--font-serif);
+  }
+
+  .text-lock-wrap {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+  }
+
+  .lock-input {
+    background: #17100b;
+    color: var(--paper);
+    border: 1px solid #8c6e46;
+    border-radius: 5px;
+    padding: 8px 12px;
+    font-size: 17px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    width: 150px;
+    text-align: center;
+    font-family: var(--font-serif);
+  }
+
+  /* Shake animation for wrong answer */
+  @keyframes shakeX {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-8px); }
+    40% { transform: translateX(8px); }
+    60% { transform: translateX(-5px); }
+    80% { transform: translateX(5px); }
+  }
+  .shake {
+    animation: shakeX 0.35s ease;
+  }
+
+  /* Color Safe Buttons */
+  .seq-lamps {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin: 12px 0 18px;
+  }
+  .seq-lamp {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 2px solid #6e5840;
+    background: #140f0c;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 700;
+    transition: all 0.2s ease;
+  }
+  .color-pad {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    max-width: 390px;
+    margin: 0 auto 14px;
+  }
+  .color-btn {
+    aspect-ratio: 1 / 1;
+    border-radius: 8px;
+    border: 2px solid rgba(255, 255, 255, 0.25);
+    cursor: pointer;
+    font-family: var(--font-serif);
+    font-size: 19px;
+    font-weight: 700;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    transition: transform 0.12s ease, box-shadow 0.2s ease;
+    box-shadow: 0 5px 12px rgba(0, 0, 0, 0.45);
+  }
+  .color-btn span {
+    font-family: var(--font-sans);
+    font-size: 10px;
+    opacity: 0.9;
+  }
+  .color-btn:active { transform: scale(0.93); }
+  .color-btn[data-c="blue"]  { background: #1e5684; color: #f0f6fb; border-color: #6ea1cc; }
+  .color-btn[data-c="red"]   { background: #b8322a; color: #fff4f2; border-color: #e68981; }
+  .color-btn[data-c="black"] { background: #1c1a18; color: #ece5d5; border-color: #70675d; }
+  .color-btn[data-c="white"] { background: #f4ecda; color: #241c15; border-color: #c2b290; }
+
+  /* Cellophane filter interactive stage */
+  #filter-stage {
+    position: relative;
+    width: 100%;
+    max-width: 440px;
+    margin: 0 auto;
+    aspect-ratio: 440 / 330;
+    isolation: isolate;
+    border-radius: 4px;
+    overflow: hidden;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+    background: #fff8ec;
+  }
+  #filter-stage svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  #cello-sheet {
+    position: absolute;
+    left: 58%;
+    top: 10%;
+    width: 56%;
+    height: 76%;
+    background: #f00000;
+    mix-blend-mode: multiply;
+    border-radius: 3px;
+    cursor: grab;
+    touch-action: none;
+    z-index: 5;
+  }
+  #cello-sheet:active { cursor: grabbing; }
+  #cello-gloss {
+    position: absolute;
+    left: 58%;
+    top: 10%;
+    width: 56%;
+    height: 76%;
+    border: 2px solid rgba(255, 210, 200, 0.85);
+    border-radius: 3px;
+    background: linear-gradient(125deg, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0.03) 38%, rgba(255,255,255,0.16) 62%, rgba(255,255,255,0) 100%);
+    box-shadow: 0 6px 20px rgba(80, 0, 0, 0.35);
+    pointer-events: none;
+    z-index: 6;
+  }
+
+  /* Press Interactive Area */
+  .press-controls {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .press-slot-btn {
+    padding: 9px 10px;
+    border-radius: 6px;
+    border: 1px solid #6f543d;
+    background: #231812;
+    color: var(--text-main);
+    font-family: var(--font-sans);
+    font-size: 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .press-slot-btn.done {
+    border-color: var(--brass);
+    background: #3a2a1d;
+    color: var(--brass-bright);
+  }
+  .press-slot-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  @keyframes pressThunk {
+    0% { transform: translateY(0); }
+    35% { transform: translateY(10px) scaleY(0.95); }
+    70% { transform: translateY(-2px); }
+    100% { transform: translateY(0); }
+  }
+  .press-animate {
+    animation: pressThunk 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Hint Box */
+  .hint-card {
+    background: #1d150f;
+    border: 1px solid #594331;
+    border-radius: 6px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    text-align: left;
+  }
+  .hint-card-title {
+    font-family: var(--font-sans);
+    font-size: 12px;
+    color: var(--brass);
+    margin-bottom: 6px;
+    letter-spacing: 0.08em;
+  }
+  .hint-card p {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: 13.5px;
+    line-height: 1.75;
+    color: var(--paper);
+  }
+  .hint-locked {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  /* Ending Screen Special */
+  .ending-stats {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin: 14px 0 20px;
+    font-family: var(--font-sans);
+  }
+  .stat-pill {
+    background: rgba(201, 163, 84, 0.14);
+    border: 1px solid rgba(201, 163, 84, 0.45);
+    border-radius: 999px;
+    padding: 5px 14px;
+    font-size: 12.5px;
+    color: var(--brass-bright);
+  }
+  .x-share-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #0f1419;
+    color: #fff;
+    border: 1px solid #5b6670;
+    border-radius: 999px;
+    padding: 11px 22px;
+    font-family: var(--font-sans);
+    font-size: 13.5px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.15s ease;
+  }
+  .x-share-btn:hover { background: #212a33; }
+  .x-share-btn:active { transform: scale(0.96); }
+
+  /* Audio Controls */
+  .vol-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin: 14px 0;
+    font-family: var(--font-sans);
+  }
+  .vol-row input[type="range"] {
+    width: 180px;
+    accent-color: var(--brass);
+  }
+
+  /* Small screens */
+  @media (max-width: 600px) {
+    #top-bar { height: 44px; padding: 0 8px; }
+    #view-label { font-size: 12.5px; }
+    .ui-btn { padding: 4px 8px; font-size: 11px; }
+    .lamp { width: 7px; height: 7px; }
+    .nav-arrow { width: 34px; height: 54px; font-size: 19px; }
+    #nav-prev { left: 4px; }
+    #nav-next { right: 4px; }
+    #inventory-bar { height: 76px; padding: 5px 8px; gap: 6px; }
+    .inv-slot { width: 58px; height: 58px; font-size: 8.5px; }
+    .inv-slot svg { width: 28px; height: 28px; }
+    #inv-side { min-width: 62px; }
+    .card-panel { padding: 24px 18px; }
+    #modal-box { padding: 14px 14px 18px; }
+    .dial-face { width: 44px; height: 52px; font-size: 23px; }
+    .dial-btn { width: 42px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="game-shell">
+  <!-- Header -->
+  <header id="top-bar">
+    <div class="bar-left">
+      <span class="brand-mark">白</span>
+      <span id="view-label">工房の奥</span>
+    </div>
+    <div class="progress-lamps" aria-label="進行状況">
+      <span class="lamp" id="lamp-0" title="茜のインキ"></span>
+      <span class="lamp" id="lamp-1" title="銅の小鍵"></span>
+      <span class="lamp" id="lamp-2" title="茜のセロハン"></span>
+      <span class="lamp" id="lamp-3" title="藍と組版"></span>
+      <span class="lamp" id="lamp-4" title="試し刷り完成"></span>
+    </div>
+    <div class="bar-actions">
+      <button class="ui-btn" id="btn-story" type="button">記録</button>
+      <button class="ui-btn" id="btn-hint" type="button">ヒント</button>
+      <button class="ui-btn" id="btn-audio" type="button">音</button>
+    </div>
+  </header>
+
+  <!-- Room Viewport -->
+  <main id="stage-wrap">
+    <div id="room-viewport">
+      <!-- ===== SCENE A: WORKSHOP BACK (工房の奥) ===== -->
+      <section id="scene-a" class="scene active" aria-label="工房の奥">
+        <svg viewBox="0 0 1200 720" preserveAspectRatio="xMidYMid meet">
+          <defs>
+            <linearGradient id="wallGradA" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#6b5c4a"/>
+              <stop offset="55%" stop-color="#8b7a64"/>
+              <stop offset="100%" stop-color="#5d4e3e"/>
+            </linearGradient>
+            <linearGradient id="wainscotA" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#3c2a1e"/>
+              <stop offset="100%" stop-color="#211610"/>
+            </linearGradient>
+            <linearGradient id="floorGradA" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#3b291d"/>
+              <stop offset="40%" stop-color="#2d1e15"/>
+              <stop offset="100%" stop-color="#19110c"/>
+            </linearGradient>
+            <linearGradient id="deskTopA" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#7c5b3e"/>
+              <stop offset="100%" stop-color="#563c27"/>
+            </linearGradient>
+            <linearGradient id="deskFrontA" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#4d3523"/>
+              <stop offset="100%" stop-color="#2d1f14"/>
+            </linearGradient>
+            <radialGradient id="bulbLightA" cx="50%" cy="18%" r="65%">
+              <stop offset="0%" stop-color="#ffe7ad" stop-opacity="0.46"/>
+              <stop offset="35%" stop-color="#f2bd6b" stop-opacity="0.18"/>
+              <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="ironGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#454a4f"/>
+              <stop offset="50%" stop-color="#25282c"/>
+              <stop offset="100%" stop-color="#15171a"/>
+            </linearGradient>
+            <linearGradient id="brassGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#ebd089"/>
+              <stop offset="50%" stop-color="#bd9443"/>
+              <stop offset="100%" stop-color="#7a5b20"/>
+            </linearGradient>
+            <filter id="softShadow" x="-15%" y="-15%" width="130%" height="140%">
+              <feDropShadow dx="0" dy="7" stdDeviation="6" flood-color="#000" flood-opacity="0.48"/>
+            </filter>
+          </defs>
+
+          <!-- Background wall & ceiling beam -->
+          <rect x="0" y="0" width="1200" height="465" fill="url(#wallGradA)"/>
+          <!-- Subtle plaster horizontal wash -->
+          <rect x="0" y="0" width="1200" height="58" fill="#2a1d15"/>
+          <line x1="0" y1="58" x2="1200" y2="58" stroke="#18100b" stroke-width="5"/>
+          <!-- Side wall perspective panels -->
+          <polygon points="0,58 95,95 95,520 0,585" fill="#4f4234"/>
+          <polygon points="1200,58 1105,95 1105,520 1200,585" fill="#463a2e"/>
+          <polygon points="0,58 1200,58 1105,95 95,95" fill="#3a2c21"/>
+          <!-- Wainscoting -->
+          <rect x="95" y="348" width="1010" height="172" fill="url(#wainscotA)"/>
+          <line x1="95" y1="348" x2="1105" y2="348" stroke="#6d5039" stroke-width="6"/>
+          <g stroke="#221710" stroke-width="2" opacity="0.6">
+            <line x1="165" y1="352" x2="165" y2="520"/><line x1="235" y1="352" x2="235" y2="520"/>
+            <line x1="305" y1="352" x2="305" y2="520"/><line x1="375" y1="352" x2="375" y2="520"/>
+            <line x1="445" y1="352" x2="445" y2="520"/><line x1="515" y1="352" x2="515" y2="520"/>
+            <line x1="585" y1="352" x2="585" y2="520"/><line x1="655" y1="352" x2="655" y2="520"/>
+            <line x1="725" y1="352" x2="725" y2="520"/><line x1="795" y1="352" x2="795" y2="520"/>
+            <line x1="865" y1="352" x2="865" y2="520"/><line x1="935" y1="352" x2="935" y2="520"/>
+            <line x1="1005" y1="352" x2="1005" y2="520"/><line x1="1075" y1="352" x2="1075" y2="520"/>
+          </g>
+
+          <!-- Floor with perspective planks -->
+          <polygon points="0,585 95,520 1105,520 1200,585 1200,720 0,720" fill="url(#floorGradA)"/>
+          <g stroke="#140d08" stroke-width="2.2" opacity="0.65">
+            <line x1="95" y1="520" x2="0" y2="585"/>
+            <line x1="215" y1="520" x2="80" y2="720"/>
+            <line x1="375" y1="520" x2="290" y2="720"/>
+            <line x1="530" y1="520" x2="500" y2="720"/>
+            <line x1="670" y1="520" x2="710" y2="720"/>
+            <line x1="835" y1="520" x2="930" y2="720"/>
+            <line x1="990" y1="520" x2="1140" y2="720"/>
+            <line x1="1105" y1="520" x2="1200" y2="585"/>
+            <line x1="40" y1="560" x2="1160" y2="560" opacity="0.35"/>
+            <line x1="10" y1="628" x2="1190" y2="628" opacity="0.35"/>
+          </g>
+
+          <!-- ===== Left Wall Ink Shelf & Locked Red Box ===== -->
+          <g id="obj-ink-shelf" class="hotspot" tabindex="0" role="button" aria-label="インク棚と木箱を調べる">
+            <!-- Brackets -->
+            <path d="M 162 280 L 184 280 L 162 315 Z" fill="#2c221b"/>
+            <path d="M 412 280 L 390 280 L 412 315 Z" fill="#2c221b"/>
+            <!-- Shelf Plank -->
+            <rect x="135" y="264" width="305" height="20" rx="2" fill="#4f3726" filter="url(#softShadow)"/>
+            <rect x="135" y="264" width="305" height="5" fill="#7c593e"/>
+            <!-- Ink Cans on shelf -->
+            <!-- Black ink can -->
+            <rect x="162" y="206" width="46" height="58" rx="4" fill="#232120" stroke="#474341"/>
+            <rect x="160" y="201" width="50" height="8" rx="2" fill="#5b5752"/>
+            <rect x="168" y="220" width="34" height="28" rx="2" fill="#ece2ca"/>
+            <text x="185" y="241" font-size="16" text-anchor="middle" fill="#181614" font-family="serif">墨</text>
+            <!-- Blue empty sample jar -->
+            <rect x="220" y="216" width="42" height="48" rx="4" fill="#234b6b" stroke="#4a7ea8"/>
+            <rect x="218" y="211" width="46" height="7" rx="2" fill="#6f8799"/>
+            <rect x="226" y="228" width="30" height="23" rx="2" fill="#dce4ea"/>
+            <text x="241" y="246" font-size="14" text-anchor="middle" fill="#1c3f5c" font-family="serif">藍</text>
+            <!-- Red locked wooden box -->
+            <g id="svg-redbox-closed">
+              <rect x="292" y="196" width="124" height="68" rx="3" fill="#5e3726" stroke="#2c1910" stroke-width="2" filter="url(#softShadow)"/>
+              <rect x="292" y="196" width="124" height="18" rx="2" fill="#7a4933" stroke="#2c1910" stroke-width="1.5"/>
+              <rect x="330" y="208" width="48" height="24" rx="2" fill="url(#brassGrad)" stroke="#5b4118"/>
+              <circle cx="354" cy="220" r="4" fill="#2d1f11"/>
+              <rect x="312" y="236" width="84" height="20" rx="2" fill="#e9dcc1"/>
+              <text x="354" y="251" font-size="13" text-anchor="middle" fill="#8f2922" font-weight="700" font-family="serif">茜 インキ</text>
+            </g>
+            <g id="svg-redbox-open" style="display:none">
+              <polygon points="292,196 312,158 436,158 416,196" fill="#46281b" stroke="#24140d"/>
+              <rect x="292" y="196" width="124" height="68" rx="3" fill="#3b2117" stroke="#26150e" stroke-width="2"/>
+              <rect x="312" y="236" width="84" height="20" rx="2" fill="#e9dcc1" opacity="0.65"/>
+              <text x="354" y="251" font-size="12" text-anchor="middle" fill="#8f2922" font-family="serif">空</text>
+            </g>
+          </g>
+
+          <!-- ===== Right Wall Wooden Type Case (活字棚) ===== -->
+          <g id="obj-typecase" class="hotspot" tabindex="0" role="button" aria-label="木製の活字棚を調べる">
+            <rect x="706" y="138" width="290" height="225" rx="4" fill="#4a3222" stroke="#22160e" stroke-width="3" filter="url(#softShadow)"/>
+            <rect x="718" y="150" width="266" height="201" fill="#2c1d14"/>
+            <!-- Small compartments grid -->
+            <g fill="#3f2a1d" stroke="#1e130c" stroke-width="2">
+              <rect x="724" y="156" width="60" height="36"/><rect x="788" y="156" width="60" height="36"/><rect x="852" y="156" width="60" height="36"/><rect x="916" y="156" width="62" height="36"/>
+              <rect x="724" y="196" width="60" height="36"/><rect x="788" y="196" width="60" height="36"/><rect x="852" y="196" width="60" height="36"/><rect x="916" y="196" width="62" height="36"/>
+              <rect x="724" y="236" width="60" height="36"/><rect x="916" y="236" width="62" height="36"/>
+              <rect x="724" y="276" width="60" height="36"/><rect x="788" y="276" width="60" height="36"/><rect x="852" y="276" width="60" height="36"/><rect x="916" y="276" width="62" height="36"/>
+              <rect x="724" y="316" width="60" height="30"/><rect x="788" y="316" width="60" height="30"/><rect x="852" y="316" width="60" height="30"/><rect x="916" y="316" width="62" height="30"/>
+            </g>
+            <!-- Lead type glints -->
+            <g fill="#8c8f91" opacity="0.65">
+              <rect x="732" y="164" width="12" height="20"/><rect x="748" y="166" width="10" height="18"/><rect x="762" y="164" width="14" height="20"/>
+              <rect x="796" y="165" width="12" height="19"/><rect x="814" y="164" width="14" height="20"/><rect x="860" y="164" width="11" height="20"/>
+              <rect x="926" y="165" width="12" height="19"/><rect x="945" y="166" width="10" height="18"/><rect x="960" y="164" width="11" height="20"/>
+              <rect x="734" y="204" width="14" height="18"/><rect x="756" y="206" width="14" height="16"/><rect x="860" y="205" width="13" height="18"/>
+              <rect x="732" y="284" width="12" height="19"/><rect x="800" y="285" width="14" height="18"/><rect x="862" y="283" width="15" height="20"/>
+              <rect x="926" y="285" width="13" height="17"/><rect x="948" y="283" width="14" height="20"/>
+            </g>
+            <!-- Highlighted Center Composing Chase (組みかけの鉄枠) -->
+            <rect x="791" y="236" width="118" height="36" rx="2" fill="#5e6266" stroke="#c9a354" stroke-width="2"/>
+            <rect x="798" y="242" width="104" height="24" fill="#232528"/>
+            <g fill="#a4a9ad" opacity="0.8">
+              <rect x="812" y="246" width="16" height="16" rx="1"/>
+              <rect x="842" y="246" width="16" height="16" rx="1"/>
+              <rect x="872" y="246" width="16" height="16" rx="1"/>
+            </g>
+            <!-- Brass label plate on bottom frame -->
+            <rect x="816" y="348" width="70" height="13" rx="1" fill="url(#brassGrad)"/>
+          </g>
+
+          <!-- ===== Right Wall Tear-off Calendar ===== -->
+          <g id="obj-calendar" class="hotspot" tabindex="0" role="button" aria-label="壁の日めくりカレンダーを見る">
+            <rect x="1028" y="160" width="60" height="84" rx="2" fill="#3b2619" stroke="#1e130c" filter="url(#softShadow)"/>
+            <rect x="1034" y="170" width="48" height="68" fill="#f3ebd8"/>
+            <rect x="1034" y="170" width="48" height="14" fill="#9e322a"/>
+            <text x="1058" y="181" font-size="8.5" text-anchor="middle" fill="#fff3e6" font-family="serif">白墨堂</text>
+            <text x="1058" y="208" font-size="14" text-anchor="middle" fill="#1d1814" font-family="serif" font-weight="700">終</text>
+            <text x="1058" y="226" font-size="8" text-anchor="middle" fill="#6b5c49" font-family="serif">最終日</text>
+          </g>
+
+          <!-- ===== Workbench (Main Table) ===== -->
+          <g>
+            <!-- Floor shadow under workbench -->
+            <ellipse cx="600" cy="610" rx="480" ry="38" fill="#000" opacity="0.52"/>
+            <!-- Legs -->
+            <rect x="155" y="458" width="32" height="160" fill="#2c1e15"/>
+            <rect x="1015" y="458" width="32" height="160" fill="#251911"/>
+            <rect x="155" y="560" width="892" height="16" fill="#21160f"/>
+            <!-- Desk front apron -->
+            <rect x="135" y="446" width="930" height="86" fill="url(#deskFrontA)" stroke="#241810" stroke-width="2"/>
+            <!-- Left decorative panel -->
+            <rect x="172" y="460" width="248" height="58" rx="2" fill="#3a271a" stroke="#22160f" stroke-width="2"/>
+            <!-- Center panel -->
+            <rect x="448" y="460" width="276" height="58" rx="2" fill="#3a271a" stroke="#22160f" stroke-width="2"/>
+            <!-- Desk Top Surface (perspective trapezoid) -->
+            <polygon points="105,446 188,376 1012,376 1095,446" fill="url(#deskTopA)" stroke="#2e1f14" stroke-width="2"/>
+            <rect x="105" y="444" width="990" height="12" fill="#64462f"/>
+          </g>
+
+          <!-- ===== Desk Right Small Locked Drawer ===== -->
+          <g id="obj-desk-drawer" class="hotspot" tabindex="0" role="button" aria-label="作業台の鍵付き小引き出しを調べる">
+            <g id="svg-drawer-closed">
+              <rect x="752" y="458" width="276" height="62" rx="2" fill="#463020" stroke="#1e130c" stroke-width="2"/>
+              <rect x="766" y="468" width="248" height="42" rx="2" fill="#543a27" stroke="#2a1c12"/>
+              <!-- Brass pull & keyhole -->
+              <rect x="860" y="482" width="60" height="11" rx="4" fill="url(#brassGrad)" stroke="#4f3918"/>
+              <circle cx="890" cy="500" r="6" fill="url(#brassGrad)" stroke="#3e2c12"/>
+              <rect x="888.5" y="499" width="3" height="6" rx="1" fill="#18120c"/>
+            </g>
+            <g id="svg-drawer-open" style="display:none">
+              <polygon points="752,458 1028,458 1046,488 734,488" fill="#2c1d13" stroke="#19100a"/>
+              <rect x="734" y="488" width="312" height="48" rx="2" fill="#4d3523" stroke="#1d120b" stroke-width="2"/>
+              <rect x="860" y="504" width="60" height="11" rx="4" fill="url(#brassGrad)" stroke="#4f3918"/>
+              <text x="890" y="479" font-size="11" text-anchor="middle" fill="#a89070" font-family="sans-serif">（空）</text>
+            </g>
+          </g>
+
+          <!-- ===== Tabletop Letterpress Machine ("Tekin" テキン) ===== -->
+          <g id="obj-press" class="hotspot" tabindex="0" role="button" aria-label="卓上活版印刷機（テキン）を操作する" filter="url(#softShadow)">
+            <!-- Base cast iron plate -->
+            <path d="M 225 432 L 456 432 L 468 416 L 236 416 Z" fill="#1d2024"/>
+            <rect x="236" y="400" width="218" height="20" rx="3" fill="url(#ironGrad)" stroke="#111316"/>
+            <!-- Side frames -->
+            <path d="M 262 406 L 272 288 L 308 288 L 328 406 Z" fill="url(#ironGrad)" stroke="#0f1114" stroke-width="1.5"/>
+            <path d="M 380 406 L 392 292 L 424 292 L 434 406 Z" fill="url(#ironGrad)" stroke="#0f1114" stroke-width="1.5"/>
+            <!-- Round Ink Disc (インキ盤) -->
+            <ellipse cx="348" cy="276" rx="70" ry="18" fill="#2c3035" stroke="#5b6166" stroke-width="2"/>
+            <ellipse id="svg-press-inkdisc" cx="348" cy="274" rx="56" ry="12" fill="#1b1d20"/>
+            <!-- Brass ornament emblem -->
+            <circle cx="348" cy="336" r="14" fill="url(#brassGrad)" stroke="#3e2c11"/>
+            <text x="348" y="341" font-size="11" text-anchor="middle" fill="#24190e" font-weight="700" font-family="serif">白</text>
+            <!-- Vertical platen bed -->
+            <rect x="282" y="308" width="132" height="82" rx="3" fill="#23262a" stroke="#585d63" stroke-width="2"/>
+            <!-- Paper indicator on platen -->
+            <rect id="svg-press-paper" x="304" y="324" width="88" height="54" rx="1" fill="#f5eedb" opacity="0.2" stroke="#c9bfa8" stroke-dasharray="4 3"/>
+            <!-- Long Pull Lever & Brass Ball Handle -->
+            <line x1="418" y1="364" x2="486" y2="236" stroke="#2c3034" stroke-width="10" stroke-linecap="round"/>
+            <line x1="418" y1="364" x2="486" y2="236" stroke="#5c636b" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="486" cy="232" r="13" fill="url(#brassGrad)" stroke="#4c3614" stroke-width="1.5"/>
+            <!-- Roller bar -->
+            <rect x="274" y="295" width="148" height="10" rx="5" fill="#121314" stroke="#4c5157"/>
+            <!-- Decorative foot screws -->
+            <circle cx="256" cy="422" r="4" fill="url(#brassGrad)"/>
+            <circle cx="440" cy="422" r="4" fill="url(#brassGrad)"/>
+          </g>
+
+          <!-- ===== Desk Letter (師匠の置手紙) ===== -->
+          <g id="obj-desk-letter" class="hotspot" tabindex="0" role="button" aria-label="作業台の置手紙を読む">
+            <g transform="translate(590, 412) rotate(-6)">
+              <rect x="-58" y="-26" width="116" height="52" rx="2" fill="#efe4c8" stroke="#9e8962" stroke-width="1.5" filter="url(#softShadow)"/>
+              <line x1="-42" y1="-12" x2="42" y2="-12" stroke="#756145" stroke-width="1.5" opacity="0.7"/>
+              <line x1="-42" y1="-2" x2="36" y2="-2" stroke="#756145" stroke-width="1.5" opacity="0.65"/>
+              <line x1="-42" y1="8" x2="22" y2="8" stroke="#756145" stroke-width="1.5" opacity="0.6"/>
+              <!-- Red wax seal -->
+              <circle cx="38" cy="14" r="9" fill="#9c2c24"/>
+              <circle cx="38" cy="14" r="6" fill="#be3d34" stroke="#701c16" stroke-width="0.8"/>
+            </g>
+          </g>
+
+          <!-- ===== Brass Paperweight & Scrap ===== -->
+          <rect x="698" y="395" width="66" height="18" rx="3" fill="url(#brassGrad)" stroke="#5c431b" opacity="0.92"/>
+          <rect x="702" y="397" width="58" height="4" fill="#f7e4ab" opacity="0.5"/>
+
+          <!-- ===== Collectible Brass Loupe (真鍮ルーペ) ===== -->
+          <g id="obj-loupe" class="hotspot" tabindex="0" role="button" aria-label="作業台の真鍮のルーペを拾う">
+            <g transform="translate(822, 412) rotate(18)">
+              <!-- Handle -->
+              <rect x="18" y="-5" width="56" height="10" rx="4" fill="#4f2d1b" stroke="#24130a"/>
+              <rect x="18" y="-5" width="12" height="10" rx="1" fill="url(#brassGrad)"/>
+              <!-- Lens rim -->
+              <circle cx="0" cy="0" r="21" fill="url(#brassGrad)" stroke="#593f18" stroke-width="2" filter="url(#softShadow)"/>
+              <!-- Glass -->
+              <circle cx="0" cy="0" r="15" fill="#d4e6eb" fill-opacity="0.72" stroke="#7e9499"/>
+              <path d="M -8 -8 A 11 11 0 0 1 6 -9" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.75"/>
+            </g>
+          </g>
+
+          <!-- ===== Hanging Edison Lamp ===== -->
+          <g style="pointer-events:none">
+            <line x1="600" y1="0" x2="600" y2="112" stroke="#18120e" stroke-width="4"/>
+            <path d="M 544 134 C 544 106, 656 106, 656 134 Z" fill="#2a241e" stroke="#6b5636" stroke-width="2"/>
+            <ellipse cx="600" cy="134" rx="56" ry="8" fill="#ffe19e" opacity="0.75"/>
+            <ellipse cx="600" cy="144" rx="12" ry="15" fill="#fff3c9"/>
+          </g>
+          <!-- Warm Light Cone -->
+          <rect x="0" y="0" width="1200" height="720" fill="url(#bulbLightA)" class="lamp-glow"/>
+          <!-- Floating Gold Dust Motes -->
+          <g fill="#f5dca0">
+            <circle class="dust" cx="460" cy="290" r="2" style="animation-delay:0s"/>
+            <circle class="dust" cx="555" cy="230" r="1.6" style="animation-delay:2.4s"/>
+            <circle class="dust" cx="645" cy="310" r="2.2" style="animation-delay:4.8s"/>
+            <circle class="dust" cx="720" cy="260" r="1.4" style="animation-delay:6.2s"/>
+          </g>
+        </svg>
+      </section>
+
+      <!-- ===== SCENE B: ENTRANCE SIDE (入口側) ===== -->
+      <section id="scene-b" class="scene" aria-label="入口側">
+        <svg viewBox="0 0 1200 720" preserveAspectRatio="xMidYMid meet">
+          <defs>
+            <linearGradient id="wallGradB" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#5d5142"/>
+              <stop offset="55%" stop-color="#7c6d5a"/>
+              <stop offset="100%" stop-color="#504436"/>
+            </linearGradient>
+            <linearGradient id="nightGlass" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#1c2f44"/>
+              <stop offset="55%" stop-color="#2c455f"/>
+              <stop offset="100%" stop-color="#3c4c59"/>
+            </linearGradient>
+            <radialGradient id="streetLight" cx="65%" cy="40%" r="48%">
+              <stop offset="0%" stop-color="#ffe2a3" stop-opacity="0.58"/>
+              <stop offset="100%" stop-color="#1c2f44" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="lampLightB" cx="50%" cy="16%" r="65%">
+              <stop offset="0%" stop-color="#ffe09e" stop-opacity="0.34"/>
+              <stop offset="50%" stop-color="#dca256" stop-opacity="0.1"/>
+              <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+
+          <!-- Walls & ceiling -->
+          <rect x="0" y="0" width="1200" height="465" fill="url(#wallGradB)"/>
+          <rect x="0" y="0" width="1200" height="58" fill="#281c14"/>
+          <polygon points="0,58 95,95 95,520 0,585" fill="#463a2e"/>
+          <polygon points="1200,58 1105,95 1105,520 1200,585" fill="#4a3e31"/>
+          <polygon points="0,58 1200,58 1105,95 95,95" fill="#36281e"/>
+          <rect x="95" y="348" width="1010" height="172" fill="url(#wainscotA)"/>
+          <line x1="95" y1="348" x2="1105" y2="348" stroke="#694e37" stroke-width="6"/>
+          <!-- Floor -->
+          <polygon points="0,585 95,520 1105,520 1200,585 1200,720 0,720" fill="url(#floorGradA)"/>
+          <g stroke="#140d08" stroke-width="2.2" opacity="0.6">
+            <line x1="215" y1="520" x2="80" y2="720"/>
+            <line x1="375" y1="520" x2="290" y2="720"/>
+            <line x1="530" y1="520" x2="500" y2="720"/>
+            <line x1="670" y1="520" x2="710" y2="720"/>
+            <line x1="835" y1="520" x2="930" y2="720"/>
+            <line x1="990" y1="520" x2="1140" y2="720"/>
+          </g>
+
+          <!-- ===== Left Wall: Framed Shop Motto (店訓の額縁) ===== -->
+          <g id="obj-frame" class="hotspot" tabindex="0" role="button" aria-label="白墨堂の店訓の額を見る" filter="url(#softShadow)">
+            <rect x="132" y="138" width="218" height="156" rx="3" fill="#3d281a" stroke="#1e120b" stroke-width="3"/>
+            <rect x="142" y="148" width="198" height="136" fill="none" stroke="url(#brassGrad)" stroke-width="2"/>
+            <rect x="150" y="156" width="182" height="120" fill="#efe6cf"/>
+            <text x="241" y="182" font-size="11" text-anchor="middle" fill="#6b5134" letter-spacing="3" font-family="serif">店 訓</text>
+            <text x="241" y="210" font-size="13.5" text-anchor="middle" fill="#211810" font-family="serif">黒き墨を恐るるな</text>
+            <text x="241" y="232" font-size="13.5" text-anchor="middle" fill="#211810" font-family="serif">読むべきは</text>
+            <text x="241" y="255" font-size="14" text-anchor="middle" fill="#8f2922" font-weight="700" font-family="serif">白の余白なり</text>
+            <!-- Small tucked slip at bottom corner -->
+            <polygon points="295,274 328,274 324,296 291,292" fill="#f7f1e0" stroke="#bba982"/>
+          </g>
+
+          <!-- ===== Left Side: Paper & Safe Cabinet (給紙キャビネット) ===== -->
+          <g>
+            <!-- Shadow -->
+            <ellipse cx="265" cy="596" rx="165" ry="22" fill="#000" opacity="0.48"/>
+            <!-- Body -->
+            <rect x="115" y="382" width="295" height="202" rx="3" fill="#463122" stroke="#1e130c" stroke-width="2.5" filter="url(#softShadow)"/>
+            <rect x="106" y="370" width="313" height="16" rx="2" fill="#6e4f36" stroke="#291b11" stroke-width="2"/>
+          </g>
+
+          <!-- Stack of Washi Paper (上質の和紙) -->
+          <g id="obj-paper-stack" class="hotspot" tabindex="0" role="button" aria-label="上質の和紙の束を調べる">
+            <g transform="translate(132, 324)">
+              <rect x="0" y="32" width="122" height="18" rx="1" fill="#ded2b6" stroke="#9d8d6c"/>
+              <rect x="4" y="22" width="118" height="14" rx="1" fill="#ebe1c8" stroke="#a69674"/>
+              <rect x="2" y="12" width="118" height="14" rx="1" fill="#f5eedb" stroke="#b0a07d"/>
+              <rect id="svg-paper-top" x="6" y="2" width="114" height="14" rx="1" fill="#fbf7eb" stroke="#b8a886"/>
+              <text x="63" y="45" font-size="10" text-anchor="middle" fill="#6d5c45" font-family="sans-serif">試し刷り用紙</text>
+            </g>
+          </g>
+
+          <!-- 3x3 Color Grid Sample Plate (見本盤) -->
+          <g id="obj-color-grid" class="hotspot" tabindex="0" role="button" aria-label="キャビネット上の見本盤を見る">
+            <g transform="translate(292, 316)">
+              <rect x="0" y="0" width="94" height="58" rx="2" fill="#f7f0df" stroke="#85704e" stroke-width="1.5" filter="url(#softShadow)"/>
+              <!-- Mini grid preview -->
+              <g transform="translate(17, 7)">
+                <rect x="0" y="0" width="18" height="13" fill="#1e1c1a" stroke="#999" stroke-width="0.6"/>
+                <rect x="20" y="0" width="18" height="13" fill="#b8322a" stroke="#999" stroke-width="0.6"/>
+                <rect x="40" y="0" width="18" height="13" fill="#f5eedb" stroke="#888" stroke-width="0.6"/>
+                <rect x="0" y="15" width="18" height="13" fill="#1e5684" stroke="#999" stroke-width="0.6"/>
+                <rect x="20" y="15" width="18" height="13" fill="#f5eedb" stroke="#888" stroke-width="0.6"/>
+                <rect x="40" y="15" width="18" height="13" fill="#1e5684" stroke="#999" stroke-width="0.6"/>
+                <rect x="0" y="30" width="18" height="13" fill="#f5eedb" stroke="#888" stroke-width="0.6"/>
+                <rect x="20" y="30" width="18" height="13" fill="#1e1c1a" stroke="#999" stroke-width="0.6"/>
+                <rect x="40" y="30" width="18" height="13" fill="#b8322a" stroke="#999" stroke-width="0.6"/>
+              </g>
+              <!-- Tiny registration marks (トンボ) -->
+              <path d="M 8 6 h 6 M 11 3 v 6 M 80 6 h 6 M 83 3 v 6 M 8 52 h 6 M 11 49 v 6 M 80 52 h 6 M 83 49 v 6" stroke="#26221e" stroke-width="1"/>
+            </g>
+          </g>
+
+          <!-- Cabinet Upper Compartment: 4-letter Word Box (HAKU) -->
+          <g id="obj-word-box" class="hotspot" tabindex="0" role="button" aria-label="4文字錠の小物入れを調べる">
+            <rect x="132" y="398" width="260" height="72" rx="3" fill="#5a3e29" stroke="#261910" stroke-width="2"/>
+            <g id="svg-wordbox-closed">
+              <rect x="206" y="418" width="112" height="32" rx="3" fill="url(#brassGrad)" stroke="#4c3715" stroke-width="1.5"/>
+              <g fill="#2d2010" font-family="serif" font-size="13" text-anchor="middle">
+                <rect x="214" y="424" width="20" height="20" rx="2" fill="#e8d6a8" stroke="#63481d"/>
+                <text x="224" y="439">A</text>
+                <rect x="238" y="424" width="20" height="20" rx="2" fill="#e8d6a8" stroke="#63481d"/>
+                <text x="248" y="439">A</text>
+                <rect x="262" y="424" width="20" height="20" rx="2" fill="#e8d6a8" stroke="#63481d"/>
+                <text x="272" y="439">A</text>
+                <rect x="286" y="424" width="20" height="20" rx="2" fill="#e8d6a8" stroke="#63481d"/>
+                <text x="296" y="439">A</text>
+              </g>
+            </g>
+            <g id="svg-wordbox-open" style="display:none">
+              <rect x="148" y="408" width="228" height="52" rx="2" fill="#2c1d13"/>
+              <text x="262" y="439" font-size="12" text-anchor="middle" fill="#a89378" font-family="sans-serif">解錠済（空）</text>
+            </g>
+          </g>
+
+          <!-- Cabinet Lower Compartment: 4-Color Iron Safe -->
+          <g id="obj-safe" class="hotspot" tabindex="0" role="button" aria-label="4色ボタンの鉄保管庫を調べる">
+            <rect x="132" y="482" width="260" height="86" rx="4" fill="#2b2f33" stroke="#141618" stroke-width="2.5"/>
+            <g id="svg-safe-closed">
+              <rect x="144" y="492" width="236" height="66" rx="2" fill="#353a3f" stroke="#535a61"/>
+              <!-- 4 mini colored buttons preview -->
+              <rect x="190" y="512" width="22" height="22" rx="3" fill="#1e5684" stroke="#8ab4d8"/>
+              <rect x="220" y="512" width="22" height="22" rx="3" fill="#b8322a" stroke="#e4948c"/>
+              <rect x="250" y="512" width="22" height="22" rx="3" fill="#1c1a18" stroke="#7d746a"/>
+              <rect x="280" y="512" width="22" height="22" rx="3" fill="#f4ecda" stroke="#bfb092"/>
+              <circle cx="348" cy="524" r="11" fill="url(#brassGrad)" stroke="#4c3816"/>
+            </g>
+            <g id="svg-safe-open" style="display:none">
+              <rect x="144" y="492" width="236" height="66" rx="2" fill="#191b1d"/>
+              <text x="262" y="530" font-size="12" text-anchor="middle" fill="#8b96a0" font-family="sans-serif">解錠済（空）</text>
+            </g>
+          </g>
+
+          <!-- ===== Center: Entrance Sliding Glass Door (表の引き戸) ===== -->
+          <g id="obj-door" class="hotspot" tabindex="0" role="button" aria-label="表の引き戸と錠前を調べる">
+            <!-- Outer wooden door frame -->
+            <rect x="466" y="122" width="276" height="408" rx="3" fill="#322217" stroke="#180f0a" stroke-width="4" filter="url(#softShadow)"/>
+            <!-- Frosted glass panes showing night alley -->
+            <rect x="488" y="146" width="232" height="252" fill="url(#nightGlass)"/>
+            <rect x="488" y="146" width="232" height="252" fill="url(#streetLight)"/>
+            <!-- Soft alley lantern silhouette outside -->
+            <circle cx="640" cy="242" r="24" fill="#ffdf9b" opacity="0.22"/>
+            <circle cx="640" cy="242" r="7" fill="#fff0c4" opacity="0.65"/>
+            <!-- Wooden lattice mullions -->
+            <g stroke="#3f2b1d" stroke-width="8">
+              <line x1="564" y1="146" x2="564" y2="398"/>
+              <line x1="644" y1="146" x2="644" y2="398"/>
+              <line x1="488" y1="226" x2="720" y2="226"/>
+              <line x1="488" y1="312" x2="720" y2="312"/>
+            </g>
+            <!-- Lower wooden kick panel -->
+            <rect x="488" y="398" width="232" height="120" fill="#4c3523" stroke="#23170e" stroke-width="2"/>
+            <line x1="604" y1="400" x2="604" y2="518" stroke="#2d1e14" stroke-width="2"/>
+            <!-- Sign hanging inside door (CLOSED / OPEN) -->
+            <g id="svg-door-sign" transform="translate(604, 212)">
+              <path d="M 0 -22 L -26 -2 M 0 -22 L 26 -2" stroke="#c9a354" stroke-width="2"/>
+              <rect x="-46" y="-4" width="92" height="44" rx="4" fill="#3a281d" stroke="#c9a354" stroke-width="2"/>
+              <text id="svg-sign-jp" x="0" y="15" font-size="11" text-anchor="middle" fill="#e6d6b5" font-family="serif">準備中</text>
+              <text id="svg-sign-en" x="0" y="32" font-size="12" text-anchor="middle" fill="#cf796b" letter-spacing="2" font-weight="700" font-family="serif">CLOSED</text>
+            </g>
+            <!-- Brass 4-letter Lock -->
+            <g transform="translate(570, 356)">
+              <rect x="0" y="0" width="68" height="46" rx="4" fill="url(#brassGrad)" stroke="#4c3614" stroke-width="2"/>
+              <rect x="8" y="10" width="52" height="18" rx="2" fill="#2c2112"/>
+              <text id="svg-door-lock-text" x="34" y="24" font-size="11" text-anchor="middle" fill="#f0d998" letter-spacing="2" font-family="serif">AAAA</text>
+              <circle cx="34" cy="37" r="4" fill="#3c2a12"/>
+            </g>
+            <!-- Threshold mat -->
+            <rect x="470" y="530" width="268" height="22" rx="2" fill="#241b16" stroke="#120d0a"/>
+          </g>
+
+          <!-- ===== Right Wall: Cork Bulletin Board (伝言板) ===== -->
+          <g id="obj-board" class="hotspot" tabindex="0" role="button" aria-label="右壁の伝言板と貼り紙を調べる" filter="url(#softShadow)">
+            <rect x="802" y="138" width="278" height="236" rx="4" fill="#4f3422" stroke="#22160e" stroke-width="3"/>
+            <rect x="816" y="152" width="250" height="208" fill="#a27d52"/>
+            <!-- Subtle cork specks -->
+            <g fill="#7c5b37" opacity="0.35">
+              <circle cx="835" cy="180" r="2"/><circle cx="940" cy="170" r="1.5"/><circle cx="1040" cy="210" r="2"/>
+              <circle cx="890" cy="330" r="2"/><circle cx="1020" cy="340" r="1.5"/><circle cx="850" cy="290" r="1.8"/>
+            </g>
+            <!-- Note 1: Mirror Rule Memo -->
+            <g transform="translate(830, 172) rotate(-3)">
+              <rect x="0" y="0" width="96" height="114" fill="#f6eed9" stroke="#bfa980"/>
+              <circle cx="48" cy="8" r="5" fill="#b8322a"/>
+              <text x="48" y="34" font-size="11" text-anchor="middle" fill="#2a1f16" font-family="serif" font-weight="700">活字は鏡</text>
+              <line x1="16" y1="44" x2="80" y2="44" stroke="#9e8762" stroke-width="1"/>
+              <text x="48" y="68" font-size="12" text-anchor="middle" fill="#3a2c20" font-family="serif">→</text>
+              <text x="48" y="92" font-size="14" text-anchor="middle" fill="#1e4f7a" font-weight="700" font-family="serif">P A</text>
+            </g>
+            <!-- Note 2: Red-noise Proof Sheet -->
+            <g transform="translate(940, 180) rotate(2)">
+              <rect x="0" y="0" width="112" height="148" fill="#fff8ec" stroke="#b5a07a"/>
+              <circle cx="56" cy="8" r="5" fill="#1e5684"/>
+              <!-- Red/blue messy tangle thumbnail -->
+              <path d="M 16 32 L 96 122 M 20 120 L 92 38 M 18 76 L 96 76" stroke="#f03e38" stroke-width="4" opacity="0.75"/>
+              <path d="M 24 114 L 84 114 L 84 74 L 54 74 L 54 42" fill="none" stroke="#1294bc" stroke-width="3.5" opacity="0.75"/>
+              <text x="56" y="138" font-size="9.5" text-anchor="middle" fill="#6b5640" font-family="sans-serif">校正シート</text>
+            </g>
+          </g>
+
+          <!-- ===== Bottom Right: Metal Waste Basket (屑入れ) ===== -->
+          <g id="obj-trash" class="hotspot" tabindex="0" role="button" aria-label="足元の屑入れを調べる" filter="url(#softShadow)">
+            <ellipse cx="945" cy="596" rx="64" ry="12" fill="#000" opacity="0.5"/>
+            <polygon points="894,486 996,486 984,596 906,596" fill="#464b50" stroke="#1c1f21" stroke-width="2"/>
+            <ellipse cx="945" cy="486" rx="51" ry="11" fill="#232629" stroke="#687078" stroke-width="2"/>
+            <!-- Ribs -->
+            <line x1="920" y1="496" x2="925" y2="594" stroke="#626970" stroke-width="2" opacity="0.55"/>
+            <line x1="945" y1="497" x2="945" y2="595" stroke="#626970" stroke-width="2" opacity="0.55"/>
+            <line x1="970" y1="496" x2="965" y2="594" stroke="#626970" stroke-width="2" opacity="0.55"/>
+            <!-- Crumpled paper inside -->
+            <g id="svg-crumpled-in-bin">
+              <polygon points="920,486 936,464 958,468 968,486 948,494" fill="#f3ebd8" stroke="#9d8d6c" stroke-width="1.2"/>
+              <path d="M 936 466 L 948 480 L 958 468 M 928 482 L 946 485" fill="none" stroke="#8f7e5c" stroke-width="1"/>
+              <!-- Tiny ink smudge hint -->
+              <circle cx="946" cy="474" r="5" fill="#1e1b18" opacity="0.7"/>
+            </g>
+          </g>
+
+          <!-- Hanging Lamp Glow -->
+          <rect x="0" y="0" width="1200" height="720" fill="url(#lampLightB)" class="lamp-glow"/>
+        </svg>
+      </section>
+
+      <!-- Left/Right Perspective Switch Buttons -->
+      <button id="nav-prev" class="nav-arrow" type="button" aria-label="視点を左へ切り替え">‹</button>
+      <button id="nav-next" class="nav-arrow" type="button" aria-label="視点を右へ切り替え">›</button>
+      <div id="scene-chip">工房の奥（←→で振り返る）</div>
+    </div>
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Inventory Tray -->
+  <footer id="inventory-bar">
+    <div id="inv-items" aria-label="所持アイテム">
+      <span id="inv-empty">所持品はありません</span>
+    </div>
+    <div id="inv-side">
+      <span id="inv-selected-name"></span>
+      <button class="ui-btn" id="btn-inspect-item" type="button" style="display:none">確認</button>
+    </div>
+  </footer>
+</div>
+
+<!-- ===== Object / Puzzle Modal ===== -->
+<div id="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div id="modal-box">
+    <div id="modal-header">
+      <h3 id="modal-title">タイトル</h3>
+      <button id="modal-close" type="button" aria-label="閉じる">×</button>
+    </div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<!-- ===== Title Screen ===== -->
+<div id="title-screen" class="overlay-screen visible">
+  <div class="card-panel">
+    <div class="card-subtitle">POINT &amp; CLICK ESCAPE GAME</div>
+    <h1 class="card-title">最後の試し刷り<br><span style="font-size:0.62em; color:#d9c293; letter-spacing:0.2em;">活版工房・白墨堂</span></h1>
+    <p class="card-desc">
+      閉業の夜。路地裏の小さな活版印刷所「白墨堂」へ、<br>
+      かつての師匠から一通のハガキが届いた。<br>
+      「最後に、お前に刷ってほしい一枚がある。」<br>
+      部屋を調べ、活字とインクの記憶を辿り、扉を開けよう。
+    </p>
+    <div class="title-actions">
+      <button class="ui-btn accent big-btn" id="btn-start" type="button">はじめる</button>
+      <button class="ui-btn big-btn" id="btn-continue" type="button" style="display:none">続きから</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Ending Screen ===== -->
+<div id="ending-screen" class="overlay-screen">
+  <div class="card-panel">
+    <div class="card-subtitle">OPEN — 脱出成功</div>
+    <h2 class="card-title" style="color:#f5df9c;">二代目・白墨堂、開店。</h2>
+    <div id="ending-postcard-preview" style="max-width:340px; margin:0 auto 14px;"></div>
+    <p class="card-desc" id="ending-story-text" style="margin-bottom:14px;">
+      表の引き戸を開けると、ひんやりとした夜の路地から街灯の明かりが差し込んだ。<br>
+      裏返った木札に灯る、真新しい <strong>OPEN</strong> の文字。<br>
+      「墨で黒くするだけじゃない。刷らない余白にこそ、想いは宿る。」<br>
+      師匠の言葉とともに、あなたの新しい朝がここから始まる。
+    </p>
+    <div class="ending-stats">
+      <span class="stat-pill" id="stat-time">クリア時間：00:00</span>
+      <span class="stat-pill" id="stat-hints">ヒント：0回</span>
+      <span class="stat-pill" id="stat-answers">答え表示：0回</span>
+    </div>
+    <div class="title-actions" style="flex-direction:column; align-items:center; gap:12px;">
+      <a class="x-share-btn" id="btn-share-x" href="#" target="_blank" rel="noopener noreferrer">
+        <span style="font-size:15px;">𝕏</span> クリア結果をポストする
+      </a>
+      <button class="ui-btn" id="btn-replay" type="button">最初からもう一度遊ぶ</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const GAME_URL = 'https://nazokatu.github.io/kappan_hakuboku_w8k4.html';
+  const SAVE_KEY = 'kappan_hakuboku_w8k4_save_v1';
+
+  /* ===== Audio Engine (Web Audio API - zero external files) ===== */
+  const AudioFX = {
+    ctx: null,
+    volume: 0.55,
+    muted: false,
+    ensure() {
+      if (this.muted) return null;
+      try {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          this.ctx = new AC();
+        }
+        if (this.ctx.state === 'suspended') this.ctx.resume();
+        return this.ctx;
+      } catch (e) {
+        return null;
+      }
+    },
+    tone(freq, dur, type = 'sine', gainVal = 0.2, slide = null) {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      if (slide) osc.frequency.exponentialRampToValueAtTime(slide, now + dur);
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.linearRampToValueAtTime(gainVal * this.volume, now + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.02);
+    },
+    noise(dur, freq = 1000, q = 1.5, gainVal = 0.14) {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const bufferSize = Math.floor(ctx.sampleRate * dur);
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+      const src = ctx.createBufferSource();
+      src.buffer = buffer;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.value = freq;
+      filter.Q.value = q;
+      const g = ctx.createGain();
+      const now = ctx.currentTime;
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.linearRampToValueAtTime(gainVal * this.volume, now + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      src.connect(filter);
+      filter.connect(g);
+      g.connect(ctx.destination);
+      src.start(now);
+    },
+    click() { this.tone(420, 0.055, 'triangle', 0.16, 220); },
+    dial() { this.tone(680, 0.04, 'square', 0.07, 460); },
+    paper() { this.noise(0.18, 1600, 1.2, 0.16); },
+    wrong() {
+      this.tone(170, 0.16, 'sawtooth', 0.12, 120);
+      setTimeout(() => this.tone(140, 0.22, 'sawtooth', 0.11, 100), 100);
+    },
+    item() {
+      this.tone(587.3, 0.16, 'triangle', 0.2);
+      setTimeout(() => this.tone(880, 0.28, 'sine', 0.22), 90);
+    },
+    unlock() {
+      this.noise(0.12, 700, 2.2, 0.22);
+      setTimeout(() => this.tone(330, 0.14, 'triangle', 0.18), 50);
+      setTimeout(() => this.tone(493.9, 0.16, 'triangle', 0.18), 140);
+      setTimeout(() => this.tone(659.2, 0.38, 'sine', 0.24), 230);
+    },
+    press() {
+      this.noise(0.24, 340, 1.0, 0.32);
+      this.tone(110, 0.26, 'sawtooth', 0.18, 52);
+      setTimeout(() => {
+        this.noise(0.12, 1100, 1.4, 0.2);
+        this.tone(240, 0.12, 'triangle', 0.14, 150);
+      }, 240);
+    },
+    clear() {
+      const notes = [523.25, 659.25, 783.99, 1046.5, 987.77, 1046.5];
+      notes.forEach((n, i) => {
+        setTimeout(() => this.tone(n, i === notes.length - 1 ? 0.9 : 0.28, 'sine', 0.22), i * 165);
+      });
+    }
+  };
+
+  /* ===== Item Catalog ===== */
+  const ITEMS = {
+    loupe: {
+      name: '真鍮のルーペ',
+      inspectable: true,
+      desc: '師匠が長年愛用していた拡大鏡。細かい鉛活字もくっきり見える。',
+      icon: () => `<svg viewBox="0 0 48 48"><line x1="28" y1="28" x2="41" y2="41" stroke="#6d3e24" stroke-width="6" stroke-linecap="round"/><circle cx="20" cy="20" r="13" fill="#d9e8ec" fill-opacity="0.7" stroke="#d5af5d" stroke-width="4"/><path d="M 14 14 A 8 8 0 0 1 24 13" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`
+    },
+    paper: {
+      name: '上質の和紙',
+      inspectable: true,
+      desc: '試し刷り用の厚手の和紙。印刷機にセットして使う。',
+      icon: () => `<svg viewBox="0 0 48 48"><rect x="10" y="9" width="28" height="32" rx="2" fill="#efe4c8" stroke="#9e8a62" stroke-width="1.5"/><rect x="8" y="7" width="28" height="32" rx="2" fill="#faf4e4" stroke="#b5a37e" stroke-width="1.5"/><line x1="14" y1="18" x2="30" y2="18" stroke="#d5c6a3" stroke-width="1.5"/><line x1="14" y1="24" x2="28" y2="24" stroke="#d5c6a3" stroke-width="1.5"/></svg>`
+    },
+    crumpled_paper: {
+      name: '丸めた試し紙',
+      inspectable: true,
+      desc: '屑入れから拾った書き損じ。広げてよく見てみよう。',
+      icon: () => `<svg viewBox="0 0 48 48"><polygon points="9,12 24,8 40,14 38,38 22,42 10,36" fill="#f2ead4" stroke="#9c8964" stroke-width="1.5"/><rect x="15" y="16" width="6" height="16" fill="#1c1915"/><rect x="24" y="16" width="8" height="7" fill="#1c1915"/><rect x="24" y="26" width="8" height="7" fill="#1c1915"/></svg>`
+    },
+    ink_red: {
+      name: '茜のインキ缶',
+      inspectable: true,
+      desc: '落ち着いた朱赤（茜色）の活版インキ。印刷機のインキ盤に塗れる。',
+      icon: () => `<svg viewBox="0 0 48 48"><rect x="10" y="13" width="28" height="27" rx="4" fill="#b8322a" stroke="#5e1915" stroke-width="1.5"/><rect x="8" y="9" width="32" height="7" rx="2" fill="#d9c08a" stroke="#6d5628"/><rect x="14" y="21" width="20" height="14" rx="2" fill="#f7eed8"/><text x="24" y="32" font-size="11" text-anchor="middle" fill="#8e231c" font-family="serif" font-weight="700">茜</text></svg>`
+    },
+    copper_key: {
+      name: '銅の小鍵',
+      inspectable: true,
+      desc: '古い銅製の小さな鍵。作業台の引き出しに合いそうだ。',
+      icon: () => `<svg viewBox="0 0 48 48"><circle cx="15" cy="24" r="8" fill="none" stroke="#cf9155" stroke-width="4"/><line x1="23" y1="24" x2="41" y2="24" stroke="#cf9155" stroke-width="4" stroke-linecap="round"/><line x1="34" y1="24" x2="34" y2="32" stroke="#cf9155" stroke-width="3.5"/><line x1="39" y1="24" x2="39" y2="30" stroke="#cf9155" stroke-width="3.5"/></svg>`
+    },
+    cellophane: {
+      name: '茜のセロハン',
+      inspectable: true,
+      desc: '赤い透過フィルター。ノイズの多い校正シートに重ねると何かが見えるかも。',
+      icon: () => `<svg viewBox="0 0 48 48"><rect x="8" y="10" width="32" height="28" rx="3" fill="#e62222" fill-opacity="0.82" stroke="#ffb8b0" stroke-width="2"/><line x1="12" y1="32" x2="30" y2="12" stroke="#fff" stroke-width="3" stroke-opacity="0.45"/></svg>`
+    },
+    ink_blue: {
+      name: '藍のインキ缶',
+      inspectable: true,
+      desc: '深い青（藍色）の活版インキ。茜と重ねると深紫に発色する。',
+      icon: () => `<svg viewBox="0 0 48 48"><rect x="10" y="13" width="28" height="27" rx="4" fill="#1e5684" stroke="#102d45" stroke-width="1.5"/><rect x="8" y="9" width="32" height="7" rx="2" fill="#d9c08a" stroke="#6d5628"/><rect x="14" y="21" width="20" height="14" rx="2" fill="#f7eed8"/><text x="24" y="32" font-size="11" text-anchor="middle" fill="#1b466a" font-family="serif" font-weight="700">藍</text></svg>`
+    },
+    final_plate: {
+      name: '組版プレート',
+      inspectable: true,
+      desc: '師匠が最後に組んだ真鍮の主版。印刷機にセットして使う。',
+      icon: () => `<svg viewBox="0 0 48 48"><rect x="7" y="12" width="34" height="24" rx="2" fill="#c9a354" stroke="#5e4618" stroke-width="1.5"/><rect x="12" y="17" width="24" height="14" fill="#3a2e1e"/><path d="M 16 24 H 32 M 20 20 V 28 M 28 20 V 28" stroke="#edd18a" stroke-width="1.5"/></svg>`
+    },
+    master_note: {
+      name: '師匠の走り書き',
+      inspectable: true,
+      desc: '鉄保管庫に入っていたメモ。最後の刷り方が記されている。',
+      icon: () => `<svg viewBox="0 0 48 48"><rect x="9" y="11" width="30" height="26" rx="2" fill="#f6edd6" stroke="#a6926c" stroke-width="1.5"/><line x1="14" y1="19" x2="34" y2="19" stroke="#5c4932" stroke-width="2"/><line x1="14" y1="26" x2="29" y2="26" stroke="#b8322a" stroke-width="2"/><line x1="14" y1="31" x2="32" y2="31" stroke="#1e5684" stroke-width="2"/></svg>`
+    },
+    proof_done: {
+      name: '完成した試し刷り',
+      inspectable: true,
+      desc: '茜と藍の二色刷りで仕上げたハガキ。表の引き戸を開ける4文字が浮かんでいる。',
+      icon: () => `<svg viewBox="0 0 48 48"><rect x="6" y="11" width="36" height="26" rx="2" fill="#faf3df" stroke="#b39c70" stroke-width="1.5"/><text x="24" y="29" font-size="10.5" text-anchor="middle" fill="#4f295c" font-weight="700" font-family="serif">OPEN</text></svg>`
+    }
+  };
+
+  /* ===== Hints per Stage ===== */
+  const HINT_SETS = [
+    {
+      id: 'puzzle_redbox',
+      title: '茜のインキ箱（3桁の錠）',
+      hints: [
+        'インク棚の「茜」と書かれた木箱を開ける手がかりは、工房の奥の「活字棚」にあります。細かい文字が見えにくいときは、作業台の上の道具を使ってみてください。',
+        '作業台から「真鍮のルーペ」を取って活字棚の組みかけ枠を覗くと、3つの数字が見えます。入口側の伝言板には「活字は鏡。刷る紙と左右が逆になる」と書かれています。',
+        'それぞれの数字の形を左右に反転するだけでなく、全体の並び順も右から左へ入れ替えます。'
+      ],
+      answer: '活字枠の鏡文字は左から「2・7・4」。刷り上がると左右全体が反転し、正解は「472」です。'
+    },
+    {
+      id: 'puzzle_wordbox',
+      title: '小物入れ（4文字の錠）',
+      hints: [
+        '入口側のキャビネットにある4文字錠の手がかりは、部屋に落ちている「書き損じの紙」と、左壁の額縁にあります。',
+        '入口側の右足元の「屑入れ」から「丸めた試し紙」を拾って広げ、額縁『白墨堂の店訓』を思い出してください。「本当に読むべきは、白の余白なり」。',
+        '黒いインクの塊そのものではなく、黒と黒のあいだに残った「白い隙間」を目で追ってみてください。4つのアルファベットが浮かびます。'
+      ],
+      answer: '白い余白を左から読むと「HAKU」になります。'
+    },
+    {
+      id: 'step_drawer',
+      title: '鍵付き小引き出し',
+      hints: [
+        '先ほど手に入れた「銅の小鍵」を使える場所が、工房の奥の作業台にあります。',
+        '視点「工房の奥」へ戻り、作業台右側の鍵穴付き小引き出しを調べてください。',
+        'アイテム欄で「銅の小鍵」を選択して小引き出しをクリック（または開いた画面の「鍵を使う」を押す）と開きます。'
+      ],
+      answer: '作業台右側の小引き出しに「銅の小鍵」を使うと、「茜のセロハン」が手に入ります。'
+    },
+    {
+      id: 'puzzle_safe',
+      title: '鉄保管庫（4色・6回の順番）',
+      hints: [
+        '入口側の伝言板にある赤い模様だらけの「校正シート」が手がかりです。手に入れた「茜のセロハン」をシートの上に重ねられませんか？',
+        '「茜のセロハン」を重ねると、赤いノイズと偽の線が消え、青（黒）の本物のルートだけが浮かびます。四隅に同じ「トンボ」がある見本盤がキャビネット天板にあります。',
+        'キャビネット天板の「見本盤（3×3）」に本物のルート（左下 S → 右 → 右 → 上 → 左 → 上 G）を重ね、通るマスの色を順に読みます。'
+      ],
+      answer: '鉄保管庫のボタンを「白 → 墨 → 茜 → 藍 → 白 → 茜」の順に押すと解錠されます。'
+    },
+    {
+      id: 'step_press',
+      title: '卓上活版印刷機（最後の試し刷り）',
+      hints: [
+        '工房の奥にある卓上印刷機（テキン）で、師匠が託した一枚を刷り上げましょう。まだ和紙を持っていなければ入口側のキャビネット天板から取ってください。',
+        '印刷機の拡大画面で「組版プレート」と「上質の和紙」をセットし、「茜のインキ」を塗ってレバーを引きます。',
+        '1回だけでは未完成です。次に「藍のインキ」を塗って、もう一度レバーを引き、二色を重ね刷りしてください。'
+      ],
+      answer: 'プレートと和紙をセットし、茜インキで1回、藍インキで1回（逆順も可）刷るとハガキが完成し、扉の4文字「OPEN」が現れます。'
+    },
+    {
+      id: 'step_door',
+      title: '表の引き戸（出口）',
+      hints: [
+        '完成した二色刷りのハガキをよく見返してみましょう。茜と藍が重なり合って、出口を開ける4文字が浮かび上がっています。',
+        'アイテム欄の「完成した試し刷り」を選び、「確認」を押すと大きな文字を読み返せます。',
+        '入口側の「表の引き戸」の4文字の錠前をクリックして、その4文字を入力しましょう。'
+      ],
+      answer: '表の引き戸の錠前に「OPEN」と入力すると解錠され、エンディングへ進みます。'
+    }
+  ];
+
+  /* ===== Game State ===== */
+  const defaultState = () => ({
+    started: false,
+    cleared: false,
+    scene: 'a',
+    startTime: Date.now(),
+    elapsedSec: 0,
+    inventory: [],
+    taken: {
+      loupe: false,
+      paper: false,
+      crumpled_paper: false
+    },
+    selectedItem: null,
+    solved: {
+      boxRed: false,
+      boxWord: false,
+      drawerSmall: false,
+      safeColor: false,
+      doorOpen: false
+    },
+    press: {
+      plateSet: false,
+      paperSet: false,
+      inked: null, // 'red' | 'blue' | null
+      printedRed: false,
+      printedBlue: false,
+      completed: false
+    },
+    dialRed: [0, 0, 0],
+    dialWord: ['A', 'A', 'A', 'A'],
+    dialDoor: ['A', 'A', 'A', 'A'],
+    safeSeq: [],
+    hintsUnlocked: {}, // { [hintSetId]: maxStageShown (1..3) }
+    answersShown: {},  // { [hintSetId]: true }
+    hintCount: 0,
+    answerCount: 0,
+    celloPlaced: false
+  });
+
+  let state = defaultState();
+  let currentModal = null;
+  let toastTimer = null;
+
+  /* ===== Persistence ===== */
+  function saveGame() {
+    try {
+      const payload = { ...state, savedElapsed: getElapsedSec() };
+      localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
+    } catch (e) {}
+  }
+
+  function loadGame() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object') return null;
+      return parsed;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function clearSave() {
+    try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+  }
+
+  function getElapsedSec() {
+    if (state.cleared) return state.elapsedSec;
+    return Math.max(0, Math.floor((Date.now() - state.startTime) / 1000));
+  }
+
+  function formatTime(sec) {
+    const m = String(Math.floor(sec / 60)).padStart(2, '0');
+    const s = String(sec % 60).padStart(2, '0');
+    return `${m}:${s}`;
+  }
+
+  /* ===== Helpers ===== */
+  const $ = (id) => document.getElementById(id);
+
+  function showToast(msg, ms = 2600) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), ms);
+  }
+
+  function hasItem(id) {
+    return state.inventory.includes(id);
+  }
+
+  function addItem(id, silent = false) {
+    if (hasItem(id)) return;
+    state.inventory.push(id);
+    if (!silent) AudioFX.item();
+    renderInventory(id);
+    syncSceneVisuals();
+    saveGame();
+    if (!silent) showToast(`「${ITEMS[id].name}」を手に入れた`);
+  }
+
+  function selectItem(id) {
+    if (state.selectedItem === id) {
+      state.selectedItem = null;
+    } else {
+      state.selectedItem = id;
+      AudioFX.click();
+    }
+    renderInventory();
+  }
+
+  /* ===== Render Functions ===== */
+  function renderInventory(justAddedId = null) {
+    const wrap = $('inv-items');
+    wrap.innerHTML = '';
+    if (state.inventory.length === 0) {
+      const empty = document.createElement('span');
+      empty.id = 'inv-empty';
+      empty.textContent = '所持品はありません';
+      wrap.appendChild(empty);
+    } else {
+      state.inventory.forEach((id) => {
+        const meta = ITEMS[id];
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'inv-slot' +
+          (state.selectedItem === id ? ' selected' : '') +
+          (justAddedId === id ? ' just-added' : '');
+        btn.innerHTML = `${meta.icon()}<span>${meta.name}</span>`;
+        btn.addEventListener('click', () => selectItem(id));
+        btn.addEventListener('dblclick', () => openItemInspect(id));
+        wrap.appendChild(btn);
+      });
+    }
+
+    const sel = state.selectedItem;
+    const selName = $('inv-selected-name');
+    const inspectBtn = $('btn-inspect-item');
+    if (sel && ITEMS[sel]) {
+      selName.textContent = ITEMS[sel].name;
+      inspectBtn.style.display = ITEMS[sel].inspectable ? 'inline-block' : 'none';
+    } else {
+      selName.textContent = '';
+      inspectBtn.style.display = 'none';
+    }
+  }
+
+  function syncSceneVisuals() {
+    // Scene A toggles
+    $('obj-loupe').style.display = state.taken.loupe ? 'none' : '';
+    $('svg-redbox-closed').style.display = state.solved.boxRed ? 'none' : '';
+    $('svg-redbox-open').style.display = state.solved.boxRed ? '' : 'none';
+    $('svg-drawer-closed').style.display = state.solved.drawerSmall ? 'none' : '';
+    $('svg-drawer-open').style.display = state.solved.drawerSmall ? '' : 'none';
+
+    const disc = $('svg-press-inkdisc');
+    disc.setAttribute('fill',
+      state.press.inked === 'red' ? '#b8322a' :
+      state.press.inked === 'blue' ? '#1e5684' : '#1b1d20'
+    );
+    const paperEl = $('svg-press-paper');
+    paperEl.setAttribute('opacity', state.press.paperSet ? '0.96' : '0.16');
+    paperEl.setAttribute('stroke-dasharray', state.press.paperSet ? 'none' : '4 3');
+
+    // Scene B toggles
+    $('svg-paper-top').style.opacity = state.taken.paper ? '0.2' : '1';
+    $('svg-crumpled-in-bin').style.display = state.taken.crumpled_paper ? 'none' : '';
+    $('svg-wordbox-closed').style.display = state.solved.boxWord ? 'none' : '';
+    $('svg-wordbox-open').style.display = state.solved.boxWord ? '' : 'none';
+    $('svg-safe-closed').style.display = state.solved.safeColor ? 'none' : '';
+    $('svg-safe-open').style.display = state.solved.safeColor ? '' : 'none';
+    $('svg-door-lock-text').textContent = state.solved.doorOpen ? 'OPEN' : state.dialDoor.join('');
+    if (state.solved.doorOpen) {
+      $('svg-sign-jp').textContent = '営業中';
+      $('svg-sign-en').textContent = 'OPEN';
+      $('svg-sign-en').setAttribute('fill', '#e8cc86');
+    }
+
+    // Progress lamps
+    $('lamp-0').classList.toggle('lit', state.solved.boxRed);
+    $('lamp-1').classList.toggle('lit', state.solved.boxWord);
+    $('lamp-2').classList.toggle('lit', state.solved.drawerSmall);
+    $('lamp-3').classList.toggle('lit', state.solved.safeColor);
+    $('lamp-4').classList.toggle('lit', state.press.completed);
+  }
+
+  function setScene(sceneName) {
+    state.scene = sceneName;
+    $('scene-a').classList.toggle('active', sceneName === 'a');
+    $('scene-b').classList.toggle('active', sceneName === 'b');
+    $('view-label').textContent = sceneName === 'a' ? '工房の奥' : '入口側';
+    $('scene-chip').textContent = sceneName === 'a' ? '工房の奥（←→で振り返る）' : '入口側（←→で振り返る）';
+    AudioFX.click();
+    saveGame();
+  }
+
+  /* ===== Modal Helpers ===== */
+  function openModal(title, html, onReady, modalKey = null) {
+    currentModal = modalKey;
+    $('modal-title').textContent = title;
+    $('modal-body').innerHTML = html;
+    $('modal-overlay').classList.add('open');
+    if (onReady) onReady($('modal-body'));
+  }
+
+  function closeModal() {
+    $('modal-overlay').classList.remove('open');
+    currentModal = null;
+  }
+
+  /* ===== Custom SVG Assets for Puzzles ===== */
+  // Mirrored lead-type digit paths centered around (0,0), rendered with scale(-1,1)
+  const DIGIT_PATHS = {
+    '2': 'M -17 -16 C -17 -28, -8 -34, 2 -34 C 12 -34, 18 -27, 18 -17 C 18 -5, 7 4, -7 18 L -18 28 L 19 28 L 19 34 L -20 34 L -20 26 L -3 9 C 6 0, 11 -7, 11 -16 C 11 -23, 7 -28, 1 -28 C -6 -28, -10 -23, -10 -15 Z',
+    '4': 'M 6 34 L 6 16 L -20 16 L -20 10 L 8 -34 L 14 -34 L 14 10 L 22 10 L 22 16 L 14 16 L 14 34 Z M 6 10 L 6 -21 L -12 10 Z',
+    '7': 'M -19 -34 L 20 -34 L 20 -27 L -3 34 L -12 34 L 11 -27 L -19 -27 Z',
+    'A': 'M 0 -32 L 22 32 L 13 32 L 8 15 L -8 15 L -13 32 L -22 32 Z M -5 8 L 5 8 L 0 -14 Z',
+    'P': 'M -18 -32 L 5 -32 C 18 -32, 23 -22, 23 -12 C 23 -1, 17 8, 4 8 L -9 8 L -9 32 L -18 32 Z M -9 0 L 3 0 C 11 0, 14 -4, 14 -12 C 14 -20, 10 -24, 3 -24 L -9 -24 Z'
+  };
+
+  function buildCrumpledPaperSVG() {
+    // Negative-space HAKU formed strictly by black ink blocks on warm paper
+    const polys = [
+      '12,22 40,22 40,128 12,128',
+      '57,22 101,22 101,66 57,66',
+      '57,83 101,83 101,128 57,128',
+      '118,22 171,22 138,128 118,128',
+      '179,56 192,91 166,91',
+      '160,107 198,107 206,128 152,128',
+      '187,22 242,22 242,128 222,128',
+      '259,22 301,22 259,64',
+      '317,36 317,114 274,75',
+      '259,86 301,128 259,128',
+      '318,22 342,22 342,128 318,128',
+      '359,22 395,22 395,110 359,110',
+      '342,110 342,128 362,128',
+      '412,110 412,128 392,128',
+      '412,22 434,22 434,128 412,128'
+    ];
+    return `
+      <svg viewBox="0 0 446 150" style="width:100%; display:block; border-radius:4px; background:#f5eedb; box-shadow:0 8px 24px rgba(0,0,0,0.4);">
+        <defs>
+          <linearGradient id="cpGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#f7f1e0"/>
+            <stop offset="50%" stop-color="#ece2c8"/>
+            <stop offset="100%" stop-color="#f4ecd8"/>
+          </linearGradient>
+        </defs>
+        <rect width="446" height="150" fill="url(#cpGrad)"/>
+        <!-- Subtle fold crease lines -->
+        <line x1="145" y1="0" x2="165" y2="150" stroke="#cbbba0" stroke-width="1" opacity="0.5"/>
+        <line x1="305" y1="0" x2="288" y2="150" stroke="#cbbba0" stroke-width="1" opacity="0.5"/>
+        <line x1="0" y1="78" x2="446" y2="66" stroke="#cbbba0" stroke-width="1" opacity="0.45"/>
+        <!-- Ink blocks creating negative-space H A K U -->
+        <g fill="#1c1916">
+          ${polys.map(p => `<polygon points="${p}"/>`).join('')}
+        </g>
+        <!-- Subtle speckles like failed press ink -->
+        <g fill="#1c1916" opacity="0.2">
+          <circle cx="26" cy="14" r="1.8"/><circle cx="215" cy="13" r="1.5"/><circle cx="385" cy="140" r="1.6"/>
+          <circle cx="110" cy="142" r="1.4"/><circle cx="426" cy="138" r="1.9"/>
+        </g>
+      </svg>`;
+  }
+
+  function buildPostcardSVG(showRed, showBlue) {
+    // 2-color overprint postcard! Red alone -> incomplete fragments. Blue alone -> incomplete fragments.
+    // Both together (mix-blend-mode: multiply) -> DEEP PURPLE "OPEN" & complete succession note!
+    return `
+      <svg viewBox="0 0 380 250" style="width:100%; display:block; border-radius:4px; background:#fbf5e4; box-shadow:0 10px 26px rgba(0,0,0,0.42);">
+        <rect width="380" height="250" fill="#fbf5e4"/>
+        <!-- Registration marks (トンボ) -->
+        <g stroke="#8f7e60" stroke-width="1" opacity="0.7">
+          <path d="M 10 18 H 22 M 16 12 V 24 M 358 18 H 370 M 364 12 V 24 M 10 232 H 22 M 16 226 V 238 M 358 232 H 370 M 364 226 V 238"/>
+        </g>
+        <!-- Double border frame (Red outer, Blue inner) -->
+        ${showRed ? `<rect x="26" y="24" width="328" height="202" fill="none" stroke="#c8372e" stroke-width="2" style="mix-blend-mode:multiply"/>` : ''}
+        ${showBlue ? `<rect x="33" y="31" width="314" height="188" fill="none" stroke="#1b4e7c" stroke-width="1.2" style="mix-blend-mode:multiply"/>` : ''}
+
+        <!-- Red Layer -->
+        ${showRed ? `
+        <g style="mix-blend-mode:multiply">
+          <text x="190" y="64" font-size="17" text-anchor="middle" fill="#c8372e" font-family="serif" font-weight="700" letter-spacing="4">白墨堂 ご案内</text>
+          <text x="190" y="92" font-size="12" text-anchor="middle" fill="#c8372e" font-family="serif">桐谷 惣一の店は、本日をもって</text>
+          <!-- Red fragments of O P E N -->
+          <g fill="none" stroke="#c8372e" stroke-width="12" stroke-linecap="square">
+            <!-- O left arc -->
+            <path d="M 85 130 A 22 29 0 0 0 85 188"/>
+            <!-- P loop -->
+            <path d="M 134 130 L 154 130 C 170 130, 170 160, 154 160 L 134 160"/>
+            <!-- E top & bottom bars -->
+            <path d="M 200 130 L 238 130 M 200 188 L 238 188"/>
+            <!-- N diagonal -->
+            <path d="M 272 132 L 310 186"/>
+          </g>
+          <text x="190" y="210" font-size="10.5" text-anchor="middle" fill="#c8372e" font-family="serif">店主 桐谷 惣一</text>
+        </g>` : ''}
+
+        <!-- Blue Layer -->
+        ${showBlue ? `
+        <g style="mix-blend-mode:multiply">
+          <text x="190" y="76" font-size="10" text-anchor="middle" fill="#1b4e7c" font-family="serif" letter-spacing="3">— 二代目継承・新装開店 —</text>
+          <text x="190" y="109" font-size="12" text-anchor="middle" fill="#1b4e7c" font-family="serif">一区切りとし、明日からはお前の店だ。</text>
+          <!-- Blue fragments of O P E N -->
+          <g fill="none" stroke="#1b4e7c" stroke-width="12" stroke-linecap="square">
+            <!-- O right arc -->
+            <path d="M 85 130 A 22 29 0 0 1 85 188"/>
+            <!-- P stem -->
+            <path d="M 134 126 L 134 192"/>
+            <!-- E stem & middle bar -->
+            <path d="M 200 126 L 200 192 M 200 159 L 232 159"/>
+            <!-- N left & right stems -->
+            <path d="M 272 126 L 272 192 M 310 126 L 310 192"/>
+          </g>
+          <text x="190" y="210" font-size="10.5" text-anchor="middle" fill="#1b4e7c" font-family="serif" dx="0" dy="-12">余白に残した鍵で、扉を開けよ。</text>
+        </g>` : ''}
+      </svg>`;
+  }
+
+  /* ===== Object Interaction Handlers ===== */
+
+  // 1. Workbench Letter
+  function openDeskLetter() {
+    AudioFX.paper();
+    openModal('師匠からの置手紙', `
+      <div class="paper-sheet">
+        <h4>白 墨 堂</h4>
+        <p style="margin:0 0 10px;">
+          よく来てくれたな。<br>
+          今日はこの店の最後の日だ。<br>
+          急な用事で少し外す。鍵は掛けておくから、悪いな。
+        </p>
+        <p style="margin:0 0 10px;">
+          作業台の印刷機で、お前の手で<strong>「最後の試し刷り」</strong>を仕上げておいてくれ。<br>
+          茜と藍、二色の版を重ねれば完成だ。
+        </p>
+        <p style="margin:0;">
+          表の引き戸の錠は、お前が刷り上げる<strong>『はじまりの四文字』</strong>で開く。<br>
+          焦らず、この部屋のすみずみまで見てやってくれ。
+        </p>
+        <div class="paper-sign">桐谷 惣一</div>
+      </div>
+    `, null, 'desk_letter');
+  }
+
+  // 2. Brass Loupe pickup
+  function pickupLoupe() {
+    state.taken.loupe = true;
+    addItem('loupe');
+  }
+
+  // 3. Paper stack pickup
+  function pickupPaper() {
+    if (state.taken.paper) {
+      openModal('給紙台', `<p class="modal-note">もう必要な分の上質の和紙は手に入れている。</p>`);
+      AudioFX.click();
+      return;
+    }
+    state.taken.paper = true;
+    AudioFX.paper();
+    addItem('paper');
+  }
+
+  // 4. Trash basket / crumpled paper
+  function openTrash() {
+    if (!state.taken.crumpled_paper) {
+      state.taken.crumpled_paper = true;
+      AudioFX.paper();
+      addItem('crumpled_paper', true);
+      syncSceneVisuals();
+      showToast('屑入れから「丸めた試し紙」を見つけた！');
+    } else {
+      AudioFX.click();
+    }
+    openModal('丸めた試し紙（屑入れ）', `
+      ${buildCrumpledPaperSVG()}
+      <p class="modal-note">インクが飛び散った失敗作……にしては、黒い塊の形が不自然に整っている。<br>少し視点を変えて眺めてみよう。</p>
+    `, null, 'crumpled_paper');
+  }
+
+  // 5. Wall Motto Frame
+  function openFrame() {
+    AudioFX.click();
+    openModal('白墨堂の店訓', `
+      <div class="paper-sheet" style="text-align:center;">
+        <p style="font-size:12px; letter-spacing:0.3em; color:#6b5134; margin:0 0 12px;">店 訓</p>
+        <p style="font-size:19px; line-height:2.1; margin:0;">
+          黒き墨を恐るるな。<br>
+          本当に読むべきは、<br>
+          <span style="color:#a12b22; font-weight:700;">墨の触れぬ、白の余白なり。</span>
+        </p>
+      </div>
+      <div style="text-align:center; margin-top:14px;">
+        <button class="ui-btn" id="btn-frame-slip" type="button">額の隅に挟まった紙片を見る</button>
+        <div id="frame-slip-msg" style="display:none; margin-top:10px;" class="paper-sheet">
+          「迷ったら、黒を消して白い隙間だけを追ってみよ。—— 惣一」
+        </div>
+      </div>
+    `, (body) => {
+      body.querySelector('#btn-frame-slip').addEventListener('click', () => {
+        AudioFX.paper();
+        body.querySelector('#frame-slip-msg').style.display = 'block';
+      });
+    }, 'frame');
+  }
+
+  // 6. Calendar
+  function openCalendar() {
+    AudioFX.click();
+    openModal('日めくりカレンダー', `
+      <div class="paper-sheet" style="max-width:260px; margin:0 auto; text-align:center; padding:18px;">
+        <div style="background:#9e322a; color:#fff; padding:4px; font-size:12px; letter-spacing:0.2em; margin:-18px -18px 14px;">白 墨 堂</div>
+        <div style="font-size:46px; font-weight:700; color:#1f1914; line-height:1.2;">終</div>
+        <div style="margin-top:8px; font-size:13px; color:#5a4935;">創業より、今日で最後の営業日</div>
+      </div>
+      <p class="modal-note">丁寧にめくられてきた紙の跡が、この工房の歴史を物語っている。</p>
+    `, null, 'calendar');
+  }
+
+  // 7. Type Case (Mirrored lead type 2 7 4 -> 472)
+  function openTypecase() {
+    AudioFX.click();
+    const renderChase = (zoomed) => {
+      const blurStyle = zoomed ? '' : 'filter: blur(2.6px); opacity: 0.42;';
+      const titleText = zoomed ? 'ルーペで覗いている（煤けた鉛活字がくっきり見える！）' : '枠の中に小さな鉛活字が並んでいるが、煤けていて肉眼では判読しにくい。';
+      return `
+        <div style="background:#241912; border:2px solid #7d5e40; border-radius:6px; padding:16px; position:relative;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-family:var(--font-sans); font-size:11px; color:#c9b18a;">
+            <span>↑ 天（上向きに組まれている）</span>
+            <span>組みかけの鉄枠（チェース）</span>
+          </div>
+          <svg viewBox="0 0 380 128" style="width:100%; display:block; background:#1c1e21; border:3px solid #60656b; border-radius:4px;">
+            <!-- Lead blocks -->
+            <g fill="#42474c" stroke="#141618" stroke-width="2">
+              <rect x="30" y="18" width="90" height="92" rx="3"/>
+              <rect x="145" y="18" width="90" height="92" rx="3"/>
+              <rect x="260" y="18" width="90" height="92" rx="3"/>
+            </g>
+            <!-- Mirrored glyphs (left->right: mirror 2, mirror 7, mirror 4) -->
+            <g style="${blurStyle}" fill="#d6dbdf" stroke="#858b91" stroke-width="1">
+              <g transform="translate(75, 64) scale(-1, 1)">
+                <path d="${DIGIT_PATHS['2']}"/>
+              </g>
+              <g transform="translate(190, 64) scale(-1, 1)">
+                <path d="${DIGIT_PATHS['7']}"/>
+              </g>
+              <g transform="translate(305, 64) scale(-1, 1)">
+                <path d="${DIGIT_PATHS['4']}" fill-rule="evenodd"/>
+              </g>
+            </g>
+            ${zoomed ? `
+            <rect x="4" y="4" width="372" height="120" rx="6" fill="none" stroke="#e8cc86" stroke-width="3" opacity="0.75"/>
+            ` : ''}
+          </svg>
+        </div>
+        <p class="modal-note">${titleText}</p>
+        ${(!zoomed && hasItem('loupe')) ? `
+          <div style="text-align:center; margin-top:12px;">
+            <button class="ui-btn accent" id="btn-use-loupe" type="button">真鍮のルーペで覗く</button>
+          </div>` : ''}
+      `;
+    };
+
+    const startZoomed = hasItem('loupe') && state.selectedItem === 'loupe';
+    openModal('木製の活字棚', renderChase(startZoomed), (body) => {
+      const bindBtn = () => {
+        const b = body.querySelector('#btn-use-loupe');
+        if (b) b.addEventListener('click', () => {
+          AudioFX.click();
+          body.innerHTML = renderChase(true);
+        });
+      };
+      bindBtn();
+    }, 'typecase');
+  }
+
+  // 8. Ink Shelf Red Box (3-digit lock: 472)
+  function openRedBox() {
+    AudioFX.click();
+    if (state.solved.boxRed) {
+      openModal('インク棚の木箱（茜）', `
+        <p class="modal-note">木箱はすでに開いている。中の「茜のインキ缶」は入手済みだ。</p>
+      `, null, 'redbox');
+      return;
+    }
+
+    const renderBody = () => `
+      <p class="modal-note" style="margin-top:0;">真鍮のプレートに「茜 インキ」と刻まれた木箱。<br>3桁の数字ダイヤルでロックされている。</p>
+      <div class="dial-row" id="red-dials">
+        ${state.dialRed.map((v, i) => `
+          <div class="dial-unit">
+            <button class="dial-btn" data-i="${i}" data-d="1" type="button">▲</button>
+            <div class="dial-face">${v}</div>
+            <button class="dial-btn" data-i="${i}" data-d="-1" type="button">▼</button>
+          </div>
+        `).join('')}
+      </div>
+      <div class="text-lock-wrap">
+        <button class="ui-btn accent" id="btn-red-submit" type="button">錠を開く</button>
+      </div>
+    `;
+
+    openModal('インク棚の木箱（茜）', renderBody(), (body) => {
+      const updateFaces = () => {
+        body.querySelectorAll('.dial-face').forEach((el, i) => el.textContent = state.dialRed[i]);
+      };
+      body.querySelectorAll('.dial-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = Number(btn.dataset.i);
+          const d = Number(btn.dataset.d);
+          state.dialRed[i] = (state.dialRed[i] + d + 10) % 10;
+          AudioFX.dial();
+          updateFaces();
+        });
+      });
+      body.querySelector('#btn-red-submit').addEventListener('click', () => {
+        const code = state.dialRed.join('');
+        if (code === '472') {
+          state.solved.boxRed = true;
+          AudioFX.unlock();
+          closeModal();
+          addItem('ink_red', true);
+          showToast('カチャリ！木箱が開き「茜のインキ缶」を手に入れた！', 3400);
+          syncSceneVisuals();
+          saveGame();
+        } else {
+          AudioFX.wrong();
+          const row = body.querySelector('#red-dials');
+          row.classList.remove('shake');
+          void row.offsetWidth;
+          row.classList.add('shake');
+          showToast('錠はびくともしない……');
+        }
+      });
+    }, 'redbox');
+  }
+
+  // 9. Desk Small Locked Drawer (uses copper_key -> cellophane)
+  function openDeskDrawer() {
+    if (state.solved.drawerSmall) {
+      AudioFX.click();
+      openModal('作業台の小引き出し', `<p class="modal-note">小引き出しは開いている。中の「茜のセロハン」はすでに入手済みだ。</p>`);
+      return;
+    }
+    if (state.selectedItem === 'copper_key') {
+      unlockSmallDrawer();
+      return;
+    }
+    AudioFX.click();
+    openModal('作業台の鍵付き小引き出し', `
+      <p class="modal-note">小さな銅の鍵穴がある。普通の力では開かない。</p>
+      ${hasItem('copper_key') ? `
+        <div style="text-align:center; margin-top:16px;">
+          <button class="ui-btn accent" id="btn-use-key" type="button">「銅の小鍵」を使う</button>
+        </div>` : ''}
+    `, (body) => {
+      const b = body.querySelector('#btn-use-key');
+      if (b) b.addEventListener('click', () => {
+        closeModal();
+        unlockSmallDrawer();
+      });
+    }, 'drawer');
+  }
+
+  function unlockSmallDrawer() {
+    state.solved.drawerSmall = true;
+    state.selectedItem = null;
+    AudioFX.unlock();
+    addItem('cellophane', true);
+    showToast('小引き出しが開き「茜のセロハン」を手に入れた！', 3400);
+    renderInventory();
+    syncSceneVisuals();
+    saveGame();
+  }
+
+  // 10. Word Box (4-letter lock: HAKU)
+  const ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  function openWordBox() {
+    AudioFX.click();
+    if (state.solved.boxWord) {
+      openModal('キャビネットの小物入れ', `<p class="modal-note">小物入れはすでに開いている。中の「銅の小鍵」は入手済みだ。</p>`);
+      return;
+    }
+    const renderWordModal = () => `
+      <p class="modal-note" style="margin-top:0;">4文字のアルファベット錠が掛かっている。<br>ダイヤルを回すか、下の欄に直接入力しよう。</p>
+      <div class="dial-row" id="word-dials">
+        ${state.dialWord.map((ch, i) => `
+          <div class="dial-unit">
+            <button class="dial-btn" data-i="${i}" data-d="1" type="button">▲</button>
+            <div class="dial-face">${ch}</div>
+            <button class="dial-btn" data-i="${i}" data-d="-1" type="button">▼</button>
+          </div>
+        `).join('')}
+      </div>
+      <div class="text-lock-wrap">
+        <input class="lock-input" id="word-text-input" type="text" maxlength="4" value="${state.dialWord.join('')}" aria-label="4文字を入力">
+        <button class="ui-btn accent" id="btn-word-submit" type="button">錠を開く</button>
+      </div>
+    `;
+    openModal('キャビネットの小物入れ', renderWordModal(), (body) => {
+      const input = body.querySelector('#word-text-input');
+      const syncFaces = () => {
+        body.querySelectorAll('.dial-face').forEach((el, i) => el.textContent = state.dialWord[i]);
+        input.value = state.dialWord.join('');
+      };
+      body.querySelectorAll('.dial-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = Number(btn.dataset.i);
+          const d = Number(btn.dataset.d);
+          const cur = ALPHA.indexOf(state.dialWord[i]);
+          state.dialWord[i] = ALPHA[(cur + d + 26) % 26];
+          AudioFX.dial();
+          syncFaces();
+        });
+      });
+      input.addEventListener('input', () => {
+        const cleaned = input.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+        input.value = cleaned;
+        for (let i = 0; i < 4; i++) {
+          if (cleaned[i]) state.dialWord[i] = cleaned[i];
+        }
+        body.querySelectorAll('.dial-face').forEach((el, i) => el.textContent = state.dialWord[i]);
+      });
+      body.querySelector('#btn-word-submit').addEventListener('click', () => {
+        const ans = (input.value.trim() || state.dialWord.join('')).toUpperCase();
+        if (ans === 'HAKU') {
+          state.solved.boxWord = true;
+          AudioFX.unlock();
+          closeModal();
+          addItem('copper_key', true);
+          showToast('カチャリ！小物入れが開き「銅の小鍵」を手に入れた！', 3400);
+          syncSceneVisuals();
+          saveGame();
+        } else {
+          AudioFX.wrong();
+          const row = body.querySelector('#word-dials');
+          row.classList.remove('shake');
+          void row.offsetWidth;
+          row.classList.add('shake');
+          showToast('かみ合わないようだ……');
+        }
+      });
+    }, 'wordbox');
+  }
+
+  // 11. 3x3 Color Grid Sample Plate (キャビネット天板)
+  function openColorGrid() {
+    AudioFX.click();
+    const cells = [
+      { label: '墨', bg: '#1e1c1a', fg: '#f0e6d2' },
+      { label: '茜', bg: '#b8322a', fg: '#fff4f2' },
+      { label: '白', bg: '#f5eedb', fg: '#261d15' },
+      { label: '藍', bg: '#1e5684', fg: '#eef5fb' },
+      { label: '白', bg: '#f5eedb', fg: '#261d15' },
+      { label: '藍', bg: '#1e5684', fg: '#eef5fb' },
+      { label: '白', bg: '#f5eedb', fg: '#261d15' },
+      { label: '墨', bg: '#1e1c1a', fg: '#f0e6d2' },
+      { label: '茜', bg: '#b8322a', fg: '#fff4f2' }
+    ];
+    openModal('キャビネット天板の見本盤', `
+      <div style="background:#f7f0df; padding:18px; border-radius:6px; max-width:340px; margin:0 auto; position:relative; box-shadow:0 8px 24px rgba(0,0,0,0.4);">
+        <!-- 4 corner registration marks (トンボ) matching the proof sheet! -->
+        <svg viewBox="0 0 340 260" style="position:absolute; inset:0; width:100%; height:100%; pointer-events:none;">
+          <g stroke="#2a241e" stroke-width="1.6">
+            <path d="M 12 20 H 28 M 20 12 V 28 M 312 20 H 328 M 320 12 V 28 M 12 240 H 28 M 20 232 V 248 M 312 240 H 328 M 320 232 V 248"/>
+          </g>
+        </svg>
+        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:10px; position:relative; z-index:1; padding:14px 18px;">
+          ${cells.map(c => `
+            <div style="aspect-ratio:1/0.86; background:${c.bg}; color:${c.fg}; border:2px solid #8a785c; border-radius:4px; display:flex; align-items:center; justify-content:center; font-size:22px; font-weight:700; font-family:serif;">
+              ${c.label}
+            </div>
+          `).join('')}
+        </div>
+      </div>
+      <p class="modal-note">四隅に印刷の「トンボ（十文字の印）」が刷られた見本盤。<br>どこかに同じトンボの印が付いた紙はないだろうか。</p>
+    `, null, 'color_grid');
+  }
+
+  // 12. Cork Bulletin Board (Mirror diagram + Proof sheet w/ Red Cellophane)
+  function openBoard() {
+    AudioFX.paper();
+    const hasCello = hasItem('cellophane');
+    openModal('コルクの伝言板', `
+      <div style="display:flex; gap:8px; justify-content:center; margin-bottom:12px;">
+        <button class="ui-btn accent" id="tab-proof" type="button">校正シート（赤ノイズ）</button>
+        <button class="ui-btn" id="tab-mirror" type="button">見習いメモ（活字は鏡）</button>
+      </div>
+      <div id="board-tab-content"></div>
+    `, (body) => {
+      const content = body.querySelector('#board-tab-content');
+      const tabProof = body.querySelector('#tab-proof');
+      const tabMirror = body.querySelector('#tab-mirror');
+
+      const showMirror = () => {
+        tabMirror.classList.add('accent');
+        tabProof.classList.remove('accent');
+        content.innerHTML = `
+          <div class="paper-sheet" style="max-width:420px; margin:0 auto; text-align:center;">
+            <h4>見習い時代の覚書</h4>
+            <p style="font-size:15px; margin:0 0 12px;"><strong>「活字は鏡。刷る紙と左右が逆になる。」</strong></p>
+            <svg viewBox="0 0 380 120" style="width:100%; display:block; background:#f0e7cf; border:1px solid #b8a37c; border-radius:4px;">
+              <!-- Left: Plate (mirror A, mirror P) -->
+              <text x="80" y="24" font-size="11" text-anchor="middle" fill="#5e4b34" font-family="sans-serif">組版（活字の見た目）</text>
+              <rect x="26" y="34" width="108" height="72" rx="4" fill="#2c2f33" stroke="#686d73"/>
+              <g fill="#d9dfe3">
+                <g transform="translate(56, 70) scale(-0.62, 0.62)"><path d="${DIGIT_PATHS['A']}" fill-rule="evenodd"/></g>
+                <g transform="translate(104, 70) scale(-0.62, 0.62)"><path d="${DIGIT_PATHS['P']}" fill-rule="evenodd"/></g>
+              </g>
+              <!-- Arrow -->
+              <text x="190" y="76" font-size="24" text-anchor="middle" fill="#8f2922" font-family="sans-serif">→</text>
+              <text x="190" y="96" font-size="10" text-anchor="middle" fill="#6b5134" font-family="sans-serif">刷る</text>
+              <!-- Right: Paper (P A) -->
+              <text x="300" y="24" font-size="11" text-anchor="middle" fill="#5e4b34" font-family="sans-serif">紙に刷った結果</text>
+              <rect x="246" y="34" width="108" height="72" rx="4" fill="#fffaf0" stroke="#bba982"/>
+              <text x="300" y="84" font-size="40" text-anchor="middle" fill="#1e4f7a" font-family="serif" font-weight="700" letter-spacing="8">PA</text>
+            </svg>
+            <p class="modal-note" style="color:#4f3e2b;">文字の形も、並び順も、すべて鏡のように反転する。</p>
+          </div>
+        `;
+      };
+
+      const showProof = () => {
+        tabProof.classList.add('accent');
+        tabMirror.classList.remove('accent');
+        // Exact 3x3 centers inside 440x330 viewBox:
+        // Grid outer x=65..375 (cell width 103.3? Let's use clean integers: x=70,170,270 width 100 -> centers 120,220,320; y=45,125,205 height 80 -> centers 85,165,245)
+        // TRUE ROUTE (Cyan #1294bc -> turns BLACK under #f00000 multiply):
+        // (0,2) [120,245] -> (1,2) [220,245] -> (2,2) [320,245] -> (2,1) [320,165] -> (1,1) [220,165] -> (1,0) [220,85]
+        // FAKE ROUTE (Red #ff3a34 -> DISAPPEARS COMPLETELY under #f00000 multiply):
+        // (0,2) [120,245] -> (0,1) [120,165] -> (0,0) [120,85] -> (1,0) [220,85] -> (2,0) [320,85] -> (2,1) [320,165]
+        content.innerHTML = `
+          <div id="filter-stage">
+            <svg viewBox="0 0 440 330">
+              <rect width="440" height="330" fill="#fff8ec"/>
+              <!-- Corner Registration Marks (トンボ) -->
+              <g stroke="#1a1816" stroke-width="2">
+                <path d="M 24 30 H 44 M 34 20 V 40 M 396 30 H 416 M 406 20 V 40 M 24 300 H 44 M 34 290 V 310 M 396 300 H 416 M 406 290 V 310"/>
+              </g>
+              <!-- Faint 3x3 dashed guides -->
+              <g fill="none" stroke="#1294bc" stroke-width="1" stroke-dasharray="4 4" opacity="0.45">
+                <rect x="70" y="45" width="300" height="240"/>
+                <line x1="170" y1="45" x2="170" y2="285"/>
+                <line x1="270" y1="45" x2="270" y2="285"/>
+                <line x1="70" y1="125" x2="370" y2="125"/>
+                <line x1="70" y1="205" x2="370" y2="205"/>
+              </g>
+              <!-- Blend group so intersections multiply cleanly under the red filter -->
+              <g style="mix-blend-mode:multiply">
+                <!-- Heavy Red Distraction Pattern & Fake Route (vanishes under red cellophane!) -->
+                <g stroke="#ff3a34" fill="none" opacity="0.98">
+                  <path d="M 56 62 H 386 M 56 108 H 386 M 56 148 H 386 M 56 184 H 386 M 56 226 H 386 M 56 268 H 386" stroke-width="2.5"/>
+                  <path d="M 96 42 V 290 M 148 42 V 290 M 196 42 V 290 M 248 42 V 290 M 298 42 V 290 M 346 42 V 290" stroke-width="2"/>
+                  <!-- Fake decoy thick route -->
+                  <polyline points="120,245 120,165 120,85 220,85 320,85 320,165" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/>
+                  <text x="120" y="138" font-size="18" text-anchor="middle" fill="#ff3a34" font-family="sans-serif" font-weight="700">▲</text>
+                  <text x="270" y="76" font-size="18" text-anchor="middle" fill="#ff3a34" font-family="sans-serif" font-weight="700">▶</text>
+                  <circle cx="320" cy="165" r="20" fill="#ff3a34"/>
+                  <text x="320" y="172" font-size="18" text-anchor="middle" fill="#fff8ec" font-family="sans-serif" font-weight="700">G</text>
+                  <!-- Fake diagonal noise -->
+                  <path d="M 74 282 L 368 50 M 74 52 L 368 282" stroke-width="4"/>
+                </g>
+
+                <!-- TRUE Cyan Route (turns dark black under red cellophane!) -->
+                <g stroke="#1294bc" fill="none">
+                  <polyline points="120,245 220,245 320,245 320,165 220,165 220,85" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"/>
+                  <!-- Directional arrowheads along true path -->
+                  <polygon points="184,245 168,236 168,254" fill="#1294bc" stroke="none"/>
+                  <polygon points="282,245 266,236 266,254" fill="#1294bc" stroke="none"/>
+                  <polygon points="320,192 311,208 329,208" fill="#1294bc" stroke="none"/>
+                  <polygon points="258,165 274,156 274,174" fill="#1294bc" stroke="none"/>
+                  <polygon points="220,115 211,131 229,131" fill="#1294bc" stroke="none"/>
+                  <!-- Start S -->
+                  <circle cx="120" cy="245" r="20" fill="#1294bc" stroke="none"/>
+                  <text x="120" y="252" font-size="18" text-anchor="middle" fill="#fff8ec" font-family="sans-serif" font-weight="700">S</text>
+                  <!-- True Goal G -->
+                  <circle cx="220" cy="85" r="20" fill="#1294bc" stroke="none"/>
+                  <text x="220" y="92" font-size="18" text-anchor="middle" fill="#fff8ec" font-family="sans-serif" font-weight="700">G</text>
+                </g>
+              </g>
+            </svg>
+            ${hasCello ? `
+              <div id="cello-sheet" title="ドラッグして動かせる"></div>
+              <div id="cello-gloss"></div>
+            ` : ''}
+          </div>
+          ${hasCello ? `
+            <div style="display:flex; gap:8px; justify-content:center; margin-top:12px; flex-wrap:wrap;">
+              <button class="ui-btn accent" id="btn-snap-cello" type="button">セロハンを全体に重ねる</button>
+              <button class="ui-btn" id="btn-reset-cello" type="button">脇にずらす</button>
+            </div>
+            <p class="modal-note">赤い「茜のセロハン」を指やマウスでシートの上へ動かしてみよう。<br>赤いノイズと偽ルートが消え、本物のルートだけが浮かび上がる。</p>
+          ` : `
+            <p class="modal-note">赤い線と青い線が絡み合っていて、どちらが正しい順路か判別できない……。<br>赤い線だけを消して見る道具があれば良さそうだ。</p>
+          `}
+        `;
+
+        if (hasCello) {
+          const stage = content.querySelector('#filter-stage');
+          const cello = content.querySelector('#cello-sheet');
+          const gloss = content.querySelector('#cello-gloss');
+          const applyPos = (leftPct, topPct, wPct = 56, hPct = 76) => {
+            [cello, gloss].forEach(el => {
+              el.style.left = leftPct + '%';
+              el.style.top = topPct + '%';
+              el.style.width = wPct + '%';
+              el.style.height = hPct + '%';
+            });
+          };
+          if (state.celloPlaced || state.selectedItem === 'cellophane') {
+            applyPos(4, 4, 92, 92);
+          }
+
+          let dragging = false, offX = 0, offY = 0;
+          cello.addEventListener('pointerdown', (e) => {
+            dragging = true;
+            cello.setPointerCapture(e.pointerId);
+            const cRect = cello.getBoundingClientRect();
+            offX = e.clientX - cRect.left;
+            offY = e.clientY - cRect.top;
+            AudioFX.paper();
+          });
+          cello.addEventListener('pointermove', (e) => {
+            if (!dragging) return;
+            const sRect = stage.getBoundingClientRect();
+            const lp = ((e.clientX - offX - sRect.left) / sRect.width) * 100;
+            const tp = ((e.clientY - offY - sRect.top) / sRect.height) * 100;
+            const curW = parseFloat(cello.style.width) || 56;
+            const curH = parseFloat(cello.style.height) || 76;
+            applyPos(Math.max(-45, Math.min(88, lp)), Math.max(-45, Math.min(88, tp)), curW, curH);
+          });
+          const endDrag = () => { dragging = false; };
+          cello.addEventListener('pointerup', endDrag);
+          cello.addEventListener('pointercancel', endDrag);
+
+          content.querySelector('#btn-snap-cello').addEventListener('click', () => {
+            AudioFX.paper();
+            state.celloPlaced = true;
+            applyPos(4, 4, 92, 92);
+          });
+          content.querySelector('#btn-reset-cello').addEventListener('click', () => {
+            AudioFX.click();
+            state.celloPlaced = false;
+            applyPos(68, 12, 56, 76);
+          });
+        }
+      };
+
+      tabProof.addEventListener('click', () => { AudioFX.click(); showProof(); });
+      tabMirror.addEventListener('click', () => { AudioFX.click(); showMirror(); });
+
+      if (state.selectedItem === 'cellophane') {
+        showProof();
+      } else {
+        showProof();
+      }
+    }, 'board');
+  }
+
+  // 13. 4-Color Iron Safe (6-step sequence: white, black, red, blue, white, red)
+  const SAFE_ANSWER = ['white', 'black', 'red', 'blue', 'white', 'red'];
+  const COLOR_MAP = {
+    blue:  { bg: '#1e5684', fg: '#f0f6fb', label: '藍' },
+    red:   { bg: '#b8322a', fg: '#fff4f2', label: '茜' },
+    black: { bg: '#1c1a18', fg: '#ece5d5', label: '墨' },
+    white: { bg: '#f4ecda', fg: '#241c15', label: '白' }
+  };
+
+  function openSafe() {
+    AudioFX.click();
+    if (state.solved.safeColor) {
+      openModal('鉄の保管庫', `<p class="modal-note">保管庫はすでに開いている。中の「藍のインキ缶」「組版プレート」「師匠の走り書き」は入手済みだ。</p>`);
+      return;
+    }
+
+    const renderSafe = () => `
+      <p class="modal-note" style="margin-top:0;">4色のボタンを、正しい順番で <strong>6回</strong> 押すと解錠される。</p>
+      <div class="seq-lamps" id="safe-lamps">
+        ${[0,1,2,3,4,5].map(i => `<span class="seq-lamp" data-l="${i}"></span>`).join('')}
+      </div>
+      <div class="color-pad" id="safe-pad">
+        <button class="color-btn" data-c="blue" type="button">藍<span>青</span></button>
+        <button class="color-btn" data-c="red" type="button">茜<span>赤</span></button>
+        <button class="color-btn" data-c="black" type="button">墨<span>黒</span></button>
+        <button class="color-btn" data-c="white" type="button">白<span>紙</span></button>
+      </div>
+      <div style="text-align:center;">
+        <button class="ui-btn" id="btn-safe-reset" type="button">押し直す（リセット）</button>
+      </div>
+    `;
+
+    openModal('鉄の保管庫（4色ロック）', renderSafe(), (body) => {
+      const updateLamps = () => {
+        body.querySelectorAll('.seq-lamp').forEach((el, i) => {
+          const c = state.safeSeq[i];
+          if (c) {
+            el.style.background = COLOR_MAP[c].bg;
+            el.style.color = COLOR_MAP[c].fg;
+            el.style.borderColor = '#e6cf90';
+            el.textContent = COLOR_MAP[c].label;
+          } else {
+            el.style.background = '#140f0c';
+            el.style.color = 'transparent';
+            el.style.borderColor = '#6e5840';
+            el.textContent = '';
+          }
+        });
+      };
+      updateLamps();
+
+      body.querySelectorAll('.color-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (state.safeSeq.length >= 6) return;
+          const c = btn.dataset.c;
+          state.safeSeq.push(c);
+          AudioFX.dial();
+          updateLamps();
+
+          if (state.safeSeq.length === 6) {
+            const ok = SAFE_ANSWER.every((v, idx) => v === state.safeSeq[idx]);
+            if (ok) {
+              setTimeout(() => {
+                state.solved.safeColor = true;
+                AudioFX.unlock();
+                closeModal();
+                addItem('ink_blue', true);
+                addItem('final_plate', true);
+                addItem('master_note', true);
+                showToast('ガチャン！保管庫が開き「藍のインキ缶」「組版プレート」「師匠の走り書き」を手に入れた！', 4200);
+                syncSceneVisuals();
+                saveGame();
+              }, 240);
+            } else {
+              setTimeout(() => {
+                AudioFX.wrong();
+                const pad = body.querySelector('#safe-pad');
+                pad.classList.remove('shake');
+                void pad.offsetWidth;
+                pad.classList.add('shake');
+                showToast('違う順番のようだ……ランプがリセットされた。');
+                state.safeSeq = [];
+                updateLamps();
+              }, 240);
+            }
+          }
+        });
+      });
+
+      body.querySelector('#btn-safe-reset').addEventListener('click', () => {
+        AudioFX.click();
+        state.safeSeq = [];
+        updateLamps();
+      });
+    }, 'safe');
+  }
+
+  // 14. Tabletop Letterpress Machine ("Tekin")
+  function openPress() {
+    AudioFX.click();
+    const renderPressUI = () => {
+      const p = state.press;
+      const canPull = p.plateSet && p.paperSet && (p.inked === 'red' || p.inked === 'blue');
+      const statusMsg = p.completed
+        ? '二色の重ね刷りが完了した！茜と藍が重なり、一枚の案内状が完成している。'
+        : !p.plateSet || !p.paperSet
+          ? '「組版プレート」と「上質の和紙」をセットしよう。'
+          : !p.inked
+            ? '「茜のインキ」または「藍のインキ」をインキ盤に塗ろう。'
+            : '準備完了！「レバーを引く」を押して刷り上げよう。';
+
+      return `
+        <div id="press-preview-wrap" style="max-width:360px; margin:0 auto;">
+          ${(p.printedRed || p.printedBlue) ? buildPostcardSVG(p.printedRed, p.printedBlue) : `
+            <div style="aspect-ratio:380/250; border-radius:4px; background:${p.paperSet ? '#fbf5e4' : '#26211c'}; border:2px dashed ${p.paperSet ? '#b5a27a' : '#5e5042'}; display:flex; flex-direction:column; align-items:center; justify-content:center; color:${p.paperSet ? '#6e5c42' : '#9c8c78'}; font-family:var(--font-sans); font-size:13px; gap:6px;">
+              <span>${p.plateSet ? '✓ 組版プレート：装着済' : '□ 組版プレート：未装着'}</span>
+              <span>${p.paperSet ? '✓ 上質の和紙：セット済' : '□ 上質の和紙：未セット'}</span>
+              <span>${p.inked ? (p.inked === 'red' ? '● インキ盤：茜（赤）' : '● インキ盤：藍（青）') : '○ インキ盤：未塗布'}</span>
+            </div>
+          `}
+        </div>
+        <p class="modal-note" style="margin:10px 0 6px;">${statusMsg}</p>
+        <div class="press-controls">
+          <button class="press-slot-btn ${p.plateSet ? 'done' : ''}" id="p-set-plate" type="button" ${p.plateSet || !hasItem('final_plate') ? 'disabled' : ''}>
+            <span>${p.plateSet ? '✓ プレート装着済' : '組版プレートを装着'}</span>
+            <span>${hasItem('final_plate') ? '' : '(未所持)'}</span>
+          </button>
+          <button class="press-slot-btn ${p.paperSet ? 'done' : ''}" id="p-set-paper" type="button" ${p.paperSet || !hasItem('paper') ? 'disabled' : ''}>
+            <span>${p.paperSet ? '✓ 和紙セット済' : '上質の和紙を置く'}</span>
+            <span>${hasItem('paper') ? '' : '(未所持)'}</span>
+          </button>
+          <button class="press-slot-btn ${p.printedRed ? 'done' : ''}" id="p-ink-red" type="button" ${!hasItem('ink_red') ? 'disabled' : ''}>
+            <span>${p.inked === 'red' ? '● 茜インキ塗布中' : (p.printedRed ? '✓ 茜（刷り済）' : '茜インキを塗る')}</span>
+            <span style="color:#e6746b;">■</span>
+          </button>
+          <button class="press-slot-btn ${p.printedBlue ? 'done' : ''}" id="p-ink-blue" type="button" ${!hasItem('ink_blue') ? 'disabled' : ''}>
+            <span>${p.inked === 'blue' ? '● 藍インキ塗布中' : (p.printedBlue ? '✓ 藍（刷り済）' : '藍インキを塗る')}</span>
+            <span style="color:#6eb0e8;">■</span>
+          </button>
+        </div>
+        <div style="text-align:center; margin-top:14px;">
+          <button class="ui-btn accent big-btn" id="p-pull-lever" type="button" ${canPull ? '' : 'disabled'}>レバーを引いて刷る</button>
+        </div>
+      `;
+    };
+
+    openModal('卓上活版印刷機（テキン）', renderPressUI(), (body) => {
+      const rebind = () => {
+        const bPlate = body.querySelector('#p-set-plate');
+        const bPaper = body.querySelector('#p-set-paper');
+        const bRed = body.querySelector('#p-ink-red');
+        const bBlue = body.querySelector('#p-ink-blue');
+        const bPull = body.querySelector('#p-pull-lever');
+
+        if (bPlate) bPlate.addEventListener('click', () => {
+          state.press.plateSet = true;
+          AudioFX.click();
+          showToast('組版プレートがガチャンと嵌まった。');
+          syncSceneVisuals(); saveGame();
+          body.innerHTML = renderPressUI(); rebind();
+        });
+        if (bPaper) bPaper.addEventListener('click', () => {
+          state.press.paperSet = true;
+          AudioFX.paper();
+          showToast('上質の和紙を圧盤にセットした。');
+          syncSceneVisuals(); saveGame();
+          body.innerHTML = renderPressUI(); rebind();
+        });
+        if (bRed) bRed.addEventListener('click', () => {
+          state.press.inked = 'red';
+          AudioFX.click();
+          showToast('ローラーに艶やかな「茜」のインキが乗った。');
+          syncSceneVisuals(); saveGame();
+          body.innerHTML = renderPressUI(); rebind();
+        });
+        if (bBlue) bBlue.addEventListener('click', () => {
+          state.press.inked = 'blue';
+          AudioFX.click();
+          showToast('ローラーに深い「藍」のインキが乗った。');
+          syncSceneVisuals(); saveGame();
+          body.innerHTML = renderPressUI(); rebind();
+        });
+        if (bPull) bPull.addEventListener('click', () => {
+          AudioFX.press();
+          if (state.press.inked === 'red') state.press.printedRed = true;
+          if (state.press.inked === 'blue') state.press.printedBlue = true;
+          state.press.inked = null;
+          const justFinished = state.press.printedRed && state.press.printedBlue && !state.press.completed;
+          if (justFinished) {
+            state.press.completed = true;
+          }
+          body.innerHTML = renderPressUI();
+          const wrap = body.querySelector('#press-preview-wrap');
+          wrap.classList.add('press-animate');
+          syncSceneVisuals();
+          rebind();
+          if (justFinished) {
+            setTimeout(() => {
+              addItem('proof_done', true);
+              AudioFX.unlock();
+              showToast('二色が重なり、「完成した試し刷り」が仕上がった！', 4200);
+            }, 350);
+          } else {
+            showToast('一色目が刷られた。もう一色を重ねてみよう！', 2800);
+          }
+          saveGame();
+        });
+      };
+      rebind();
+    }, 'press');
+  }
+
+  // 15. Entrance Sliding Door (4-letter lock: OPEN)
+  function openDoor() {
+    AudioFX.click();
+    if (state.solved.doorOpen) {
+      showEnding();
+      return;
+    }
+    const renderDoorModal = () => `
+      <p class="modal-note" style="margin-top:0;">すりガラス越しに夜の街灯が滲んでいる。<br>真鍮の錠前に <strong>4文字</strong> を合わせると、表の引き戸が開く。</p>
+      <div class="dial-row" id="door-dials">
+        ${state.dialDoor.map((ch, i) => `
+          <div class="dial-unit">
+            <button class="dial-btn" data-i="${i}" data-d="1" type="button">▲</button>
+            <div class="dial-face">${ch}</div>
+            <button class="dial-btn" data-i="${i}" data-d="-1" type="button">▼</button>
+          </div>
+        `).join('')}
+      </div>
+      <div class="text-lock-wrap">
+        <input class="lock-input" id="door-text-input" type="text" maxlength="4" value="${state.dialDoor.join('')}" aria-label="出口の4文字を入力">
+        <button class="ui-btn accent" id="btn-door-submit" type="button">扉を開ける</button>
+      </div>
+    `;
+    openModal('表の引き戸（真鍮錠）', renderDoorModal(), (body) => {
+      const input = body.querySelector('#door-text-input');
+      const syncFaces = () => {
+        body.querySelectorAll('.dial-face').forEach((el, i) => el.textContent = state.dialDoor[i]);
+        input.value = state.dialDoor.join('');
+      };
+      body.querySelectorAll('.dial-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = Number(btn.dataset.i);
+          const d = Number(btn.dataset.d);
+          const cur = ALPHA.indexOf(state.dialDoor[i]);
+          state.dialDoor[i] = ALPHA[(cur + d + 26) % 26];
+          AudioFX.dial();
+          syncFaces();
+        });
+      });
+      input.addEventListener('input', () => {
+        const cleaned = input.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+        input.value = cleaned;
+        for (let i = 0; i < 4; i++) {
+          if (cleaned[i]) state.dialDoor[i] = cleaned[i];
+        }
+        body.querySelectorAll('.dial-face').forEach((el, i) => el.textContent = state.dialDoor[i]);
+      });
+      body.querySelector('#btn-door-submit').addEventListener('click', () => {
+        const ans = (input.value.trim() || state.dialDoor.join('')).toUpperCase();
+        if (ans === 'OPEN') {
+          state.solved.doorOpen = true;
+          state.elapsedSec = getElapsedSec();
+          state.cleared = true;
+          closeModal();
+          syncSceneVisuals();
+          saveGame();
+          AudioFX.unlock();
+          setTimeout(() => showEnding(), 450);
+        } else {
+          AudioFX.wrong();
+          const row = body.querySelector('#door-dials');
+          row.classList.remove('shake');
+          void row.offsetWidth;
+          row.classList.add('shake');
+          showToast('錠は開かない……最後の試し刷りに答えが隠れているはずだ。');
+        }
+      });
+    }, 'door');
+  }
+
+  /* ===== Item Inspector ===== */
+  function openItemInspect(id) {
+    const meta = ITEMS[id];
+    if (!meta) return;
+    AudioFX.click();
+    if (id === 'crumpled_paper') {
+      openModal(meta.name, `${buildCrumpledPaperSVG()}<p class="modal-note">黒と黒のあいだ、白い余白に目を向けてみよう。</p>`);
+      return;
+    }
+    if (id === 'master_note') {
+      openModal(meta.name, `
+        <div class="paper-sheet">
+          <h4>刷り方メモ</h4>
+          <p style="margin:0;">最後の1枚は、お前の手で刷り上げろ。<br><strong>「組版プレート」</strong>と<strong>「和紙」</strong>を印刷機にセットし、<br><span style="color:#b8322a; font-weight:700;">茜</span> と <span style="color:#1e5684; font-weight:700;">藍</span> を二色重ねて仕上げてくれ。</p>
+          <div class="paper-sign">桐谷 惣一</div>
+        </div>
+      `);
+      return;
+    }
+    if (id === 'proof_done') {
+      openModal(meta.name, `
+        ${buildPostcardSVG(true, true)}
+        <p class="modal-note">茜と藍が重なり、深い紫色で <strong>OPEN</strong> が浮かび上がっている。</p>
+      `);
+      return;
+    }
+    openModal(meta.name, `
+      <div style="width:86px; height:86px; margin:10px auto;">${meta.icon()}</div>
+      <p class="modal-note">${meta.desc}</p>
+    `);
+  }
+
+  /* ===== Hint System ===== */
+  function getCurrentHintSet() {
+    if (!state.solved.boxRed) return HINT_SETS[0];
+    if (!state.solved.boxWord) return HINT_SETS[1];
+    if (!state.solved.drawerSmall) return HINT_SETS[2];
+    if (!state.solved.safeColor) return HINT_SETS[3];
+    if (!state.press.completed) return HINT_SETS[4];
+    return HINT_SETS[5];
+  }
+
+  function openHintModal() {
+    AudioFX.click();
+    const set = getCurrentHintSet();
+    const render = () => {
+      const unlocked = state.hintsUnlocked[set.id] || 0;
+      const ansShown = !!state.answersShown[set.id];
+      let html = `<p class="modal-note" style="margin:0 0 12px; color:#e6cf90;">現在の目標：<strong>${set.title}</strong></p>`;
+      set.hints.forEach((txt, idx) => {
+        const lvl = idx + 1;
+        if (lvl <= unlocked) {
+          html += `<div class="hint-card"><div class="hint-card-title">ヒント ${lvl}</div><p>${txt}</p></div>`;
+        } else if (lvl === unlocked + 1) {
+          html += `<div class="hint-card"><div class="hint-locked"><span class="hint-card-title" style="margin:0;">ヒント ${lvl}</span><button class="ui-btn accent" data-unlock="${lvl}" type="button">表示する</button></div></div>`;
+        } else {
+          html += `<div class="hint-card" style="opacity:0.5;"><div class="hint-card-title" style="margin:0;">ヒント ${lvl}（前のヒントを開くと表示可能）</div></div>`;
+        }
+      });
+
+      if (ansShown) {
+        html += `<div class="hint-card" style="border-color:#c8372e;"><div class="hint-card-title" style="color:#f0a8a2;">答え</div><p>${set.answer}</p></div>`;
+      } else {
+        html += `
+          <div class="hint-card" style="border-color:#693935;">
+            <div class="hint-locked">
+              <span class="hint-card-title" style="color:#e3a59f; margin:0;">答えを確認する</span>
+              <button class="ui-btn" id="btn-ask-ans" type="button">答えを見る</button>
+            </div>
+            <div id="ans-confirm" style="display:none; margin-top:10px; font-family:var(--font-sans); font-size:12.5px; color:#e3d3bc;">
+              本当にこの謎の答えを表示しますか？
+              <button class="ui-btn accent" id="btn-confirm-ans" type="button" style="margin-left:8px;">はい、表示する</button>
+            </div>
+          </div>`;
+      }
+      return html;
+    };
+
+    openModal('段階的ヒント', render(), (body) => {
+      const bind = () => {
+        body.querySelectorAll('[data-unlock]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const lvl = Number(btn.dataset.unlock);
+            if ((state.hintsUnlocked[set.id] || 0) < lvl) {
+              state.hintsUnlocked[set.id] = lvl;
+              state.hintCount++;
+              saveGame();
+            }
+            AudioFX.click();
+            body.innerHTML = render();
+            bind();
+          });
+        });
+        const ask = body.querySelector('#btn-ask-ans');
+        if (ask) ask.addEventListener('click', () => {
+          body.querySelector('#ans-confirm').style.display = 'block';
+        });
+        const confirm = body.querySelector('#btn-confirm-ans');
+        if (confirm) confirm.addEventListener('click', () => {
+          if (!state.answersShown[set.id]) {
+            state.answersShown[set.id] = true;
+            state.answerCount++;
+            saveGame();
+          }
+          AudioFX.click();
+          body.innerHTML = render();
+          bind();
+        });
+      };
+      bind();
+    }, 'hint');
+  }
+
+  /* ===== Audio & Story Modals ===== */
+  function openAudioModal() {
+    AudioFX.click();
+    openModal('音量設定', `
+      <div class="vol-row">
+        <span>効果音</span>
+        <input type="range" id="vol-slider" min="0" max="100" value="${Math.round(AudioFX.volume * 100)}">
+        <span id="vol-pct">${Math.round(AudioFX.volume * 100)}%</span>
+      </div>
+      <div style="text-align:center; gap:10px; display:flex; justify-content:center;">
+        <button class="ui-btn" id="btn-mute-toggle" type="button">${AudioFX.muted ? 'ミュート解除' : 'ミュートにする'}</button>
+        <button class="ui-btn accent" id="btn-vol-test" type="button">テスト音</button>
+      </div>
+    `, (body) => {
+      const slider = body.querySelector('#vol-slider');
+      const pct = body.querySelector('#vol-pct');
+      const muteBtn = body.querySelector('#btn-mute-toggle');
+      slider.addEventListener('input', () => {
+        AudioFX.volume = Number(slider.value) / 100;
+        pct.textContent = slider.value + '%';
+        if (AudioFX.volume > 0) AudioFX.muted = false;
+        muteBtn.textContent = AudioFX.muted ? 'ミュート解除' : 'ミュートにする';
+      });
+      muteBtn.addEventListener('click', () => {
+        AudioFX.muted = !AudioFX.muted;
+        muteBtn.textContent = AudioFX.muted ? 'ミュート解除' : 'ミュートにする';
+        if (!AudioFX.muted) AudioFX.click();
+      });
+      body.querySelector('#btn-vol-test').addEventListener('click', () => AudioFX.item());
+    }, 'audio');
+  }
+
+  function openStoryModal() {
+    AudioFX.click();
+    openModal('記録・プロローグ', `
+      <div class="paper-sheet">
+        <h4>白 墨 堂 — これまでの経緯</h4>
+        <p style="margin:0 0 10px;">
+          閉業の夜。路地裏の小さな活版印刷所「白墨堂」へ、かつての師匠・桐谷惣一から一通のハガキが届いた。
+        </p>
+        <p style="margin:0 0 10px;">
+          「最後に、お前に刷ってほしい一枚がある。<br>鍵は閉めておくから、仕上がったら表の扉から出てくれ。」
+        </p>
+        <p style="margin:0; font-size:13px; color:#5a4633;">
+          ※画面内の机・棚・扉などを直接クリック／タップして調べられます。<br>
+          ※左右の矢印（またはスワイプ／←→キー）で部屋の中を振り返れます。<br>
+          ※下の欄でアイテムを選ぶと、その道具を使って調べたり、右の「確認」で拡大できます。
+        </p>
+      </div>
+      <div style="text-align:center; margin-top:14px;">
+        <button class="ui-btn" id="btn-reset-confirm" type="button">最初からやり直す</button>
+      </div>
+    `, (body) => {
+      body.querySelector('#btn-reset-confirm').addEventListener('click', () => {
+        if (confirm('進行データをリセットして最初から遊びますか？')) {
+          resetGame();
+          closeModal();
+        }
+      });
+    }, 'story');
+  }
+
+  /* ===== Ending Screen ===== */
+  function showEnding() {
+    AudioFX.clear();
+    const sec = state.elapsedSec || getElapsedSec();
+    $('stat-time').textContent = `クリア時間：${formatTime(sec)}`;
+    $('stat-hints').textContent = `ヒント：${state.hintCount}回`;
+    $('stat-answers').textContent = `答え表示：${state.answerCount}回`;
+    $('ending-postcard-preview').innerHTML = buildPostcardSVG(true, true);
+
+    const shareText = `脱出ゲーム『最後の試し刷り — 活版工房・白墨堂』をクリアしました！\nクリア時間：${formatTime(sec)}／ヒント：${state.hintCount}回\n#脱出ゲーム #白墨堂\n${GAME_URL}`;
+    $('btn-share-x').href = `https://x.com/intent/tweet?text=${encodeURIComponent(shareText)}`;
+    $('ending-screen').classList.add('visible');
+  }
+
+  /* ===== Start / Reset ===== */
+  function startNewGame() {
+    clearSave();
+    state = defaultState();
+    state.started = true;
+    state.startTime = Date.now();
+    $('title-screen').classList.remove('visible');
+    $('ending-screen').classList.remove('visible');
+    setScene('a');
+    renderInventory();
+    syncSceneVisuals();
+    saveGame();
+    setTimeout(() => openDeskLetter(), 360);
+  }
+
+  function resetGame() {
+    startNewGame();
+  }
+
+  function continueGame(saved) {
+    state = { ...defaultState(), ...saved };
+    state.startTime = Date.now() - ((saved.savedElapsed || 0) * 1000);
+    state.started = true;
+    $('title-screen').classList.remove('visible');
+    setScene(state.scene || 'a');
+    renderInventory();
+    syncSceneVisuals();
+    if (state.cleared) showEnding();
+  }
+
+  /* ===== Wire Up Event Listeners ===== */
+  function bindSceneHotspots() {
+    // Scene A
+    $('obj-desk-letter').addEventListener('click', openDeskLetter);
+    $('obj-loupe').addEventListener('click', pickupLoupe);
+    $('obj-typecase').addEventListener('click', openTypecase);
+    $('obj-ink-shelf').addEventListener('click', openRedBox);
+    $('obj-desk-drawer').addEventListener('click', openDeskDrawer);
+    $('obj-press').addEventListener('click', openPress);
+    $('obj-calendar').addEventListener('click', openCalendar);
+
+    // Scene B
+    $('obj-frame').addEventListener('click', openFrame);
+    $('obj-paper-stack').addEventListener('click', pickupPaper);
+    $('obj-color-grid').addEventListener('click', openColorGrid);
+    $('obj-word-box').addEventListener('click', openWordBox);
+    $('obj-safe').addEventListener('click', openSafe);
+    $('obj-door').addEventListener('click', openDoor);
+    $('obj-board').addEventListener('click', openBoard);
+    $('obj-trash').addEventListener('click', openTrash);
+
+    // Keyboard accessibility for hotspots
+    document.querySelectorAll('.hotspot').forEach(el => {
+      el.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          el.dispatchEvent(new Event('click'));
+        }
+      });
+    });
+  }
+
+  function init() {
+    bindSceneHotspots();
+
+    // Header & nav buttons
+    $('nav-prev').addEventListener('click', () => setScene(state.scene === 'a' ? 'b' : 'a'));
+    $('nav-next').addEventListener('click', () => setScene(state.scene === 'a' ? 'b' : 'a'));
+    $('btn-story').addEventListener('click', openStoryModal);
+    $('btn-hint').addEventListener('click', openHintModal);
+    $('btn-audio').addEventListener('click', openAudioModal);
+    $('btn-inspect-item').addEventListener('click', () => {
+      if (state.selectedItem) openItemInspect(state.selectedItem);
+    });
+
+    // Modal closing
+    $('modal-close').addEventListener('click', closeModal);
+    $('modal-overlay').addEventListener('click', (e) => {
+      if (e.target === $('modal-overlay')) closeModal();
+    });
+
+    // Keyboard shortcuts
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeModal();
+      if ($('modal-overlay').classList.contains('open') || $('title-screen').classList.contains('visible')) return;
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        setScene(state.scene === 'a' ? 'b' : 'a');
+      }
+    });
+
+    // Touch swipe to switch views
+    let touchStartX = null;
+    const viewport = $('room-viewport');
+    viewport.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 1) touchStartX = e.touches[0].clientX;
+    }, { passive: true });
+    viewport.addEventListener('touchend', (e) => {
+      if (touchStartX === null || e.changedTouches.length === 0) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      touchStartX = null;
+      if (Math.abs(dx) > 65) setScene(state.scene === 'a' ? 'b' : 'a');
+    }, { passive: true });
+
+    // Title buttons
+    $('btn-start').addEventListener('click', startNewGame);
+    $('btn-replay').addEventListener('click', startNewGame);
+
+    const saved = loadGame();
+    if (saved && saved.started && !saved.cleared) {
+      const cBtn = $('btn-continue');
+      cBtn.style.display = 'inline-block';
+      cBtn.addEventListener('click', () => continueGame(saved));
+    }
+
+    renderInventory();
+    syncSceneVisuals();
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
