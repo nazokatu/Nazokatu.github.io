@@ -1,0 +1,3448 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>セーフライトの記憶 ― 銀塩暗室からの脱出</title>
+  <meta name="description" content="祖父が遺した古い写真館の地下暗室。赤いセーフライトの下で最後の一枚を現像し、光に隠された真実を解き明かすポイント＆クリック型脱出ゲーム。">
+
+  <!-- OGP / Twitter Card -->
+  <meta property="og:title" content="セーフライトの記憶 ― 銀塩暗室からの脱出">
+  <meta property="og:description" content="赤いセーフライトに照らされた古い写真暗室。最後の一枚を現像し、光を切り替えた先に現れる真実とは――。ブラウザで遊べる本格脱出ゲーム。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://nazokatu.github.io/safelight_darkroom_r8m3.html">
+  <meta property="og:image" content="https://nazokatu.github.io/safelight_darkroom_r8m3_ogp.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="セーフライトの記憶 ― 銀塩暗室からの脱出">
+  <meta name="twitter:description" content="赤いセーフライトに照らされた古い写真暗室。最後の一枚を現像し、光を切り替えた先に現れる真実とは――。">
+  <meta name="twitter:image" content="https://nazokatu.github.io/safelight_darkroom_r8m3_ogp.png">
+
+  <style>
+    :root {
+      /* Red Safelight Mode (Default) */
+      --bg-outer: #0d0505;
+      --bg-panel: #1a0b0b;
+      --bg-panel-elevated: #261111;
+      --border-subtle: rgba(255, 110, 90, 0.22);
+      --border-strong: rgba(255, 120, 95, 0.55);
+      --text-main: #f3d5ce;
+      --text-muted: #b57e75;
+      --accent: #e0533c;
+      --accent-glow: rgba(224, 83, 60, 0.45);
+      --paper-bg: #d99b8e;
+      --paper-text: #2a0d0a;
+      --red-ink-opacity: 0;
+      --red-ink-color: #c61f2b;
+      --room-tint: rgba(165, 22, 12, 0.36);
+      --room-vignette: rgba(10, 2, 2, 0.65);
+      --btn-bg: #321515;
+      --btn-hover: #471d1d;
+      --success: #e89b48;
+      --font-serif: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", Georgia, serif;
+      --font-sans: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", system-ui, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    body.white-light {
+      /* White Daylight Lamp Mode */
+      --bg-outer: #18191d;
+      --bg-panel: #23252b;
+      --bg-panel-elevated: #2e3139;
+      --border-subtle: rgba(235, 228, 210, 0.2);
+      --border-strong: rgba(245, 212, 145, 0.6);
+      --text-main: #f4f1ea;
+      --text-muted: #b4b0a8;
+      --accent: #d99b38;
+      --accent-glow: rgba(217, 155, 56, 0.45);
+      --paper-bg: #f4efe3;
+      --paper-text: #23201c;
+      --red-ink-opacity: 1;
+      --red-ink-color: #c91e2a;
+      --room-tint: rgba(255, 248, 232, 0.06);
+      --room-vignette: rgba(12, 14, 18, 0.32);
+      --btn-bg: #353842;
+      --btn-hover: #464a57;
+      --success: #4eb87d;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg-outer);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      overflow: hidden;
+      transition: background-color 0.8s ease, color 0.6s ease;
+      user-select: none;
+    }
+
+    /* ========== LAYOUT ========== */
+    #app {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100dvh;
+      max-width: 1040px;
+      margin: 0 auto;
+      position: relative;
+      background: var(--bg-panel);
+      box-shadow: 0 0 60px rgba(0, 0, 0, 0.85);
+      transition: background-color 0.8s ease;
+    }
+
+    /* ========== HEADER ========== */
+    header.game-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      background: var(--bg-panel-elevated);
+      border-bottom: 1px solid var(--border-subtle);
+      gap: 8px;
+      z-index: 20;
+      flex-shrink: 0;
+      transition: background-color 0.8s ease, border-color 0.8s ease;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .light-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(224, 58, 40, 0.22);
+      border: 1px solid rgba(255, 95, 75, 0.5);
+      color: #ff9c8a;
+      white-space: nowrap;
+      transition: all 0.6s ease;
+    }
+
+    body.white-light .light-badge {
+      background: rgba(240, 220, 165, 0.2);
+      border-color: rgba(245, 220, 155, 0.6);
+      color: #fff2cc;
+    }
+
+    .light-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #ff4530;
+      box-shadow: 0 0 8px #ff4530;
+      animation: pulse-dot 2.4s infinite ease-in-out;
+    }
+
+    body.white-light .light-dot {
+      background: #fff4d2;
+      box-shadow: 0 0 8px #ffe49c;
+      animation: none;
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 0.7; transform: scale(0.95); }
+      50% { opacity: 1; transform: scale(1.15); }
+    }
+
+    .wall-title {
+      font-family: var(--font-serif);
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-center {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .progress-dots {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .p-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.16);
+      transition: all 0.4s ease;
+    }
+
+    .p-dot.done {
+      background: var(--accent);
+      box-shadow: 0 0 7px var(--accent-glow);
+    }
+
+    .timer-display {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-muted);
+      min-width: 44px;
+      text-align: right;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      background: var(--btn-bg);
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+      border-radius: 7px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-family: var(--font-sans);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: background 0.2s, border-color 0.2s, transform 0.1s;
+    }
+
+    .icon-btn:hover {
+      background: var(--btn-hover);
+      border-color: var(--border-strong);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* ========== VIEWPORT (ROOM CANVAS) ========== */
+    main.room-stage {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #090303;
+      overflow: hidden;
+      transition: background 0.8s ease;
+    }
+
+    body.white-light main.room-stage {
+      background: #14161a;
+    }
+
+    .scene-wrapper {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    svg.room-svg {
+      width: 100%;
+      height: 100%;
+      max-height: 100%;
+      display: block;
+      transition: opacity 0.22s ease;
+    }
+
+    svg.room-svg.fading {
+      opacity: 0;
+    }
+
+    /* Room Lighting Overlay */
+    .lighting-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 15%, transparent 18%, var(--room-vignette) 95%),
+        var(--room-tint);
+      mix-blend-mode: multiply;
+      transition: background 0.9s ease;
+      z-index: 4;
+    }
+
+    body.white-light .lighting-overlay {
+      mix-blend-mode: normal;
+      background:
+        radial-gradient(circle at 50% 10%, rgba(255, 250, 238, 0.08) 0%, rgba(10, 12, 16, 0.26) 95%);
+    }
+
+    .light-flash {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: #fffdf5;
+      opacity: 0;
+      z-index: 15;
+    }
+
+    .light-flash.active {
+      animation: flash-anim 1.1s ease-out forwards;
+    }
+
+    @keyframes flash-anim {
+      0% { opacity: 0.92; }
+      35% { opacity: 0.55; }
+      100% { opacity: 0; }
+    }
+
+    /* SVG Interactive Objects */
+    .hotspot {
+      cursor: pointer;
+      transition: filter 0.2s ease, opacity 0.2s ease;
+    }
+
+    .hotspot:hover {
+      filter: drop-shadow(0 0 7px rgba(255, 195, 150, 0.55)) brightness(1.1);
+    }
+
+    body.white-light .hotspot:hover {
+      filter: drop-shadow(0 0 8px rgba(255, 232, 165, 0.65)) brightness(1.07);
+    }
+
+    .hotspot:active {
+      filter: brightness(1.18);
+    }
+
+    /* Subtle Red Ink Visibility Logic (Core Optical Trick!) */
+    .red-ink {
+      opacity: var(--red-ink-opacity);
+      transition: opacity 0.9s ease;
+      pointer-events: none;
+    }
+
+    /* Room Navigation Arrows */
+    .nav-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 10;
+      width: 44px;
+      height: 76px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(18, 8, 8, 0.62);
+      color: var(--text-main);
+      font-size: 20px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      backdrop-filter: blur(4px);
+      transition: all 0.2s ease;
+    }
+
+    body.white-light .nav-arrow {
+      background: rgba(25, 28, 34, 0.62);
+    }
+
+    .nav-arrow:hover {
+      background: rgba(45, 18, 18, 0.88);
+      border-color: var(--border-strong);
+      transform: translateY(-50%) scale(1.05);
+    }
+
+    body.white-light .nav-arrow:hover {
+      background: rgba(48, 52, 62, 0.88);
+    }
+
+    .nav-arrow.left { left: 10px; }
+    .nav-arrow.right { right: 10px; }
+
+    .nav-label {
+      font-size: 9px;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    /* Hover Tooltip inside stage */
+    .object-hint-pill {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 6, 6, 0.82);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      font-size: 12px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      z-index: 10;
+      white-space: nowrap;
+    }
+
+    body.white-light .object-hint-pill {
+      background: rgba(24, 27, 34, 0.86);
+    }
+
+    .object-hint-pill.visible {
+      opacity: 1;
+    }
+
+    /* ========== MESSAGE BAR & INVENTORY ========== */
+    section.bottom-dock {
+      position: relative;
+      background: var(--bg-panel-elevated);
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      z-index: 50;
+      transition: background-color 0.8s ease, border-color 0.8s ease;
+    }
+
+    .message-bar {
+      padding: 9px 14px;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 13px;
+      line-height: 1.45;
+      background: rgba(0, 0, 0, 0.22);
+    }
+
+    .message-text {
+      flex: 1;
+      transition: opacity 0.2s ease;
+    }
+
+    .message-text.highlight {
+      color: #ffd394;
+    }
+
+    .inventory-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      overflow-x: auto;
+      scrollbar-width: thin;
+    }
+
+    .inv-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      letter-spacing: 0.08em;
+      writing-mode: horizontal-tb;
+      white-space: nowrap;
+      padding-right: 4px;
+    }
+
+    .inv-slots {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .inv-slot {
+      position: relative;
+      min-width: 68px;
+      height: 58px;
+      padding: 4px 6px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(0, 0, 0, 0.28);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .inv-slot.empty {
+      cursor: default;
+      opacity: 0.35;
+    }
+
+    .inv-slot:not(.empty):hover {
+      border-color: var(--border-strong);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .inv-slot.selected {
+      border: 2px solid var(--accent);
+      background: rgba(224, 83, 60, 0.22);
+      box-shadow: 0 0 12px var(--accent-glow);
+      transform: translateY(-2px);
+    }
+
+    body.white-light .inv-slot.selected {
+      background: rgba(217, 155, 56, 0.24);
+    }
+
+    .inv-slot.new-pulse {
+      animation: item-pop 0.65s ease;
+    }
+
+    @keyframes item-pop {
+      0% { transform: scale(0.7); box-shadow: 0 0 0 0 var(--accent-glow); }
+      50% { transform: scale(1.12); box-shadow: 0 0 18px 4px var(--accent-glow); }
+      100% { transform: scale(1); box-shadow: none; }
+    }
+
+    .inv-icon {
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .inv-name {
+      font-size: 10px;
+      color: var(--text-main);
+      max-width: 72px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      text-align: center;
+    }
+
+    .inv-inspect-badge {
+      position: absolute;
+      top: 2px;
+      right: 3px;
+      font-size: 10px;
+      opacity: 0.75;
+    }
+
+    .inv-notify-dot {
+      position: absolute;
+      top: -3px;
+      right: -3px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #ff4b4b;
+      border: 2px solid var(--bg-panel-elevated);
+      animation: pulse-dot 1.4s infinite;
+    }
+
+    .inspect-selected-btn {
+      margin-left: auto;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* ========== MODALS & INSPECT VIEWS ========== */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(6, 2, 2, 0.78);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 14px 128px 14px;
+      z-index: 40;
+      animation: fade-in 0.2s ease;
+    }
+
+    body.white-light .modal-backdrop {
+      background: rgba(10, 12, 16, 0.74);
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    @keyframes fade-in {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 640px;
+      max-height: calc(100dvh - 150px);
+      background: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: background-color 0.6s ease;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: var(--bg-panel-elevated);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .modal-title {
+      font-family: var(--font-serif);
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      margin: 0;
+    }
+
+    .modal-close {
+      background: transparent;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-close:hover {
+      background: var(--btn-hover);
+      border-color: var(--border-strong);
+    }
+
+    .modal-body {
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Paper / Document Cards inside Modals */
+    .paper-sheet {
+      position: relative;
+      background: var(--paper-bg);
+      color: var(--paper-text);
+      padding: 18px 20px;
+      border-radius: 6px;
+      box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.14), 0 6px 18px rgba(0, 0, 0, 0.35);
+      font-family: var(--font-serif);
+      line-height: 1.75;
+      font-size: 14px;
+      transition: background-color 0.8s ease, color 0.8s ease;
+    }
+
+    .paper-sheet h4 {
+      margin: 0 0 8px 0;
+      font-size: 15px;
+      border-bottom: 1px solid rgba(40, 20, 15, 0.25);
+      padding-bottom: 5px;
+    }
+
+    .paper-red-note {
+      color: var(--red-ink-color);
+      opacity: var(--red-ink-opacity);
+      font-weight: 700;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(200, 30, 42, 0.35);
+      transition: opacity 0.9s ease;
+    }
+
+    .mark-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border: 1px solid rgba(35, 25, 20, 0.25);
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .mark-roman {
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--paper-text);
+    }
+
+    /* Interactive Controls inside Modals */
+    .dial-row {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .dial-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      background: rgba(0, 0, 0, 0.32);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 8px;
+      min-width: 64px;
+    }
+
+    .dial-btn {
+      width: 44px;
+      height: 32px;
+      border-radius: 6px;
+      border: 1px solid var(--border-subtle);
+      background: var(--btn-bg);
+      color: var(--text-main);
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .dial-btn:hover {
+      background: var(--btn-hover);
+      border-color: var(--border-strong);
+    }
+
+    .dial-val {
+      font-family: var(--font-mono);
+      font-size: 26px;
+      font-weight: 700;
+      width: 48px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #120808;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      color: #ffd5c2;
+    }
+
+    body.white-light .dial-val {
+      background: #15181e;
+      color: #fff3d6;
+    }
+
+    .primary-btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 11px 20px;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      box-shadow: 0 4px 16px var(--accent-glow);
+      transition: transform 0.12s, filter 0.2s;
+    }
+
+    .primary-btn:hover {
+      filter: brightness(1.1);
+    }
+
+    .primary-btn:active {
+      transform: scale(0.97);
+    }
+
+    .secondary-btn {
+      background: var(--btn-bg);
+      color: var(--text-main);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 9px 16px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .secondary-btn:hover {
+      background: var(--btn-hover);
+    }
+
+    .action-row {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .modal-feedback {
+      text-align: center;
+      font-size: 13px;
+      min-height: 20px;
+      color: #ffb899;
+    }
+
+    .modal-feedback.ok {
+      color: #8ce8a8;
+      font-weight: 700;
+    }
+
+    /* Keypad for Exit Door */
+    .keypad-display {
+      font-family: var(--font-mono);
+      font-size: 28px;
+      letter-spacing: 0.35em;
+      text-align: center;
+      padding: 10px 14px;
+      background: #0d0606;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      color: #ff7e66;
+      text-shadow: 0 0 10px rgba(255, 90, 60, 0.5);
+      min-height: 54px;
+    }
+
+    body.white-light .keypad-display {
+      background: #12151b;
+      color: #ffe29a;
+      text-shadow: 0 0 10px rgba(255, 226, 154, 0.45);
+    }
+
+    .keypad-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      max-width: 260px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .key-btn {
+      height: 48px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      background: var(--btn-bg);
+      color: var(--text-main);
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.08s;
+    }
+
+    .key-btn:hover { background: var(--btn-hover); border-color: var(--border-strong); }
+    .key-btn:active { transform: scale(0.95); }
+    .key-btn.action { font-family: var(--font-sans); font-size: 13px; }
+
+    /* Photo Gallery Grid inside Hanging Photos Modal */
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .photo-card {
+      background: var(--paper-bg);
+      padding: 8px 8px 22px 8px;
+      border-radius: 3px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+      transition: transform 0.2s ease, background-color 0.8s ease;
+      position: relative;
+    }
+
+    .photo-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .photo-caption {
+      position: absolute;
+      bottom: 4px;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-family: var(--font-serif);
+      font-size: 11px;
+      color: var(--paper-text);
+      font-weight: 700;
+    }
+
+    /* Enlarger & Sink Interactive Panels */
+    .enlarger-controls, .sink-trays {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .status-chips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .status-chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(0, 0, 0, 0.28);
+      color: var(--text-muted);
+    }
+
+    .status-chip.ready {
+      border-color: var(--success);
+      color: #a5f3bd;
+      background: rgba(65, 165, 100, 0.18);
+    }
+
+    .tray-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .tray-box {
+      border: 2px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 12px 8px;
+      text-align: center;
+      background: rgba(0, 0, 0, 0.34);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tray-box:hover {
+      border-color: var(--border-strong);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .tray-box.done {
+      border-color: var(--success);
+      box-shadow: inset 0 0 18px rgba(80, 190, 120, 0.22);
+    }
+
+    .tray-liquid {
+      width: 100%;
+      height: 54px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .tray-liquid.filled {
+      background: linear-gradient(180deg, rgba(160, 190, 210, 0.22), rgba(70, 95, 115, 0.35));
+    }
+
+    .tray-liquid.empty {
+      background: repeating-linear-gradient(45deg, rgba(255,255,255,0.03), rgba(255,255,255,0.03) 6px, transparent 6px, transparent 12px);
+      color: var(--text-muted);
+    }
+
+    /* Breaker Toggle Switch */
+    .breaker-panel {
+      display: flex;
+      justify-content: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .breaker-unit {
+      background: #140b0b;
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      min-width: 140px;
+    }
+
+    body.white-light .breaker-unit {
+      background: #1c1f26;
+    }
+
+    .switch-toggle {
+      width: 68px;
+      height: 36px;
+      border-radius: 999px;
+      border: 2px solid var(--border-strong);
+      background: #2b1515;
+      position: relative;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .switch-toggle.on-red {
+      background: #8c2116;
+    }
+
+    .switch-toggle.on-white {
+      background: #d9a441;
+    }
+
+    .switch-knob {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #f5ece6;
+      position: absolute;
+      top: 3px;
+      left: 4px;
+      transition: transform 0.25s ease;
+    }
+
+    .switch-toggle.on-red .switch-knob,
+    .switch-toggle.on-white .switch-knob {
+      transform: translateX(30px);
+    }
+
+    /* Hint Modal Styles */
+    .hint-item {
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      overflow: hidden;
+      background: rgba(0, 0, 0, 0.22);
+    }
+
+    .hint-item-header {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      padding: 11px 14px;
+      text-align: left;
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .hint-item-body {
+      display: none;
+      padding: 0 14px 14px 14px;
+      flex-direction: column;
+      gap: 8px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .hint-item.open .hint-item-body {
+      display: flex;
+    }
+
+    .hint-step {
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.05);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .hint-step.answer {
+      border: 1px solid var(--accent);
+      background: rgba(224, 83, 60, 0.14);
+    }
+
+    /* ========== FULLSCREEN OVERLAYS (TITLE & ENDING) ========== */
+    .screen-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      background: radial-gradient(circle at 50% 25%, #3a110d 0%, #140606 60%, #070202 100%);
+      transition: opacity 0.6s ease;
+    }
+
+    .screen-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .screen-overlay.ending-screen {
+      background: radial-gradient(circle at 50% 20%, #3a3428 0%, #1c1a17 60%, #0e0d0c 100%);
+      overflow-y: auto;
+      justify-content: flex-start;
+      padding-top: 32px;
+    }
+
+    .title-emblem {
+      width: 92px;
+      height: 92px;
+      margin-bottom: 14px;
+      filter: drop-shadow(0 0 22px rgba(235, 72, 48, 0.6));
+    }
+
+    .game-title {
+      font-family: var(--font-serif);
+      font-size: clamp(24px, 5vw, 38px);
+      letter-spacing: 0.14em;
+      margin: 0 0 6px 0;
+      color: #fde3d8;
+      text-shadow: 0 2px 24px rgba(235, 72, 48, 0.45);
+    }
+
+    .game-subtitle {
+      font-family: var(--font-serif);
+      font-size: 13px;
+      letter-spacing: 0.24em;
+      color: #c8897c;
+      margin: 0 0 24px 0;
+      text-transform: uppercase;
+    }
+
+    .title-lead {
+      max-width: 460px;
+      font-family: var(--font-serif);
+      font-size: 14px;
+      line-height: 1.9;
+      color: #e4bfb6;
+      margin: 0 0 28px 0;
+    }
+
+    .ending-card {
+      max-width: 560px;
+      width: 100%;
+      background: rgba(25, 23, 20, 0.86);
+      border: 1px solid rgba(240, 212, 150, 0.4);
+      border-radius: 16px;
+      padding: 24px 22px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      margin: auto 0;
+    }
+
+    .ending-photo-frame {
+      background: #f5efe2;
+      padding: 10px 10px 26px 10px;
+      border-radius: 4px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+      max-width: 240px;
+      width: 100%;
+      color: #2b2620;
+      font-family: var(--font-serif);
+      font-size: 12px;
+    }
+
+    .ending-story {
+      font-family: var(--font-serif);
+      font-size: 14px;
+      line-height: 1.9;
+      color: #ece4d5;
+      text-align: left;
+      margin: 0;
+    }
+
+    .clear-stats {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      flex-wrap: wrap;
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(240, 212, 150, 0.2);
+    }
+
+    .stat-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 110px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: #b5aa98;
+    }
+
+    .stat-val {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 700;
+      color: #f6d58b;
+    }
+
+    .x-share-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: #0f1419;
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 999px;
+      padding: 11px 22px;
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.12s;
+    }
+
+    .x-share-btn:hover {
+      background: #232a32;
+      transform: translateY(-1px);
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 640px) {
+      .header-center { display: none; }
+      .wall-title { font-size: 13px; }
+      .icon-btn span.btn-text { display: none; }
+      .icon-btn { padding: 6px 8px; }
+      .nav-arrow { width: 36px; height: 64px; font-size: 16px; }
+      .message-bar { font-size: 12px; padding: 8px 10px; min-height: 40px; }
+      .inv-slot { min-width: 62px; height: 54px; }
+      .photo-grid { gap: 8px; }
+      .modal-body { padding: 12px; }
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ========== HEADER ========== -->
+  <header class="game-header">
+    <div class="header-left">
+      <div class="light-badge" id="lightBadge">
+        <span class="light-dot"></span>
+        <span id="lightBadgeText">RED SAFELIGHT</span>
+      </div>
+      <div class="wall-title" id="wallTitle">北の壁：作業台エリア</div>
+    </div>
+
+    <div class="header-center">
+      <div class="progress-dots" id="progressDots" title="謎解きの進行状況">
+        <span class="p-dot" data-step="0"></span>
+        <span class="p-dot" data-step="1"></span>
+        <span class="p-dot" data-step="2"></span>
+        <span class="p-dot" data-step="3"></span>
+        <span class="p-dot" data-step="4"></span>
+      </div>
+      <div class="timer-display" id="timerDisplay">00:00</div>
+    </div>
+
+    <div class="header-actions">
+      <button class="icon-btn" id="btnStory" title="ストーリー確認">📖<span class="btn-text"> 物語</span></button>
+      <button class="icon-btn" id="btnHint" title="段階的ヒント">💡<span class="btn-text"> ヒント</span></button>
+      <button class="icon-btn" id="btnSound" title="効果音 ON/OFF">🔊<span class="btn-text"> 音</span></button>
+    </div>
+  </header>
+
+  <!-- ========== MAIN ROOM STAGE ========== -->
+  <main class="room-stage">
+    <div class="scene-wrapper">
+      <svg id="roomSvg" class="room-svg" viewBox="0 0 960 540" preserveAspectRatio="xMidYMid meet" role="img" aria-label="暗室の内部"></svg>
+      <div class="lighting-overlay"></div>
+      <div class="light-flash" id="lightFlash"></div>
+
+      <button class="nav-arrow left" id="btnLeft" aria-label="左を向く">
+        <span>◀</span>
+        <span class="nav-label" id="leftLabel">西</span>
+      </button>
+      <button class="nav-arrow right" id="btnRight" aria-label="右を向く">
+        <span>▶</span>
+        <span class="nav-label" id="rightLabel">東</span>
+      </button>
+
+      <div class="object-hint-pill" id="hoverPill"></div>
+    </div>
+  </main>
+
+  <!-- ========== MESSAGE BAR & INVENTORY ========== -->
+  <section class="bottom-dock">
+    <div class="message-bar">
+      <div class="message-text" id="messageText">赤いセーフライトが暗室を静かに照らしている。気になる場所をクリックして調べてみよう。</div>
+    </div>
+    <div class="inventory-bar">
+      <span class="inv-label">持ち物</span>
+      <div class="inv-slots" id="inventorySlots"></div>
+      <button class="icon-btn inspect-selected-btn" id="btnInspectSelected" style="display:none;">🔍 詳しく見る</button>
+    </div>
+  </section>
+
+  <!-- ========== MODAL OVERLAY ========== -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modalTitle">詳細</h3>
+        <button class="modal-close" id="modalClose" aria-label="閉じる">×</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- ========== TITLE SCREEN ========== -->
+  <div class="screen-overlay" id="titleScreen">
+    <svg class="title-emblem" viewBox="0 0 100 100">
+      <defs>
+        <radialGradient id="titleLamp" cx="50%" cy="45%" r="50%">
+          <stop offset="0%" stop-color="#ff8a6b"/>
+          <stop offset="55%" stop-color="#c9291a"/>
+          <stop offset="100%" stop-color="#400906"/>
+        </radialGradient>
+      </defs>
+      <rect x="44" y="6" width="12" height="18" rx="3" fill="#3a1c1a" stroke="#a6574c" stroke-width="2"/>
+      <path d="M24 38 C24 22 76 22 76 38 L82 68 C82 82 18 82 18 68 Z" fill="url(#titleLamp)" stroke="#e07a68" stroke-width="2.5"/>
+      <ellipse cx="50" cy="68" rx="26" ry="7" fill="rgba(255,180,150,0.35)"/>
+      <circle cx="50" cy="50" r="9" fill="#ffcdb8" opacity="0.7"/>
+    </svg>
+    <h1 class="game-title">セーフライトの記憶</h1>
+    <p class="game-subtitle">Memory under Safelight ― 銀塩暗室からの脱出</p>
+    <p class="title-lead">
+      祖父が遺した古い写真館「銀星堂」。<br>
+      整理のために足を踏み入れた地下暗室で、重い遮光扉が閉まった。<br>
+      赤い光だけが灯る部屋で、最後の一枚を仕上げなければならない。
+    </p>
+    <button class="primary-btn" id="btnStartGame">暗室を探索する</button>
+  </div>
+
+  <!-- ========== ENDING SCREEN ========== -->
+  <div class="screen-overlay ending-screen hidden" id="endingScreen">
+    <div class="ending-card">
+      <div style="font-size:12px; letter-spacing:0.22em; color:#d9b56c;">ESCAPED ― 脱出成功</div>
+      <h2 style="font-family:var(--font-serif); margin:0; font-size:24px; color:#fff5df; letter-spacing:0.08em;">光の下に、記憶は残る</h2>
+
+      <div class="ending-photo-frame">
+        <div id="endingPhotoSvgWrap"></div>
+        <div style="margin-top:6px; font-weight:700;">「銀星堂の前で、雨上がりの朝に」</div>
+      </div>
+
+      <p class="ending-story">
+        「4960」――重い解錠音とともに、遮光扉のロックが外れた。<br>
+        扉を押し開けると、階段の向こうから清々しい朝の光が流れ込んでくる。<br><br>
+        手の中に握られた、まだわずかに定着液の匂いが残るモノクロ写真。水たまりを覗き込む幼い自分の隣には、いつも優しかった祖父の長靴が並んでいる。<br>
+        赤いセーフライトの下では見えなかった赤い文字は、祖父が最後の日までこの暗室に遺していた小さな悪戯であり、大切な思い出をあなた自身の手で“現像”してほしいという願いだった。<br><br>
+        「銀星堂」の看板が、朝の光を浴びて静かに輝いている。あなたは写真を胸に抱き、新しい一日へと歩き出した。
+      </p>
+
+      <div class="clear-stats">
+        <div class="stat-box">
+          <span class="stat-label">クリアタイム</span>
+          <span class="stat-val" id="clearTimeVal">00:00</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">使用ヒント数</span>
+          <span class="stat-val" id="clearHintsVal">0</span>
+        </div>
+      </div>
+
+      <div class="action-row" style="margin-top:4px;">
+        <a class="x-share-btn" id="btnShareX" href="#" target="_blank" rel="noopener noreferrer">
+          <span>𝕏</span> クリア結果をポストする
+        </a>
+        <button class="secondary-btn" id="btnReplay">もう一度遊ぶ</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================
+     WEB AUDIO API SOUND ENGINE (No external files needed)
+     ========================================================= */
+  class SoundFX {
+    constructor() {
+      this.ctx = null;
+      this.enabled = true;
+    }
+    ensure() {
+      if (!this.enabled) return null;
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) this.ctx = new AC();
+      }
+      if (this.ctx && this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+      return this.ctx;
+    }
+    tone(freq, dur, type = 'sine', vol = 0.08, delay = 0) {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(vol, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.02);
+    }
+    click() { this.tone(520, 0.06, 'triangle', 0.05); }
+    dial() { this.tone(680, 0.045, 'square', 0.03); }
+    pickup() {
+      this.tone(587.33, 0.14, 'triangle', 0.08, 0);
+      this.tone(880, 0.22, 'triangle', 0.08, 0.08);
+    }
+    error() {
+      this.tone(190, 0.14, 'sawtooth', 0.05, 0);
+      this.tone(160, 0.18, 'sawtooth', 0.05, 0.12);
+    }
+    unlock() {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+        this.tone(f, 0.26, 'triangle', 0.08, i * 0.075);
+      });
+    }
+    splash() {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const bufSize = Math.floor(ctx.sampleRate * 0.28);
+      const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < bufSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufSize * 0.35));
+      }
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(900, ctx.currentTime);
+      filter.frequency.exponentialRampToValueAtTime(380, ctx.currentTime + 0.28);
+      const gain = ctx.createGain();
+      gain.gain.value = 0.14;
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      src.start();
+    }
+    shutter() {
+      this.tone(140, 0.07, 'square', 0.06, 0);
+      this.tone(920, 0.09, 'sine', 0.05, 0.05);
+      this.tone(440, 0.28, 'sine', 0.04, 0.12);
+    }
+    breaker() {
+      this.tone(120, 0.1, 'square', 0.09, 0);
+      this.tone(660, 0.4, 'sine', 0.06, 0.08);
+      this.tone(990, 0.5, 'triangle', 0.05, 0.15);
+    }
+    ending() {
+      const notes = [523.25, 659.25, 783.99, 987.77, 1046.5, 987.77, 783.99, 1046.5];
+      notes.forEach((f, i) => this.tone(f, 0.55, 'sine', 0.07, i * 0.16));
+    }
+  }
+  const sfx = new SoundFX();
+
+  /* =========================================================
+     GAME STATE & CONSTANTS
+     ========================================================= */
+  const WALLS = [
+    { id: 'north', title: '北の壁：作業台エリア', short: '北' },
+    { id: 'east',  title: '東の壁：現像シンクエリア', short: '東' },
+    { id: 'west',  title: '西の壁：遮光扉と機材棚', short: '西' }
+  ];
+
+  const ITEMS_META = {
+    tongs: { name: '竹製トング', desc: '薬品に浸した印画紙を掴むための竹製ピンセット。' },
+    letter: { name: '祖父の手紙', desc: '作業台の上段引き出しに入っていた手紙。詳しく見ると全文を読める。', inspectable: true },
+    paper_raw: { name: '未露光の印画紙', desc: '遮光箱から取り出した真っ白な印画紙。引き伸ばし機のイーゼルに置ける。' },
+    negative: { name: 'ネガフィルム', desc: '「No.09」と記された35mm白黒ネガフィルム。引き伸ばし機にセットできそうだ。' },
+    chem_memo: { name: '薬品庫の覚え書き', desc: '下段引き出しに入っていたメモ。詳しく見ると読める。', inspectable: true },
+    stop_bottle: { name: '停止液ボトル', desc: '「STOP（停止液）」と書かれた茶色の遮光瓶。空の現像バットに注げそうだ。' },
+    paper_exposed: { name: '露光済みの印画紙', desc: '24秒間露光した印画紙。まだ白いままだが、3つの液に順番に浸せば像が浮かぶはず。' },
+    photo_done: { name: '完成した写真', desc: '現像と定着を終えたモノクロ写真（No.09）。詳しく見てみよう。', inspectable: true }
+  };
+
+  const SYMBOLS = ['☀', '☽', '💧', '★', '⏱'];
+
+  const initialState = () => ({
+    started: false,
+    cleared: false,
+    wallIdx: 0, // 0: north, 1: east, 2: west
+    whiteLight: false,
+    lightEverOn: false,
+    letterNotifiedWhite: false,
+
+    // Inventory
+    inventory: [],
+    selectedItem: null,
+
+    // World state flags
+    topDrawerOpened: false,
+    paperBoxOpened: false,
+    lowerDrawerUnlocked: false,
+    chemCabinetUnlocked: false,
+    stopTrayFilled: false,
+
+    // Enlarger
+    enlargerNegLoaded: false,
+    enlargerPaperLoaded: false,
+    enlargerSeconds: 12,
+    photoExposed: false,
+
+    // Developing progress: 0=none, 1=DEV done, 2=STOP done, 3=FIX done
+    devStage: 0,
+    photoDeveloped: false,
+
+    // Breaker & Door
+    breakerUnlocked: false,
+    doorUnlocked: false,
+
+    // Inputs memory
+    drawerDials: [0, 0, 0, 0],
+    chemDials: [0, 0, 0],
+    breakerWord: ['A', 'A', 'A', 'A'],
+    doorInput: '',
+
+    // Stats & Hints
+    startTime: null,
+    elapsedSec: 0,
+    hintsOpened: {},
+    hintsUsedCount: 0
+  });
+
+  let state = initialState();
+  let timerInterval = null;
+  let currentModal = null;
+
+  /* =========================================================
+     DOM REFERENCES
+     ========================================================= */
+  const el = {
+    roomSvg: document.getElementById('roomSvg'),
+    wallTitle: document.getElementById('wallTitle'),
+    leftLabel: document.getElementById('leftLabel'),
+    rightLabel: document.getElementById('rightLabel'),
+    lightBadgeText: document.getElementById('lightBadgeText'),
+    lightFlash: document.getElementById('lightFlash'),
+    hoverPill: document.getElementById('hoverPill'),
+    messageText: document.getElementById('messageText'),
+    inventorySlots: document.getElementById('inventorySlots'),
+    btnInspectSelected: document.getElementById('btnInspectSelected'),
+    progressDots: document.getElementById('progressDots'),
+    timerDisplay: document.getElementById('timerDisplay'),
+    modalBackdrop: document.getElementById('modalBackdrop'),
+    modalTitle: document.getElementById('modalTitle'),
+    modalBody: document.getElementById('modalBody'),
+    modalClose: document.getElementById('modalClose'),
+    titleScreen: document.getElementById('titleScreen'),
+    endingScreen: document.getElementById('endingScreen'),
+    endingPhotoSvgWrap: document.getElementById('endingPhotoSvgWrap'),
+    clearTimeVal: document.getElementById('clearTimeVal'),
+    clearHintsVal: document.getElementById('clearHintsVal'),
+    btnShareX: document.getElementById('btnShareX'),
+    btnSound: document.getElementById('btnSound')
+  };
+
+  /* =========================================================
+     HELPER: 7-SEGMENT OPTICAL MARK GENERATOR
+     (Black segments always visible; Red segments appear ONLY in white light!)
+     ========================================================= */
+  const SEG_PATHS = {
+    a: 'M 8 4 L 26 4',        // top
+    b: 'M 28 6 L 28 21',      // top-right
+    c: 'M 28 25 L 28 40',     // bottom-right
+    d: 'M 8 42 L 26 42',      // bottom
+    e: 'M 6 25 L 6 40',       // bottom-left
+    f: 'M 6 6 L 6 21',        // top-left
+    g: 'M 8 23 L 26 23'       // middle
+  };
+
+  // Optical trick mapping:
+  // I:   Black = b,c (looks like 1)          + Red = f,g         -> 4
+  // II:  Black = a,b,g,c,d (looks like 3)    + Red = f           -> 9
+  // III: Black = a,f,g,c,d (looks like 5)    + Red = e           -> 6
+  // IV:  Black = a,b,c (looks like 7)        + Red = f,e,d       -> 0
+  const OPTICAL_MARKS = {
+    I:   { roman: 'I',   black: ['b','c'],         red: ['f','g'] },
+    II:  { roman: 'II',  black: ['a','b','g','c','d'], red: ['f'] },
+    III: { roman: 'III', black: ['a','f','g','c','d'], red: ['e'] },
+    IV:  { roman: 'IV',  black: ['a','b','c'],     red: ['f','e','d'] }
+  };
+
+  function renderOpticalMarkSVG(key, size = 44, strokeBlack = '#221715') {
+    const m = OPTICAL_MARKS[key];
+    const h = Math.round(size * 1.35);
+    const blacks = m.black.map(s => `<path d="${SEG_PATHS[s]}" stroke="${strokeBlack}" stroke-width="4.2" stroke-linecap="round"/>`).join('');
+    const reds = m.red.map(s => `<path class="red-ink" d="${SEG_PATHS[s]}" stroke="var(--red-ink-color)" stroke-width="4.2" stroke-linecap="round"/>`).join('');
+    return `
+      <svg width="${size}" height="${h}" viewBox="0 0 34 46" aria-label="記号 ${m.roman}">
+        <path d="M 8 4 L 26 4 M 28 6 L 28 21 M 28 25 L 28 40 M 8 42 L 26 42 M 6 25 L 6 40 M 6 6 L 6 21 M 8 23 L 26 23"
+              stroke="rgba(0,0,0,0.06)" stroke-width="3.5" stroke-linecap="round"/>
+        ${blacks}
+        ${reds}
+      </svg>
+    `;
+  }
+
+  /* =========================================================
+     HELPER: ITEM ICONS (SVG)
+     ========================================================= */
+  function getItemIconSVG(id) {
+    switch (id) {
+      case 'tongs':
+        return `<svg viewBox="0 0 36 36" width="26" height="26"><path d="M7 29 L26 8 M11 31 L29 11" stroke="#d9a66c" stroke-width="3" stroke-linecap="round"/><circle cx="28" cy="9" r="3" fill="#b37b42"/></svg>`;
+      case 'letter':
+        return `<svg viewBox="0 0 36 36" width="26" height="26"><rect x="5" y="8" width="26" height="20" rx="2" fill="#e6cfa8" stroke="#856544" stroke-width="1.5"/><path d="M5 10 L18 20 L31 10" fill="none" stroke="#856544" stroke-width="1.5"/></svg>`;
+      case 'paper_raw':
+        return `<svg viewBox="0 0 36 36" width="26" height="26"><rect x="7" y="5" width="22" height="26" rx="1.5" fill="#f0ebe1" stroke="#998f82" stroke-width="1.5"/></svg>`;
+      case 'negative':
+        return `<svg viewBox="0 0 36 36" width="26" height="26"><rect x="3" y="10" width="30" height="16" rx="1.5" fill="#2c2420" stroke="#9e8777" stroke-width="1.5"/><rect x="7" y="13" width="6" height="10" fill="#6e635c"/><rect x="15" y="13" width="6" height="10" fill="#82756d"/><rect x="23" y="13" width="6" height="10" fill="#6e635c"/></svg>`;
+      case 'chem_memo':
+        return `<svg viewBox="0 0 36 36" width="26" height="26"><rect x="7" y="5" width="22" height="26" rx="2" fill="#e3d2b6" stroke="#8a7456" stroke-width="1.5"/><line x1="11" y1="12" x2="25" y2="12" stroke="#594734" stroke-width="2"/><line x1="11" y1="18" x2="23" y2="18" stroke="#594734" stroke-width="2"/><line x1="11" y1="24" x2="20" y2="24" stroke="#594734" stroke-width="2"/></svg>`;
+      case 'stop_bottle':
+        return `<svg viewBox="0 0 36 36" width="26" height="26"><rect x="14" y="4" width="8" height="5" rx="1" fill="#444"/><path d="M14 9 L10 15 L10 31 L26 31 L26 15 L22 9 Z" fill="#7d441b" stroke="#c9864f" stroke-width="1.5"/><rect x="12" y="18" width="12" height="8" fill="#efe2cc"/><text x="18" y="24" font-size="6" text-anchor="middle" fill="#3a1c0a" font-weight="bold">STOP</text></svg>`;
+      case 'paper_exposed':
+        return `<svg viewBox="0 0 36 36" width="26" height="26"><rect x="7" y="5" width="22" height="26" rx="1.5" fill="#ede4d5" stroke="#d99752" stroke-width="2"/><circle cx="18" cy="18" r="5" fill="none" stroke="#d99752" stroke-dasharray="2 2" stroke-width="1.5"/></svg>`;
+      case 'photo_done':
+        return `<svg viewBox="0 0 36 36" width="26" height="26"><rect x="5" y="4" width="26" height="28" rx="1.5" fill="#f2ece0" stroke="#787166" stroke-width="1.5"/><rect x="8" y="7" width="20" height="19" fill="#383a3e"/><ellipse cx="18" cy="21" rx="8" ry="3.5" fill="#9da3ab"/><path d="M13 13 L15 13 L15 18 L12 18 Z M21 11 L24 11 L24 18 L20 18 Z" fill="#d8dce0"/></svg>`;
+      default:
+        return '';
+    }
+  }
+
+  /* =========================================================
+     DEVELOPED PHOTO ARTWORK (Puzzle 3: Puddle Reflection of "STAR")
+     ========================================================= */
+  function renderDevelopedPhotoSVG(width = 300) {
+    const h = Math.round(width * 0.78);
+    return `
+      <svg viewBox="0 0 360 280" width="100%" style="max-width:${width}px; display:block; margin:0 auto; border:1px solid rgba(0,0,0,0.25);" aria-label="現像された写真 No.09">
+        <defs>
+          <linearGradient id="pSky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#c6c9cc"/>
+            <stop offset="100%" stop-color="#8b9096"/>
+          </linearGradient>
+          <linearGradient id="pGround" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#6b6f75"/>
+            <stop offset="100%" stop-color="#45484d"/>
+          </linearGradient>
+          <radialGradient id="pPuddle" cx="50%" cy="50%" r="55%">
+            <stop offset="0%" stop-color="#d5dae0"/>
+            <stop offset="75%" stop-color="#9ca3ad"/>
+            <stop offset="100%" stop-color="#5d636b"/>
+          </radialGradient>
+        </defs>
+        <!-- Sky & Storefront Wall edge -->
+        <rect x="0" y="0" width="360" height="92" fill="url(#pSky)"/>
+        <rect x="0" y="92" width="360" height="188" fill="url(#pGround)"/>
+        <!-- Sidewalk cracks -->
+        <line x1="0" y1="115" x2="360" y2="115" stroke="#53575c" stroke-width="1.5"/>
+        <line x1="90" y1="92" x2="60" y2="280" stroke="#53575c" stroke-width="1"/>
+        <line x1="270" y1="92" x2="305" y2="280" stroke="#53575c" stroke-width="1"/>
+
+        <!-- Grandfather's Boots (Left) -->
+        <g transform="translate(52, 22)">
+          <path d="M12 0 L34 0 L36 74 L48 80 C52 82 52 90 44 90 L8 90 L8 74 Z" fill="#2a2d30" stroke="#181a1c" stroke-width="2"/>
+          <path d="M18 12 L28 12" stroke="#4a4f54" stroke-width="2"/>
+          <path d="M52 4 L72 4 L74 70 L86 76 C90 78 90 86 82 86 L48 86 L48 70 Z" fill="#34383c" stroke="#181a1c" stroke-width="2"/>
+        </g>
+
+        <!-- Child's Small Rain Boots (Right) -->
+        <g transform="translate(230, 52)">
+          <path d="M14 0 L30 0 L30 50 L18 55 C12 57 12 64 20 64 L36 64 L36 50 Z" fill="#d9dce0" stroke="#303438" stroke-width="2"/>
+          <path d="M40 4 L56 4 L56 52 L44 57 C38 59 38 66 46 66 L62 66 L62 52 Z" fill="#cfd3d8" stroke="#303438" stroke-width="2"/>
+          <circle cx="24" cy="24" r="2.5" fill="#555a60"/>
+          <circle cx="50" cy="26" r="2.5" fill="#555a60"/>
+        </g>
+
+        <!-- Rain Puddle in Foreground -->
+        <path d="M36 185 C32 142 108 128 184 130 C268 132 332 150 326 192 C320 238 250 258 175 256 C96 254 40 228 36 185 Z"
+              fill="url(#pPuddle)" stroke="#3e4247" stroke-width="2.5"/>
+        <!-- Subtle water ripples -->
+        <ellipse cx="180" cy="194" rx="128" ry="48" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1"/>
+        <ellipse cx="180" cy="194" rx="108" ry="38" fill="none" stroke="rgba(60,65,72,0.18)" stroke-width="1"/>
+
+        <!-- Vertically Mirrored Reflection of Shop Sign ("★ STAR") inside Puddle -->
+        <g transform="translate(180, 194) scale(1, -1)">
+          <rect x="-102" y="-28" width="204" height="56" rx="6" fill="rgba(45, 50, 56, 0.22)" stroke="#495059" stroke-width="2" stroke-dasharray="4 2"/>
+          <!-- Small star icon on sign -->
+          <polygon points="-78,-12 -74,-3 -64,-3 -72,3 -69,12 -78,6 -87,12 -84,3 -92,-3 -82,-3" fill="#2c3138" opacity="0.88"/>
+          <text x="12" y="16" font-family="Georgia, serif" font-size="46" font-weight="bold" letter-spacing="8" text-anchor="middle" fill="#22262b" opacity="0.9">STAR</text>
+        </g>
+
+        <!-- Raindrop ripple accent -->
+        <circle cx="95" cy="160" r="5" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.2"/>
+        <circle cx="272" cy="222" r="7" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="1"/>
+
+        <!-- Film date stamp corner -->
+        <text x="346" y="268" font-family="monospace" font-size="11" text-anchor="end" fill="#c7ccd1" opacity="0.75">NO.09</text>
+      </svg>
+    `;
+  }
+
+  /* =========================================================
+     FOUR HANGING PHOTOS (Puzzle 1: Focus / Depth-of-Field Count -> 2514)
+     ========================================================= */
+  function renderFocusPhotoSVG(idx) {
+    // Photo 1: Sharp = 2 coffee cups (foreground), Blurred = 5 bottles (background) -> 2
+    if (idx === 0) {
+      return `
+        <svg viewBox="0 0 220 155" width="100%" style="display:block; background:#2b2826;">
+          <defs><filter id="blur1"><feGaussianBlur stdDeviation="3.4"/></filter></defs>
+          <!-- Background shelf (Blurred: 5 bottles) -->
+          <g filter="url(#blur1)" opacity="0.62">
+            <rect x="0" y="0" width="220" height="92" fill="#46423f"/>
+            <rect x="10" y="68" width="200" height="8" fill="#262321"/>
+            ${[28, 66, 104, 142, 180].map(x => `
+              <rect x="${x}" y="30" width="14" height="38" rx="3" fill="#8f8983"/>
+              <rect x="${x+4}" y="20" width="6" height="12" fill="#8f8983"/>
+            `).join('')}
+          </g>
+          <!-- Foreground table (Sharp: 2 coffee cups) -->
+          <rect x="0" y="92" width="220" height="63" fill="#635d58"/>
+          <line x1="0" y1="92" x2="220" y2="92" stroke="#1e1c1b" stroke-width="2"/>
+          ${[64, 146].map(cx => `
+            <ellipse cx="${cx}" cy="134" rx="28" ry="6" fill="#d8d2ca" stroke="#221f1d" stroke-width="1.8"/>
+            <path d="M${cx-18} 102 L${cx+18} 102 L${cx+14} 131 L${cx-14} 131 Z" fill="#efeae2" stroke="#221f1d" stroke-width="2"/>
+            <path d="M${cx+17} 108 C${cx+27} 108 ${cx+27} 124 ${cx+15} 124" fill="none" stroke="#221f1d" stroke-width="2.5"/>
+            <ellipse cx="${cx}" cy="102" rx="18" ry="4" fill="#4a443f" stroke="#221f1d" stroke-width="1.6"/>
+          `).join('')}
+        </svg>`;
+    }
+    // Photo 2: Blurred = 3 flower pots (foreground), Sharp = 5 lit windows (background) -> 5
+    if (idx === 1) {
+      return `
+        <svg viewBox="0 0 220 155" width="100%" style="display:block; background:#232426;">
+          <defs><filter id="blur2"><feGaussianBlur stdDeviation="3.6"/></filter></defs>
+          <!-- Background Building (Sharp: 5 bright windows) -->
+          <rect x="0" y="0" width="220" height="118" fill="#35383c"/>
+          <rect x="24" y="14" width="172" height="96" fill="#232629" stroke="#111" stroke-width="2"/>
+          ${[38, 70, 102, 134, 166].map(x => `
+            <rect x="${x}" y="30" width="18" height="32" fill="#ece8dc" stroke="#16181a" stroke-width="2"/>
+            <line x1="${x+9}" y1="30" x2="${x+9}" y2="62" stroke="#303338" stroke-width="1.5"/>
+            <line x1="${x}" y1="46" x2="${x+18}" y2="46" stroke="#303338" stroke-width="1.5"/>
+          `).join('')}
+          <!-- Foreground Windowsill (Blurred: 3 pots) -->
+          <g filter="url(#blur2)" opacity="0.72">
+            <rect x="0" y="114" width="220" height="41" fill="#474440"/>
+            ${[42, 110, 178].map(cx => `
+              <path d="M${cx-14} 118 L${cx+14} 118 L${cx+10} 145 L${cx-10} 145 Z" fill="#827a72"/>
+              <circle cx="${cx}" cy="108" r="13" fill="#6b6862"/>
+            `).join('')}
+          </g>
+        </svg>`;
+    }
+    // Photo 3: Sharp = 1 pocket watch (foreground), Blurred = 4 candles (background) -> 1
+    if (idx === 2) {
+      return `
+        <svg viewBox="0 0 220 155" width="100%" style="display:block; background:#262321;">
+          <defs><filter id="blur3"><feGaussianBlur stdDeviation="3.5"/></filter></defs>
+          <!-- Background (Blurred: 4 candles) -->
+          <g filter="url(#blur3)" opacity="0.62">
+            <rect x="0" y="0" width="220" height="86" fill="#3a3633"/>
+            ${[36, 84, 136, 184].map(cx => `
+              <rect x="${cx-7}" y="38" width="14" height="46" fill="#aba49c"/>
+              <ellipse cx="${cx}" cy="28" rx="5" ry="9" fill="#f0eae0"/>
+            `).join('')}
+          </g>
+          <!-- Foreground Desk (Sharp: 1 pocket watch) -->
+          <rect x="0" y="86" width="220" height="69" fill="#59534e"/>
+          <line x1="0" y1="86" x2="220" y2="86" stroke="#1b1917" stroke-width="2"/>
+          <g transform="translate(110, 116)">
+            <rect x="-5" y="-33" width="10" height="8" rx="2" fill="#d4cec6" stroke="#1a1816" stroke-width="1.8"/>
+            <circle cx="0" cy="-35" r="5" fill="none" stroke="#d4cec6" stroke-width="2"/>
+            <circle cx="0" cy="0" r="26" fill="#f2ede4" stroke="#1f1c1a" stroke-width="3.2"/>
+            <circle cx="0" cy="0" r="21" fill="none" stroke="#55504a" stroke-width="1"/>
+            <line x1="0" y1="0" x2="0" y2="-13" stroke="#1f1c1a" stroke-width="2.4" stroke-linecap="round"/>
+            <line x1="0" y1="0" x2="10" y2="4" stroke="#1f1c1a" stroke-width="2.2" stroke-linecap="round"/>
+            <circle cx="0" cy="0" r="2.5" fill="#1f1c1a"/>
+          </g>
+        </svg>`;
+    }
+    // Photo 4: Blurred = 6 fence posts (foreground), Sharp = 4 birds on wire (background) -> 4
+    return `
+      <svg viewBox="0 0 220 155" width="100%" style="display:block; background:#8c9196;">
+        <defs><filter id="blur4"><feGaussianBlur stdDeviation="3.6"/></filter></defs>
+        <!-- Background Sky & Wire (Sharp: 4 birds) -->
+        <rect x="0" y="0" width="220" height="155" fill="#9ea3a8"/>
+        <path d="M0 54 Q110 72 220 50" fill="none" stroke="#1e2022" stroke-width="2"/>
+        ${[42, 86, 134, 178].map((x, i) => {
+          const y = i === 1 || i === 2 ? 59 : 54;
+          return `
+            <g transform="translate(${x}, ${y})">
+              <ellipse cx="0" cy="-7" rx="8" ry="5.5" fill="#1d2024"/>
+              <circle cx="6" cy="-12" r="4" fill="#1d2024"/>
+              <polygon points="9,-12 14,-11 9,-9" fill="#1d2024"/>
+              <path d="M-7 -6 L-14 -2 L-6 -3 Z" fill="#1d2024"/>
+              <line x1="-1" y1="-2" x2="-2" y2="3" stroke="#1d2024" stroke-width="1.5"/>
+              <line x1="2" y1="-2" x2="3" y2="3" stroke="#1d2024" stroke-width="1.5"/>
+            </g>`;
+        }).join('')}
+        <!-- Foreground Fence (Blurred: 6 vertical posts) -->
+        <g filter="url(#blur4)" opacity="0.68">
+          <rect x="0" y="106" width="220" height="10" fill="#3a3d40"/>
+          ${[18, 54, 90, 126, 162, 198].map(x => `
+            <rect x="${x-6}" y="86" width="12" height="69" fill="#2c2e30"/>
+          `).join('')}
+        </g>
+      </svg>`;
+  }
+
+  /* =========================================================
+     ROOM WALLS SVG RENDERER (High-craft atmospheric scenes)
+     ========================================================= */
+  function renderRoom() {
+    const wall = WALLS[state.wallIdx];
+    const leftWall = WALLS[(state.wallIdx + 2) % 3];
+    const rightWall = WALLS[(state.wallIdx + 1) % 3];
+
+    el.wallTitle.textContent = wall.title;
+    el.leftLabel.textContent = leftWall.short;
+    el.rightLabel.textContent = rightWall.short;
+
+    // Common room shell (ceiling, floor, perspective baseboards)
+    const wallColor1 = state.whiteLight ? '#5a5c60' : '#4a2b28';
+    const wallColor2 = state.whiteLight ? '#3f4145' : '#2e1816';
+    const floorColor1 = state.whiteLight ? '#483e36' : '#331c18';
+    const floorColor2 = state.whiteLight ? '#2b241f' : '#1b0d0b';
+
+    let inner = `
+      <defs>
+        <linearGradient id="wallGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="${wallColor1}"/>
+          <stop offset="100%" stop-color="${wallColor2}"/>
+        </linearGradient>
+        <linearGradient id="floorGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="${floorColor1}"/>
+          <stop offset="100%" stop-color="${floorColor2}"/>
+        </linearGradient>
+        <radialGradient id="lampGlowRed" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#ff6b4a" stop-opacity="0.7"/>
+          <stop offset="50%" stop-color="#cc2414" stop-opacity="0.25"/>
+          <stop offset="100%" stop-color="#cc2414" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="lampGlowWhite" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#fff8e0" stop-opacity="0.75"/>
+          <stop offset="50%" stop-color="#ffeab0" stop-opacity="0.22"/>
+          <stop offset="100%" stop-color="#ffeab0" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="steelGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#a2a8ae"/>
+          <stop offset="50%" stop-color="#7c8288"/>
+          <stop offset="100%" stop-color="#5c6268"/>
+        </linearGradient>
+        <linearGradient id="woodGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#6e4b36"/>
+          <stop offset="100%" stop-color="#472d1e"/>
+        </linearGradient>
+      </defs>
+
+      <!-- Ceiling -->
+      <polygon points="0,0 960,0 890,56 70,56" fill="${state.whiteLight ? '#2c2e33' : '#1f0f0e'}"/>
+      <!-- Ceiling Pipe -->
+      <rect x="0" y="22" width="960" height="8" fill="#2b2626" stroke="#141010" stroke-width="1"/>
+      <!-- Main Wall -->
+      <rect x="70" y="56" width="820" height="364" fill="url(#wallGrad)"/>
+      <!-- Left & Right Side Wall Perspective Strips -->
+      <polygon points="0,0 70,56 70,420 0,540" fill="${state.whiteLight ? '#34363b' : '#241211'}"/>
+      <polygon points="960,0 890,56 890,420 960,540" fill="${state.whiteLight ? '#34363b' : '#241211'}"/>
+      <!-- Floor -->
+      <polygon points="70,420 890,420 960,540 0,540" fill="url(#floorGrad)"/>
+      <!-- Baseboard -->
+      <rect x="70" y="408" width="820" height="12" fill="#241916"/>
+      <!-- Floor planks -->
+      <line x1="70" y1="452" x2="890" y2="452" stroke="rgba(0,0,0,0.22)" stroke-width="1.5"/>
+      <line x1="35" y1="494" x2="925" y2="494" stroke="rgba(0,0,0,0.25)" stroke-width="1.5"/>
+      <line x1="280" y1="420" x2="210" y2="540" stroke="rgba(0,0,0,0.18)" stroke-width="1.5"/>
+      <line x1="480" y1="420" x2="480" y2="540" stroke="rgba(0,0,0,0.18)" stroke-width="1.5"/>
+      <line x1="680" y1="420" x2="750" y2="540" stroke="rgba(0,0,0,0.18)" stroke-width="1.5"/>
+    `;
+
+    if (wall.id === 'north') {
+      inner += renderNorthWall();
+    } else if (wall.id === 'east') {
+      inner += renderEastWall();
+    } else {
+      inner += renderWestWall();
+    }
+
+    el.roomSvg.innerHTML = inner;
+    bindRoomHotspots();
+  }
+
+  /* ---- NORTH WALL: Workbench, Enlarger, Corkboard, Drawers ---- */
+  function renderNorthWall() {
+    const paperCol = state.whiteLight ? '#f4efe3' : '#d89d90';
+    const inkCol = '#261714';
+    return `
+      <!-- Subtle ambient light from ceiling -->
+      <ellipse cx="480" cy="110" rx="340" ry="150" fill="url(#${state.whiteLight ? 'lampGlowWhite' : 'lampGlowRed'})" opacity="0.55"/>
+
+      <!-- CORKBOARD (Clickable) -->
+      <g class="hotspot" data-action="corkboard" data-label="壁のコルクボードを調べる">
+        <rect x="492" y="92" width="318" height="196" rx="4" fill="#4f3322" stroke="#26160e" stroke-width="4"/>
+        <rect x="504" y="104" width="294" height="172" fill="#8f6343"/>
+        <!-- Memo 1 -->
+        <rect x="520" y="118" width="126" height="136" fill="${paperCol}" stroke="#4a3022" stroke-width="1" transform="rotate(-1.5 580 185)"/>
+        <circle cx="582" cy="126" r="4" fill="#b82e24"/>
+        <line x1="534" y1="146" x2="630" y2="146" stroke="${inkCol}" stroke-width="2" opacity="0.6"/>
+        <line x1="534" y1="162" x2="624" y2="162" stroke="${inkCol}" stroke-width="1.5" opacity="0.5"/>
+        <line x1="534" y1="176" x2="616" y2="176" stroke="${inkCol}" stroke-width="1.5" opacity="0.5"/>
+        <!-- Tiny Mark I preview on Corkboard -->
+        <g transform="translate(596, 198) scale(0.7)">
+          <text x="-14" y="28" font-family="Georgia" font-size="18" font-weight="bold" fill="${inkCol}">I</text>
+          <path d="M28 6 L28 21 M28 25 L28 40" stroke="${inkCol}" stroke-width="4.2" stroke-linecap="round"/>
+          <path class="red-ink" d="M6 6 L6 21 M8 23 L26 23" stroke="var(--red-ink-color)" stroke-width="4.2" stroke-linecap="round"/>
+        </g>
+
+        <!-- Memo 2 (Exposure notes) -->
+        <rect x="664" y="128" width="118" height="118" fill="${paperCol}" stroke="#4a3022" stroke-width="1" transform="rotate(2 720 185)"/>
+        <circle cx="722" cy="134" r="4" fill="#d9a13b"/>
+        <line x1="678" y1="158" x2="764" y2="158" stroke="${inkCol}" stroke-width="2" opacity="0.6"/>
+        <line x1="678" y1="176" x2="758" y2="176" stroke="${inkCol}" stroke-width="1.5" opacity="0.5"/>
+        <text x="722" y="214" font-family="monospace" font-size="15" font-weight="bold" text-anchor="middle" fill="${inkCol}" opacity="0.75">F8 / 12s</text>
+      </g>
+
+      <!-- WORKBENCH TABLE -->
+      <!-- Shadow under desk -->
+      <polygon points="118,452 842,452 868,480 92,480" fill="rgba(0,0,0,0.45)"/>
+      <!-- Desk Legs & Body -->
+      <rect x="128" y="318" width="24" height="140" fill="#3a2317" stroke="#1e110b" stroke-width="2"/>
+      <rect x="808" y="318" width="24" height="140" fill="#3a2317" stroke="#1e110b" stroke-width="2"/>
+      <!-- Cabinet unit on right side of desk -->
+      <rect x="520" y="318" width="286" height="140" fill="#4f3120" stroke="#22130b" stroke-width="2.5"/>
+      <!-- Desk Top Surface -->
+      <polygon points="108,306 852,306 862,322 98,322" fill="url(#woodGrad)" stroke="#24140c" stroke-width="2"/>
+
+      <!-- TOP DRAWER (Clickable) -->
+      <g class="hotspot" data-action="top_drawer" data-label="作業台・上段の引き出し">
+        <rect x="536" y="330" width="254" height="54" rx="2" fill="${state.topDrawerOpened ? '#331d12' : '#633e29'}" stroke="#26150c" stroke-width="2"/>
+        ${state.topDrawerOpened
+          ? `<rect x="546" y="338" width="234" height="36" fill="#22130c"/><text x="663" y="361" font-size="12" text-anchor="middle" fill="#b89886">（開いている）</text>`
+          : `<rect x="638" y="352" width="50" height="10" rx="4" fill="#c79e65" stroke="#3b2612" stroke-width="1.5"/>`
+        }
+      </g>
+
+      <!-- LOWER DRAWER (Locked 4-digit, Clickable) -->
+      <g class="hotspot" data-action="lower_drawer" data-label="作業台・下段の引き出し（ダイヤル錠）">
+        <rect x="536" y="392" width="254" height="56" rx="2" fill="${state.lowerDrawerUnlocked ? '#331d12' : '#593724'}" stroke="#26150c" stroke-width="2"/>
+        ${state.lowerDrawerUnlocked
+          ? `<rect x="546" y="400" width="234" height="38" fill="#22130c"/><text x="663" y="424" font-size="12" text-anchor="middle" fill="#a8d6b4">（解錠済み）</text>`
+          : `
+            <rect x="638" y="414" width="50" height="10" rx="4" fill="#c79e65" stroke="#3b2612" stroke-width="1.5"/>
+            <rect x="716" y="406" width="56" height="24" rx="3" fill="#231c1a" stroke="#b38c5a" stroke-width="1.5"/>
+            <text x="744" y="422" font-family="monospace" font-size="11" text-anchor="middle" fill="#e6c496">0000</text>
+          `
+        }
+      </g>
+
+      <!-- ENLARGER (引き伸ばし機, Clickable) -->
+      <g class="hotspot" data-action="enlarger" data-label="引き伸ばし機（エンラージャー）を操作する">
+        <!-- Baseboard (Easel) -->
+        <polygon points="172,292 418,292 436,312 154,312" fill="#2e2b2a" stroke="#141212" stroke-width="2"/>
+        <!-- Paper on easel if loaded -->
+        ${state.enlargerPaperLoaded
+          ? `<polygon points="212,296 376,296 384,307 204,307" fill="#f2ece0" stroke="#998f82" stroke-width="1"/>`
+          : `<polygon points="222,297 366,297 372,306 216,306" fill="#423d3b" stroke="#635c59" stroke-width="1" stroke-dasharray="4 3"/>`
+        }
+        <!-- Vertical Column -->
+        <rect x="208" y="96" width="16" height="198" fill="url(#steelGrad)" stroke="#1e2022" stroke-width="2"/>
+        <!-- Support Arm -->
+        <path d="M224 148 L294 148 L294 166 L224 176 Z" fill="#3a3d42" stroke="#17191c" stroke-width="2"/>
+        <!-- Lamp House -->
+        <rect x="266" y="88" width="84" height="62" rx="8" fill="#2a2d32" stroke="#111315" stroke-width="2.5"/>
+        <path d="M280 88 L286 72 L330 72 L336 88 Z" fill="#3c4047" stroke="#111315" stroke-width="2"/>
+        <!-- Negative Carrier Slot -->
+        <rect x="260" y="150" width="96" height="14" rx="2" fill="#4c5159" stroke="#14161a" stroke-width="2"/>
+        ${state.enlargerNegLoaded
+          ? `<rect x="348" y="153" width="24" height="8" fill="#1e1a18" stroke="#c9956b" stroke-width="1"/>`
+          : ''
+        }
+        <!-- Accordion Bellows -->
+        <polygon points="274,164 342,164 328,214 288,214" fill="#1c1d20" stroke="#3c4047" stroke-width="1.5"/>
+        <line x1="277" y1="176" x2="339" y2="176" stroke="#3a3d42" stroke-width="2"/>
+        <line x1="281" y1="189" x2="335" y2="189" stroke="#3a3d42" stroke-width="2"/>
+        <line x1="285" y1="202" x2="331" y2="202" stroke="#3a3d42" stroke-width="2"/>
+        <!-- Lens & Aperture Ring -->
+        <rect x="292" y="214" width="32" height="22" rx="3" fill="#464b54" stroke="#14161a" stroke-width="2"/>
+        <rect x="296" y="220" width="24" height="8" fill="#23262b"/>
+        <text x="308" y="227" font-family="monospace" font-size="7" text-anchor="middle" fill="#e6c496">F11</text>
+
+        <!-- Darkroom Timer beside Enlarger -->
+        <rect x="424" y="246" width="64" height="62" rx="6" fill="#2c2e33" stroke="#141517" stroke-width="2"/>
+        <circle cx="456" cy="272" r="18" fill="#18191c" stroke="#858a94" stroke-width="1.5"/>
+        <text x="456" y="276" font-family="monospace" font-size="11" text-anchor="middle" fill="#ff9e80">${state.enlargerSeconds}s</text>
+        <circle cx="444" cy="297" r="4" fill="#c9382b"/>
+        <circle cx="468" cy="297" r="4" fill="#489e66"/>
+      </g>
+    `;
+  }
+
+  /* ---- EAST WALL: Safelight, Hanging Photos, Sink, Breaker ---- */
+  function renderEastWall() {
+    const paperCol = state.whiteLight ? '#f4efe3' : '#d89d90';
+    return `
+      <!-- CEILING SAFELIGHT & WHITE LAMP -->
+      <g>
+        <!-- Red Safelight -->
+        <line x1="360" y1="30" x2="360" y2="74" stroke="#221919" stroke-width="3"/>
+        <path d="M332 74 L388 74 L394 102 L326 102 Z" fill="${state.whiteLight ? '#4f201c' : '#c92a1c'}" stroke="#26100e" stroke-width="2"/>
+        ${!state.whiteLight ? `<ellipse cx="360" cy="118" rx="180" ry="85" fill="url(#lampGlowRed)"/>` : ''}
+        <!-- White Daylight Lamp -->
+        <line x1="590" y1="30" x2="590" y2="70" stroke="#221919" stroke-width="3"/>
+        <path d="M556 70 L624 70 L634 94 L546 94 Z" fill="${state.whiteLight ? '#fff4d4' : '#3a3434'}" stroke="#1e1c1c" stroke-width="2"/>
+        ${state.whiteLight ? `<ellipse cx="590" cy="128" rx="280" ry="120" fill="url(#lampGlowWhite)"/>` : ''}
+      </g>
+
+      <!-- HANGING DRYING LINE & 4 PHOTOS (Clickable) -->
+      <g class="hotspot" data-action="hanging_photos" data-label="吊るされた4枚の写真を調べる">
+        <path d="M120 132 Q415 154 710 132" fill="none" stroke="#2c201d" stroke-width="2.5"/>
+        ${[168, 304, 440, 576].map((x, i) => `
+          <g transform="translate(${x}, ${140 + (i===1||i===2 ? 6 : 2)}) rotate(${i%2===0 ? -2 : 2})">
+            <!-- Wooden clip -->
+            <rect x="38" y="-10" width="12" height="18" rx="2" fill="#9c734b" stroke="#362413" stroke-width="1.5"/>
+            <!-- Photo Print -->
+            <rect x="0" y="4" width="88" height="72" rx="1.5" fill="${paperCol}" stroke="#2b1e1b" stroke-width="1.5"/>
+            <rect x="7" y="10" width="74" height="50" fill="#2d2b2a"/>
+            <!-- Mini silhouette hint -->
+            ${i===0 ? `<rect x="20" y="38" width="14" height="16" fill="#d8d2ca"/><rect x="52" y="38" width="14" height="16" fill="#d8d2ca"/>` : ''}
+            ${i===1 ? `<rect x="14" y="20" width="8" height="14" fill="#e8e2d5"/><rect x="26" y="20" width="8" height="14" fill="#e8e2d5"/><rect x="38" y="20" width="8" height="14" fill="#e8e2d5"/><rect x="50" y="20" width="8" height="14" fill="#e8e2d5"/><rect x="62" y="20" width="8" height="14" fill="#e8e2d5"/>` : ''}
+            ${i===2 ? `<circle cx="44" cy="40" r="12" fill="#e8e2d5"/>` : ''}
+            ${i===3 ? `<line x1="7" y1="30" x2="81" y2="30" stroke="#aaa" stroke-width="1"/><circle cx="20" cy="26" r="3" fill="#ddd"/><circle cx="36" cy="26" r="3" fill="#ddd"/><circle cx="52" cy="26" r="3" fill="#ddd"/><circle cx="68" cy="26" r="3" fill="#ddd"/>` : ''}
+            <text x="44" y="70" font-family="Georgia" font-size="9" text-anchor="middle" fill="#2e1d1a">No.${i+1}</text>
+          </g>
+        `).join('')}
+      </g>
+
+      <!-- ELECTRICAL BREAKER PANEL (Lighting Switch, Clickable) -->
+      <g class="hotspot" data-action="breaker" data-label="照明の配電盤を調べる">
+        <rect x="752" y="128" width="106" height="134" rx="5" fill="#464a52" stroke="#1b1d21" stroke-width="2.5"/>
+        <rect x="762" y="138" width="86" height="114" rx="2" fill="#2b2e34"/>
+        <!-- Star emblem -->
+        <text x="805" y="156" font-size="11" text-anchor="middle" fill="#d9c6a3">★ 照明盤</text>
+        <!-- Red Switch -->
+        <rect x="772" y="168" width="26" height="44" rx="3" fill="#181a1e" stroke="#666" stroke-width="1"/>
+        <rect x="776" y="${state.whiteLight ? '190' : '173'}" width="18" height="18" rx="2" fill="#c93628"/>
+        <text x="785" y="226" font-size="8" text-anchor="middle" fill="#ff9e8a">RED</text>
+        <!-- White Switch (with lock cover if locked) -->
+        <rect x="812" y="168" width="26" height="44" rx="3" fill="#181a1e" stroke="#666" stroke-width="1"/>
+        <rect x="816" y="${state.whiteLight ? '173' : '190'}" width="18" height="18" rx="2" fill="${state.whiteLight ? '#ffe6a3' : '#737882'}"/>
+        ${!state.breakerUnlocked
+          ? `<rect x="809" y="165" width="32" height="50" rx="3" fill="rgba(180,220,255,0.22)" stroke="#e0b86c" stroke-width="1.5"/>`
+          : ''
+        }
+        <text x="825" y="226" font-size="8" text-anchor="middle" fill="#eee">WHITE</text>
+      </g>
+
+      <!-- STAINLESS DEVELOPING SINK (Clickable) -->
+      <g class="hotspot" data-action="sink" data-label="現像シンク（3つのバット）を調べる">
+        <!-- Sink Legs -->
+        <rect x="136" y="346" width="16" height="114" fill="#4f545c" stroke="#1e2024" stroke-width="2"/>
+        <rect x="688" y="346" width="16" height="114" fill="#4f545c" stroke="#1e2024" stroke-width="2"/>
+        <!-- Back Splash -->
+        <rect x="120" y="256" width="600" height="36" fill="url(#steelGrad)" stroke="#23262b" stroke-width="2"/>
+        <!-- Faucet -->
+        <path d="M184 274 L184 246 C184 236 206 236 206 250 L206 264" fill="none" stroke="#9ea5ad" stroke-width="7" stroke-linecap="round"/>
+        <!-- Sink Basin -->
+        <polygon points="120,292 720,292 740,348 100,348" fill="url(#steelGrad)" stroke="#23262b" stroke-width="2.5"/>
+        <polygon points="138,298 702,298 716,336 124,336" fill="#3a3f45" stroke="#1f2226" stroke-width="1.5"/>
+
+        <!-- 3 Trays inside Sink -->
+        <!-- Tray 1: DEV -->
+        <polygon points="164,304 318,304 312,332 156,332" fill="#2c333b" stroke="#8592a1" stroke-width="2"/>
+        <text x="238" y="322" font-family="monospace" font-size="13" font-weight="bold" text-anchor="middle" fill="#a8c3d9">DEV</text>
+        <!-- Tray 2: STOP -->
+        <polygon points="344,304 498,304 498,332 344,332" fill="${state.stopTrayFilled ? '#2c333b' : '#242222'}" stroke="${state.stopTrayFilled ? '#8592a1' : '#736560'}" stroke-width="2"/>
+        <text x="421" y="322" font-family="monospace" font-size="13" font-weight="bold" text-anchor="middle" fill="${state.stopTrayFilled ? '#a8c3d9' : '#857874'}">${state.stopTrayFilled ? 'STOP' : 'STOP (空)'}</text>
+        <!-- Tray 3: FIX -->
+        <polygon points="524,304 678,304 686,332 530,332" fill="#2c333b" stroke="#8592a1" stroke-width="2"/>
+        <text x="604" y="322" font-family="monospace" font-size="13" font-weight="bold" text-anchor="middle" fill="#a8c3d9">FIX</text>
+      </g>
+
+      <!-- METAL SPEC PLATE WITH MARK II (Clickable) -->
+      <g class="hotspot" data-action="plate_ii" data-label="シンク横の銘板プレートを調べる">
+        <rect x="752" y="294" width="96" height="72" rx="4" fill="${paperCol}" stroke="#332c28" stroke-width="2.5"/>
+        <circle cx="760" cy="302" r="2.5" fill="#555"/><circle cx="840" cy="302" r="2.5" fill="#555"/>
+        <circle cx="760" cy="358" r="2.5" fill="#555"/><circle cx="840" cy="358" r="2.5" fill="#555"/>
+        <text x="774" y="338" font-family="Georgia" font-size="16" font-weight="bold" fill="#221715">II</text>
+        <!-- Mark II mini preview -->
+        <g transform="translate(796, 308) scale(0.95)">
+          <path d="M8 4 L26 4 M28 6 L28 21 M8 23 L26 23 M28 25 L28 40 M8 42 L26 42" stroke="#221715" stroke-width="4" stroke-linecap="round"/>
+          <path class="red-ink" d="M6 6 L6 21" stroke="var(--red-ink-color)" stroke-width="4" stroke-linecap="round"/>
+        </g>
+      </g>
+    `;
+  }
+
+  /* ---- WEST WALL: Light-tight Exit Door, Process Poster, Equipment Shelf ---- */
+  function renderWestWall() {
+    const paperCol = state.whiteLight ? '#f4efe3' : '#d89d90';
+    return `
+      <ellipse cx="480" cy="110" rx="340" ry="150" fill="url(#${state.whiteLight ? 'lampGlowWhite' : 'lampGlowRed'})" opacity="0.5"/>
+
+      <!-- HEAVY LIGHT-TIGHT EXIT DOOR (Clickable) -->
+      <g class="hotspot" data-action="exit_door" data-label="出口の遮光扉（4桁ロック）">
+        <!-- Door Frame -->
+        <rect x="136" y="102" width="224" height="318" rx="4" fill="#242020" stroke="#120f0f" stroke-width="3"/>
+        <!-- Door Leaf -->
+        <rect x="150" y="116" width="196" height="304" fill="${state.doorUnlocked ? '#1b1d1c' : '#3d393a'}" stroke="#1c191a" stroke-width="2.5"/>
+        ${state.doorUnlocked
+          ? `<polygon points="150,116 205,128 205,408 150,420" fill="#f7e8c4" opacity="0.85"/>
+             <text x="260" y="274" font-family="Georgia" font-size="18" font-weight="bold" text-anchor="middle" fill="#ffe9b0">扉が開いた</text>`
+          : `
+            <!-- Recessed panels -->
+            <rect x="172" y="138" width="152" height="106" rx="2" fill="#322e2f" stroke="#211e1f" stroke-width="2"/>
+            <rect x="172" y="264" width="152" height="130" rx="2" fill="#322e2f" stroke="#211e1f" stroke-width="2"/>
+            <!-- Sign on Door -->
+            <rect x="196" y="164" width="104" height="44" rx="3" fill="#211919" stroke="#997766" stroke-width="1.5"/>
+            <text x="248" y="184" font-family="monospace" font-size="11" text-anchor="middle" fill="#f0c8b8">DARKROOM</text>
+            <text x="248" y="200" font-family="sans-serif" font-size="10" text-anchor="middle" fill="#c98e7b">遮光扉・出口</text>
+            <!-- Electronic Keypad Panel -->
+            <rect x="288" y="262" width="44" height="64" rx="4" fill="#1a1c20" stroke="#7d8490" stroke-width="1.5"/>
+            <circle cx="310" cy="274" r="4" fill="#e03c2c"/>
+            <rect x="296" y="284" width="28" height="32" fill="#2d3138"/>
+            <!-- Heavy Lever Handle -->
+            <rect x="292" y="338" width="38" height="10" rx="4" fill="#b39a78" stroke="#2b2218" stroke-width="1.5"/>
+          `
+        }
+      </g>
+
+      <!-- PROCESS CHART POSTER WITH MARK III (Clickable) -->
+      <g class="hotspot" data-action="poster" data-label="壁の「標準現像工程表」を読む">
+        <rect x="394" y="120" width="166" height="224" rx="2" fill="${paperCol}" stroke="#2b1e1a" stroke-width="2"/>
+        <text x="477" y="144" font-family="Georgia" font-size="12" font-weight="bold" text-anchor="middle" fill="#221715">銀塩現像 工程表</text>
+        <line x1="408" y1="152" x2="546" y2="152" stroke="#221715" stroke-width="1.2"/>
+        <!-- Mini chart rows -->
+        <text x="412" y="176" font-size="11" fill="#221715">1. 現像 ☽  60s</text>
+        <text x="412" y="200" font-size="11" fill="#221715">2. 停止 💧 30s</text>
+        <text x="412" y="224" font-size="11" fill="#221715">3. 定着 ★ 120s</text>
+        <text x="412" y="248" font-size="11" fill="#221715">4. 水洗 ☀ 180s</text>
+        <!-- Mark III mini preview -->
+        <line x1="410" y1="270" x2="544" y2="270" stroke="#221715" stroke-width="1" stroke-dasharray="3 2"/>
+        <text x="434" y="314" font-family="Georgia" font-size="15" font-weight="bold" fill="#221715">III</text>
+        <g transform="translate(474, 282) scale(0.9)">
+          <path d="M8 4 L26 4 M6 6 L6 21 M8 23 L26 23 M28 25 L28 40 M8 42 L26 42" stroke="#221715" stroke-width="4" stroke-linecap="round"/>
+          <path class="red-ink" d="M6 25 L6 40" stroke="var(--red-ink-color)" stroke-width="4" stroke-linecap="round"/>
+        </g>
+      </g>
+
+      <!-- STEEL EQUIPMENT SHELF -->
+      <g>
+        <!-- Outer Frame -->
+        <rect x="598" y="114" width="234" height="332" fill="#2a2d32" stroke="#14161a" stroke-width="3"/>
+        <!-- Shelf Dividers -->
+        <rect x="602" y="232" width="226" height="10" fill="#464b54"/>
+        <rect x="602" y="336" width="226" height="10" fill="#464b54"/>
+
+        <!-- UPPER CABINET: Chemical Locker (Clickable) -->
+        <g class="hotspot" data-action="chem_cabinet" data-label="上段：薬品キャビネット（記号ロック）">
+          <rect x="608" y="122" width="214" height="108" fill="#1d2024" stroke="#5c626e" stroke-width="1.5"/>
+          <!-- Bottles visible behind glass -->
+          <rect x="636" y="156" width="28" height="64" rx="4" fill="#4a3728"/>
+          <rect x="678" y="164" width="28" height="56" rx="4" fill="#3a454d"/>
+          ${!state.inventory.includes('stop_bottle') && !state.stopTrayFilled
+            ? `<rect x="734" y="152" width="32" height="68" rx="4" fill="#8c4c1e" stroke="#d9975a" stroke-width="1.5"/>
+               <rect x="739" y="176" width="22" height="20" fill="#efe2cc"/>
+               <text x="750" y="189" font-size="7" font-weight="bold" text-anchor="middle" fill="#361808">STOP</text>`
+            : ''
+          }
+          ${!state.chemCabinetUnlocked
+            ? `
+              <!-- Glass door overlay + Symbol Lock -->
+              <rect x="608" y="122" width="214" height="108" fill="rgba(160,185,205,0.14)" stroke="#8592a1" stroke-width="2"/>
+              <line x1="715" y1="122" x2="715" y2="230" stroke="#75808c" stroke-width="2"/>
+              <rect x="682" y="162" width="66" height="26" rx="4" fill="#231c1a" stroke="#d4a668" stroke-width="1.5"/>
+              <text x="715" y="179" font-size="11" text-anchor="middle" fill="#f0d2a2">🔒 記号錠</text>
+            `
+            : `<text x="715" y="142" font-size="10" text-anchor="middle" fill="#9edbb0">（解錠済み）</text>`
+          }
+        </g>
+
+        <!-- MIDDLE SHELF: Film canisters & camera props (Decorative / Inspectable flavor) -->
+        <g class="hotspot" data-action="mid_shelf" data-label="中段：古い機材とフィルム缶">
+          <rect x="608" y="244" width="214" height="90" fill="#22252a"/>
+          <!-- Vintage Film Camera prop -->
+          <rect x="630" y="282" width="66" height="44" rx="4" fill="#1a1c1f" stroke="#757a82" stroke-width="1.5"/>
+          <rect x="646" y="272" width="26" height="10" rx="2" fill="#8b9099"/>
+          <circle cx="663" cy="304" r="14" fill="#2b2f36" stroke="#a6acb5" stroke-width="2.5"/>
+          <circle cx="663" cy="304" r="7" fill="#14181f"/>
+          <!-- Film Canisters -->
+          <rect x="726" y="294" width="22" height="32" rx="2" fill="#636870"/>
+          <rect x="724" y="290" width="26" height="6" rx="1" fill="#222"/>
+          <rect x="758" y="294" width="22" height="32" rx="2" fill="#8a6d4b"/>
+          <rect x="756" y="290" width="26" height="6" rx="1" fill="#222"/>
+        </g>
+
+        <!-- LOWER SHELF: Light-tight Paper Box (Clickable) -->
+        <g class="hotspot" data-action="paper_box" data-label="下段：黒い印画紙の遮光箱">
+          <rect x="608" y="348" width="214" height="92" fill="#202328"/>
+          <rect x="640" y="374" width="150" height="58" rx="3" fill="#17171a" stroke="#7d7268" stroke-width="2"/>
+          <rect x="636" y="368" width="158" height="14" rx="2" fill="${state.paperBoxOpened ? '#2e2b2b' : '#26262b'}" stroke="#94877c" stroke-width="1.5"/>
+          <rect x="668" y="392" width="94" height="26" rx="2" fill="${paperCol}"/>
+          <text x="715" y="409" font-family="Georgia" font-size="11" font-weight="bold" text-anchor="middle" fill="#221715">印画紙 (8×10)</text>
+        </g>
+      </g>
+    `;
+  }
+
+  /* =========================================================
+     HOTSPOT BINDING & ROOM INTERACTIONS
+     ========================================================= */
+  function bindRoomHotspots() {
+    const hotspots = el.roomSvg.querySelectorAll('.hotspot');
+    hotspots.forEach(node => {
+      node.addEventListener('mouseenter', () => {
+        el.hoverPill.textContent = node.dataset.label || '';
+        el.hoverPill.classList.add('visible');
+      });
+      node.addEventListener('mouseleave', () => {
+        el.hoverPill.classList.remove('visible');
+      });
+      node.addEventListener('click', () => {
+        el.hoverPill.classList.remove('visible');
+        handleHotspotClick(node.dataset.action);
+      });
+    });
+  }
+
+  function handleHotspotClick(action) {
+    sfx.click();
+    switch (action) {
+      case 'corkboard': openCorkboardModal(); break;
+      case 'top_drawer': handleTopDrawer(); break;
+      case 'lower_drawer': openLowerDrawerModal(); break;
+      case 'enlarger': openEnlargerModal(); break;
+      case 'hanging_photos': openHangingPhotosModal(); break;
+      case 'breaker': openBreakerModal(); break;
+      case 'sink': openSinkModal(); break;
+      case 'plate_ii': openPlateIIModal(); break;
+      case 'exit_door': openExitDoorModal(); break;
+      case 'poster': openPosterModal(); break;
+      case 'chem_cabinet': openChemCabinetModal(); break;
+      case 'mid_shelf':
+        setMessage('祖父が愛用していた古いフィルムカメラと空のフィルム缶が丁寧に並べられている。');
+        break;
+      case 'paper_box': handlePaperBox(); break;
+    }
+  }
+
+  /* =========================================================
+     DIRECT PICKUP ACTIONS
+     ========================================================= */
+  function handleTopDrawer() {
+    if (!state.topDrawerOpened) {
+      state.topDrawerOpened = true;
+      addItem('tongs');
+      addItem('letter');
+      sfx.pickup();
+      setMessage('上段の引き出しを開けた。『竹製トング』と『祖父の手紙』を手に入れた！手紙を詳しく読んでみよう。', true);
+      renderRoom();
+    } else {
+      setMessage('上段の引き出しはもう空だ。手に入れた『祖父の手紙』は下の持ち物欄からいつでも読める。');
+    }
+  }
+
+  function handlePaperBox() {
+    if (!state.paperBoxOpened) {
+      state.paperBoxOpened = true;
+      addItem('paper_raw');
+      sfx.pickup();
+      setMessage('黒い遮光箱を開け、『未露光の印画紙』を1枚取り出した！', true);
+      renderRoom();
+    } else {
+      setMessage('遮光箱は光が入らないよう、しっかり蓋をしておいた。');
+    }
+  }
+
+  /* =========================================================
+     MODAL VIEWS (OBJECT INSPECTIONS & PUZZLES)
+     ========================================================= */
+  function openModal(title, htmlContent, id = 'generic') {
+    currentModal = id;
+    el.modalTitle.textContent = title;
+    el.modalBody.innerHTML = htmlContent;
+    el.modalBackdrop.classList.add('open');
+  }
+
+  function closeModal() {
+    currentModal = null;
+    el.modalBackdrop.classList.remove('open');
+  }
+
+  // --- 1. Corkboard (Exposure Memo + Focus Rule + Optical Mark I) ---
+  function openCorkboardModal() {
+    openModal('壁のコルクボード', `
+      <div class="paper-sheet">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px;">
+          <div>
+            <h4>暗室の心得・其の一</h4>
+            <p style="margin:0;">写真の真実は、<strong>ピント（焦点）の合ったものだけ</strong>が語る。<br>ぼやけた影に惑わされてはならない。</p>
+          </div>
+          <div class="mark-box">
+            <span class="mark-roman">I</span>
+            ${renderOpticalMarkSVG('I', 38)}
+          </div>
+        </div>
+        <div class="paper-red-note">
+          ※ 光の下で赤く浮かぶ線と黒線を合わせ、I → II → III → IV の順に読め。
+        </div>
+      </div>
+
+      <div class="paper-sheet">
+        <h4>祖父の露光メモ（引き伸ばし機）</h4>
+        <p style="margin:0;">
+          ネガ <strong>No.09</strong> の適正露光は、<strong>絞り F8 で 12秒</strong>。<br>
+          絞りは <strong>1段絞る（F値を大きくする）ごとに光量が半分</strong>になるため、適正な露光時間は <strong>2倍</strong> に延ばすこと。<br>
+          <span style="font-family:var(--font-mono); font-size:12px; display:inline-block; margin-top:6px; padding:3px 8px; background:rgba(0,0,0,0.08); border-radius:4px;">
+            F値目盛り（明るい ← → 暗い）：F4 — F5.6 — F8 — F11 — F16
+          </span>
+        </p>
+      </div>
+    `, 'corkboard');
+  }
+
+  // --- 2. Hanging Photos (Puzzle 1 -> 2514) ---
+  function openHangingPhotosModal() {
+    const cards = [0, 1, 2, 3].map(i => `
+      <div class="photo-card" data-photo-idx="${i}">
+        ${renderFocusPhotoSVG(i)}
+        <div class="photo-caption">写真 ${i + 1}（タップで拡大）</div>
+      </div>
+    `).join('');
+
+    openModal('乾燥ロープの4枚の写真', `
+      <p style="margin:0; font-size:13px; color:var(--text-muted); text-align:center;">
+        左から順に4枚のテストプリントが吊るされている。各写真で「くっきりピントが合っているもの」に注目しよう。
+      </p>
+      <div class="photo-grid">${cards}</div>
+    `, 'hanging_photos');
+
+    el.modalBody.querySelectorAll('.photo-card').forEach(card => {
+      card.addEventListener('click', () => {
+        sfx.click();
+        const i = Number(card.dataset.photoIdx);
+        const captions = [
+          '写真 1：手前のテーブルと、奥の棚が写っている。',
+          '写真 2：奥の建物の窓と、手前の窓辺の鉢が写っている。',
+          '写真 3：手前の机と、奥のロウソクが写っている。',
+          '写真 4：奥の電線と、手前のフェンスが写っている。'
+        ];
+        openModal(`乾燥写真 No.${i + 1}（拡大）`, `
+          <div style="background:var(--paper-bg); padding:12px 12px 26px 12px; border-radius:4px; box-shadow:0 8px 24px rgba(0,0,0,0.45);">
+            ${renderFocusPhotoSVG(i)}
+            <div style="text-align:center; margin-top:8px; color:var(--paper-text); font-family:var(--font-serif); font-size:13px; font-weight:700;">${captions[i]}</div>
+          </div>
+          <div class="action-row">
+            <button class="secondary-btn" id="btnBackPhotos">4枚一覧に戻る</button>
+          </div>
+        `, 'single_photo');
+        document.getElementById('btnBackPhotos').addEventListener('click', () => {
+          sfx.click();
+          openHangingPhotosModal();
+        });
+      });
+    });
+  }
+
+  // --- 3. Lower Drawer (4-Digit Dial Lock -> 2514) ---
+  function openLowerDrawerModal() {
+    if (state.lowerDrawerUnlocked) {
+      openModal('下段の引き出し（解錠済み）', `
+        <p style="margin:0; text-align:center; font-size:14px;">
+          引き出しはすでに開いている。中に入っていた『ネガフィルム（No.09）』と『薬品庫の覚え書き』は持ち物に入っている。
+        </p>
+      `, 'lower_drawer');
+      return;
+    }
+
+    const renderDials = () => {
+      openModal('下段の引き出し（4桁ダイヤル錠）', `
+        <p style="margin:0; font-size:13px; color:var(--text-muted); text-align:center;">
+          4桁の数字ダイヤルで施錠されている。
+        </p>
+        <div class="dial-row">
+          ${state.drawerDials.map((v, i) => `
+            <div class="dial-col">
+              <button class="dial-btn" data-idx="${i}" data-dir="1">▲</button>
+              <div class="dial-val">${v}</div>
+              <button class="dial-btn" data-idx="${i}" data-dir="-1">▼</button>
+            </div>
+          `).join('')}
+        </div>
+        <div class="action-row">
+          <button class="primary-btn" id="btnCheckDrawer">解錠する</button>
+        </div>
+        <div class="modal-feedback" id="drawerFeedback"></div>
+      `, 'lower_drawer');
+
+      el.modalBody.querySelectorAll('.dial-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          sfx.dial();
+          const idx = Number(btn.dataset.idx);
+          const dir = Number(btn.dataset.dir);
+          state.drawerDials[idx] = (state.drawerDials[idx] + dir + 10) % 10;
+          renderDials();
+        });
+      });
+
+      document.getElementById('btnCheckDrawer').addEventListener('click', () => {
+        const code = state.drawerDials.join('');
+        const fb = document.getElementById('drawerFeedback');
+        if (code === '2514') {
+          state.lowerDrawerUnlocked = true;
+          sfx.unlock();
+          addItem('negative');
+          addItem('chem_memo');
+          updateProgress();
+          renderRoom();
+          setMessage('カチャリ！下段の引き出しが開いた。『ネガフィルム（No.09）』と『薬品庫の覚え書き』を手に入れた！', true);
+          openModal('下段の引き出し ― 解錠！', `
+            <p style="text-align:center; font-size:14px; color:#98e8b0; font-weight:700; margin:0;">ダイヤル錠が外れ、引き出しが開いた！</p>
+            <p style="text-align:center; font-size:13px; margin:0;">中から <strong>『ネガフィルム（No.09）』</strong> と <strong>『薬品庫の覚え書き』</strong> を手に入れた。</p>
+            <div class="action-row"><button class="primary-btn" id="btnCloseUnlocked">閉じる</button></div>
+          `, 'lower_drawer_done');
+          document.getElementById('btnCloseUnlocked').addEventListener('click', closeModal);
+        } else {
+          sfx.error();
+          fb.textContent = 'ダイヤルが噛み合わないようだ。数字が違うらしい。';
+        }
+      });
+    };
+    renderDials();
+  }
+
+  // --- 4. Process Chart Poster (West Wall + Optical Mark III) ---
+  function openPosterModal() {
+    openModal('標準現像工程表（銀星堂）', `
+      <div class="paper-sheet">
+        <h4>銀塩写真の標準現像工程</h4>
+        <table style="width:100%; border-collapse:collapse; font-size:13px; margin-bottom:12px;">
+          <thead>
+            <tr style="border-bottom:1.5px solid rgba(35,20,15,0.3);">
+              <th style="text-align:left; padding:5px;">工程</th>
+              <th style="text-align:center; padding:5px;">シンボル</th>
+              <th style="text-align:right; padding:5px;">所要時間</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="border-bottom:1px solid rgba(35,20,15,0.15);">
+              <td style="padding:6px 5px;"><strong>1. 現像（DEV）</strong></td>
+              <td style="text-align:center; font-size:18px;">☽</td>
+              <td style="text-align:right; font-family:var(--font-mono);">60秒</td>
+            </tr>
+            <tr style="border-bottom:1px solid rgba(35,20,15,0.15);">
+              <td style="padding:6px 5px;"><strong>2. 停止（STOP）</strong></td>
+              <td style="text-align:center; font-size:18px;">💧</td>
+              <td style="text-align:right; font-family:var(--font-mono);">30秒</td>
+            </tr>
+            <tr style="border-bottom:1px solid rgba(35,20,15,0.15);">
+              <td style="padding:6px 5px;"><strong>3. 定着（FIX）</strong></td>
+              <td style="text-align:center; font-size:18px;">★</td>
+              <td style="text-align:right; font-family:var(--font-mono);">120秒</td>
+            </tr>
+            <tr>
+              <td style="padding:6px 5px;"><strong>4. 水洗（WASH）</strong></td>
+              <td style="text-align:center; font-size:18px;">☀</td>
+              <td style="text-align:right; font-family:var(--font-mono);">180秒</td>
+            </tr>
+          </tbody>
+        </table>
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-size:12px;">※ 薬品への接触は必ずトングを使用すること。</span>
+          <div class="mark-box">
+            <span class="mark-roman">III</span>
+            ${renderOpticalMarkSVG('III', 38)}
+          </div>
+        </div>
+      </div>
+    `, 'poster');
+  }
+
+  // --- 5. Chemical Cabinet (Puzzle 2: 3-Symbol Lock -> 💧 ☽ ★) ---
+  function openChemCabinetModal() {
+    if (state.chemCabinetUnlocked) {
+      openModal('薬品キャビネット（解錠済み）', `
+        <p style="margin:0; text-align:center; font-size:14px;">
+          ガラス扉はすでに開いている。必要な『停止液ボトル（STOP）』は取り出し済みだ。
+        </p>
+      `, 'chem_cabinet');
+      return;
+    }
+
+    const renderSymbols = () => {
+      openModal('薬品キャビネット（3連記号ロック）', `
+        <p style="margin:0; font-size:13px; color:var(--text-muted); text-align:center;">
+          3つのシンボルを正しく合わせるとガラス扉が開くようだ。中に「STOP（停止液）」のボトルが見える。
+        </p>
+        <div class="dial-row">
+          ${state.chemDials.map((v, i) => `
+            <div class="dial-col">
+              <button class="dial-btn" data-idx="${i}" data-dir="1">▲</button>
+              <div class="dial-val">${SYMBOLS[v]}</div>
+              <button class="dial-btn" data-idx="${i}" data-dir="-1">▼</button>
+            </div>
+          `).join('')}
+        </div>
+        <div class="action-row">
+          <button class="primary-btn" id="btnCheckChem">解錠する</button>
+        </div>
+        <div class="modal-feedback" id="chemFeedback"></div>
+      `, 'chem_cabinet');
+
+      el.modalBody.querySelectorAll('.dial-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          sfx.dial();
+          const idx = Number(btn.dataset.idx);
+          const dir = Number(btn.dataset.dir);
+          state.chemDials[idx] = (state.chemDials[idx] + dir + SYMBOLS.length) % SYMBOLS.length;
+          renderSymbols();
+        });
+      });
+
+      document.getElementById('btnCheckChem').addEventListener('click', () => {
+        const chosen = state.chemDials.map(i => SYMBOLS[i]).join('');
+        const fb = document.getElementById('chemFeedback');
+        // Shortest 3 excluding longest (WASH 180s): STOP(30s 💧) -> DEV(60s ☽) -> FIX(120s ★)
+        if (chosen === '💧☽★') {
+          state.chemCabinetUnlocked = true;
+          sfx.unlock();
+          addItem('stop_bottle');
+          updateProgress();
+          renderRoom();
+          setMessage('カチッ！薬品キャビネットが開いた。『停止液ボトル（STOP）』を手に入れた！', true);
+          openModal('薬品キャビネット ― 解錠！', `
+            <p style="text-align:center; font-size:14px; color:#98e8b0; font-weight:700; margin:0;">記号ロックが解除された！</p>
+            <p style="text-align:center; font-size:13px; margin:0;">中から <strong>『停止液ボトル（STOP）』</strong> を手に入れた。</p>
+            <div class="action-row"><button class="primary-btn" id="btnCloseChem">閉じる</button></div>
+          `, 'chem_done');
+          document.getElementById('btnCloseChem').addEventListener('click', closeModal);
+        } else {
+          sfx.error();
+          fb.textContent = 'ロックは動かない。工程表と「薬品庫の覚え書き」をもう一度確認してみよう。';
+        }
+      });
+    };
+    renderSymbols();
+  }
+
+  // --- 6. Enlarger Modal (Load Negative, Load Paper, Set 24s, Expose) ---
+  function openEnlargerModal() {
+    const renderEnlarger = (feedbackMsg = '', ok = false) => {
+      const canSetNeg = !state.enlargerNegLoaded && state.selectedItem === 'negative';
+      const canSetPaper = !state.enlargerPaperLoaded && state.selectedItem === 'paper_raw';
+
+      openModal('引き伸ばし機（エンラージャー）', `
+        <div class="enlarger-controls">
+          <div style="background:rgba(0,0,0,0.28); border:1px solid var(--border-subtle); border-radius:10px; padding:12px; text-align:center;">
+            <div style="font-size:12px; color:var(--text-muted); margin-bottom:6px;">
+              レンズの絞りリングを調べると、<strong style="color:#ffd394;">「F11」の位置でサビて固着している</strong>（動かせない）。
+            </div>
+            <div class="status-chips">
+              <span class="status-chip ${state.enlargerNegLoaded ? 'ready' : ''}">
+                ネガキャリア：${state.enlargerNegLoaded ? 'No.09 装着済み' : '未装着'}
+              </span>
+              <span class="status-chip ${state.enlargerPaperLoaded ? 'ready' : ''}">
+                イーゼル：${state.enlargerPaperLoaded ? '印画紙セット済み' : '空'}
+              </span>
+            </div>
+          </div>
+
+          <div class="action-row">
+            ${!state.enlargerNegLoaded ? `<button class="secondary-btn" id="btnLoadNeg">${canSetNeg ? '🎞 選択中のネガを装着する' : '🎞 ネガキャリアを調べる'}</button>` : ''}
+            ${!state.enlargerPaperLoaded && !state.photoExposed ? `<button class="secondary-btn" id="btnLoadPaper">${canSetPaper ? '📄 選択中の印画紙を置く' : '📄 イーゼルを調べる'}</button>` : ''}
+          </div>
+
+          <div style="background:rgba(0,0,0,0.28); border:1px solid var(--border-subtle); border-radius:10px; padding:12px; display:flex; flex-direction:column; align-items:center; gap:10px;">
+            <div style="font-size:12px; color:var(--text-muted);">露光タイマー設定</div>
+            <div style="display:flex; align-items:center; gap:14px;">
+              <button class="dial-btn" id="btnSecMinus">－</button>
+              <div class="dial-val" style="width:92px;">${state.enlargerSeconds}s</div>
+              <button class="dial-btn" id="btnSecPlus">＋</button>
+            </div>
+            <button class="primary-btn" id="btnExpose" ${state.photoExposed ? 'disabled style="opacity:0.5;cursor:default;"' : ''}>
+              ${state.photoExposed ? '露光完了済み' : '💡 露光する（EXPOSE）'}
+            </button>
+          </div>
+
+          <div class="modal-feedback ${ok ? 'ok' : ''}" id="enlargerFeedback">${feedbackMsg || '下の持ち物欄からアイテムを選んでセットし、露光時間を合わせよう。'}</div>
+        </div>
+      `, 'enlarger');
+
+      const btnLoadNeg = document.getElementById('btnLoadNeg');
+      if (btnLoadNeg) {
+        btnLoadNeg.addEventListener('click', () => {
+          if (state.selectedItem === 'negative') {
+            state.enlargerNegLoaded = true;
+            removeItem('negative');
+            sfx.pickup();
+            renderRoom();
+            renderEnlarger('ネガフィルム（No.09）をキャリアに装着した！', true);
+          } else {
+            sfx.click();
+            renderEnlarger(state.inventory.includes('negative')
+              ? '持ち物から『ネガフィルム』を選択した状態でここを押そう。'
+              : 'ネガフィルムを差し込むスロットがある。まだネガを見つけていない。');
+          }
+        });
+      }
+
+      const btnLoadPaper = document.getElementById('btnLoadPaper');
+      if (btnLoadPaper) {
+        btnLoadPaper.addEventListener('click', () => {
+          if (state.selectedItem === 'paper_raw') {
+            state.enlargerPaperLoaded = true;
+            removeItem('paper_raw');
+            sfx.pickup();
+            renderRoom();
+            renderEnlarger('未露光の印画紙をイーゼルに正しくセットした！', true);
+          } else {
+            sfx.click();
+            renderEnlarger(state.inventory.includes('paper_raw')
+              ? '持ち物から『未露光の印画紙』を選択した状態でここを押そう。'
+              : '印画紙を置く台だ。部屋の中から未露光の印画紙を探そう。');
+          }
+        });
+      }
+
+      document.getElementById('btnSecMinus').addEventListener('click', () => {
+        sfx.dial();
+        state.enlargerSeconds = Math.max(2, state.enlargerSeconds - 2);
+        renderRoom();
+        renderEnlarger();
+      });
+      document.getElementById('btnSecPlus').addEventListener('click', () => {
+        sfx.dial();
+        state.enlargerSeconds = Math.min(60, state.enlargerSeconds + 2);
+        renderRoom();
+        renderEnlarger();
+      });
+
+      document.getElementById('btnExpose').addEventListener('click', () => {
+        if (state.photoExposed) return;
+        if (!state.enlargerNegLoaded || !state.enlargerPaperLoaded) {
+          sfx.error();
+          renderEnlarger('ネガフィルムと未露光の印画紙の両方をセットしてから露光しよう。');
+          return;
+        }
+        if (state.enlargerSeconds === 24) {
+          state.photoExposed = true;
+          state.enlargerPaperLoaded = false;
+          sfx.shutter();
+          addItem('paper_exposed');
+          renderRoom();
+          setMessage('パッと柔らかな光が印画紙を照らした！『露光済みの印画紙』を手に入れた。次は現像シンクへ！', true);
+          renderEnlarger('24秒間の適正露光が完了！『露光済みの印画紙』を取り出した。現像シンクで仕上げよう。', true);
+        } else {
+          sfx.error();
+          const hintDir = state.enlargerSeconds < 24
+            ? '光量が足りないようだ…（F11はF8より1段暗い。コルクボードの露光メモを確認しよう。予備の紙でやり直せる）'
+            : '光が強すぎて焼き過ぎてしまいそうだ…（コルクボードの露光メモを確認しよう。やり直せる）';
+          renderEnlarger(hintDir);
+        }
+      });
+    };
+    renderEnlarger();
+  }
+
+  // --- 7. Sink Modal (Fill STOP tray, Develop exposed paper with tongs in order DEV -> STOP -> FIX) ---
+  function openSinkModal() {
+    const renderSink = (msg = '', ok = false) => {
+      openModal('現像シンク（3つのバット）', `
+        <div class="sink-trays">
+          <p style="margin:0; font-size:13px; color:var(--text-muted); text-align:center;">
+            左から「現像液（DEV）」「停止液（STOP）」「定着液（FIX）」のバットが並んでいる。<br>
+            ${state.photoDeveloped
+              ? '写真の現像・定着はすべて完了した！'
+              : 'アイテムを選択して、該当するバットをクリックしよう。'}
+          </p>
+
+          <div class="tray-row">
+            <div class="tray-box ${state.devStage >= 1 ? 'done' : ''}" data-tray="dev">
+              <strong>1. DEV</strong>
+              <span style="font-size:11px; color:var(--text-muted);">現像液</span>
+              <div class="tray-liquid filled">${state.devStage >= 1 ? '✓ 像が浮かんだ！' : '液あり'}</div>
+            </div>
+            <div class="tray-box ${state.devStage >= 2 ? 'done' : ''}" data-tray="stop">
+              <strong>2. STOP</strong>
+              <span style="font-size:11px; color:var(--text-muted);">停止液</span>
+              <div class="tray-liquid ${state.stopTrayFilled ? 'filled' : 'empty'}">
+                ${!state.stopTrayFilled ? '空っぽ' : (state.devStage >= 2 ? '✓ 停止済み' : '液あり')}
+              </div>
+            </div>
+            <div class="tray-box ${state.devStage >= 3 ? 'done' : ''}" data-tray="fix">
+              <strong>3. FIX</strong>
+              <span style="font-size:11px; color:var(--text-muted);">定着液</span>
+              <div class="tray-liquid filled">${state.devStage >= 3 ? '✓ 定着済み' : '液あり'}</div>
+            </div>
+          </div>
+
+          <div class="modal-feedback ${ok ? 'ok' : ''}">${msg}</div>
+        </div>
+      `, 'sink');
+
+      el.modalBody.querySelectorAll('.tray-box').forEach(box => {
+        box.addEventListener('click', () => {
+          const tray = box.dataset.tray;
+          if (state.photoDeveloped) {
+            sfx.click();
+            renderSink('現像はもう完了している。『完成した写真』を持ち物から詳しく見てみよう。', true);
+            return;
+          }
+
+          // Pour STOP bottle into STOP tray
+          if (tray === 'stop' && !state.stopTrayFilled) {
+            if (state.selectedItem === 'stop_bottle') {
+              state.stopTrayFilled = true;
+              removeItem('stop_bottle');
+              sfx.splash();
+              renderRoom();
+              setMessage('空だった2番目のバットに停止液を注いだ！これで3つの液がすべて揃った。', true);
+              renderSink('トクトク…停止液をバットに満たした！', true);
+            } else {
+              sfx.click();
+              renderSink(state.inventory.includes('stop_bottle')
+                ? '持ち物から『停止液ボトル』を選択して、このバットをクリックしよう。'
+                : '停止液のバットが空っぽだ。薬品棚から停止液を探してこよう。');
+            }
+            return;
+          }
+
+          // Dipping exposed paper
+          const holdingPaperOrTongs = (state.selectedItem === 'paper_exposed' || state.selectedItem === 'tongs');
+          if (!state.inventory.includes('paper_exposed')) {
+            sfx.click();
+            renderSink('まずは引き伸ばし機で印画紙を露光してこよう。');
+            return;
+          }
+          if (!holdingPaperOrTongs) {
+            sfx.click();
+            renderSink('持ち物から『露光済みの印画紙』を選択してバットに浸そう。');
+            return;
+          }
+          if (!state.inventory.includes('tongs')) {
+            sfx.error();
+            renderSink('素手で薬品に浸すのは危険だ。作業台からトング（ピンセット）を探そう。');
+            return;
+          }
+          if (!state.stopTrayFilled) {
+            sfx.error();
+            renderSink('2番目の停止液（STOP）が空のままだと現像を止められない！先に停止液を満たそう。');
+            return;
+          }
+
+          // Check order: dev -> stop -> fix
+          if (tray === 'dev' && state.devStage === 0) {
+            state.devStage = 1;
+            sfx.splash();
+            renderSink('竹製トングで印画紙を現像液に浸した……白い紙にじわじわと像が浮かび上がってくる！次は停止液（STOP）へ！', true);
+          } else if (tray === 'stop' && state.devStage === 1) {
+            state.devStage = 2;
+            sfx.splash();
+            renderSink('停止液に浸し、現像の進行をピタリと止めた！最後は定着液（FIX）へ！', true);
+          } else if (tray === 'fix' && state.devStage === 2) {
+            state.devStage = 3;
+            state.photoDeveloped = true;
+            removeItem('paper_exposed');
+            addItem('photo_done');
+            sfx.unlock();
+            updateProgress();
+            setMessage('定着が完了し、『完成した写真（No.09）』を手に入れた！持ち物から詳しく見てみよう！', true);
+            openModal('写真が現像された！', `
+              <p style="margin:0; text-align:center; color:#98e8b0; font-weight:700; font-size:14px;">
+                定着完了！もう光に当てても黒くならない。
+              </p>
+              <div style="background:var(--paper-bg); padding:10px 10px 16px 10px; border-radius:4px;">
+                ${renderDevelopedPhotoSVG(340)}
+              </div>
+              <p style="margin:0; font-size:13px; text-align:center; color:var(--text-muted);">
+                雨上がりの水たまりと、大人と子どもの長靴が写っている……水面をよく見てみよう。<br>
+                （持ち物の『完成した写真』からいつでも見返せます）
+              </p>
+              <div class="action-row"><button class="primary-btn" id="btnClosePhotoDone">閉じる</button></div>
+            `, 'photo_done_popup');
+            document.getElementById('btnClosePhotoDone').addEventListener('click', closeModal);
+          } else {
+            sfx.error();
+            renderSink('順番が違うようだ。壁の工程表通り「1. DEV → 2. STOP → 3. FIX」の順に浸そう。');
+          }
+        });
+      });
+    };
+    renderSink();
+  }
+
+  // --- 8. Plate II (East Wall Metal Plate with Optical Mark II) ---
+  function openPlateIIModal() {
+    openModal('シンク横の銘板プレート', `
+      <div class="paper-sheet" style="display:flex; flex-direction:column; align-items:center; gap:10px; text-align:center;">
+        <div style="font-size:12px; letter-spacing:0.12em;">銀星堂・暗室シンク仕様プレート</div>
+        <div class="mark-box" style="padding:12px 22px;">
+          <span class="mark-roman" style="font-size:22px;">II</span>
+          ${renderOpticalMarkSVG('II', 54)}
+        </div>
+        <div style="font-size:12px; opacity:0.8;">
+          ${state.whiteLight ? '白色灯の下で、赤い線がくっきりと浮かび上がっている！' : '黒いインクで記号が刻まれている。'}
+        </div>
+      </div>
+    `, 'plate_ii');
+  }
+
+  // --- 9. Breaker Panel (Puzzle 3: 4-Letter Lock -> STAR -> Toggle White Light!) ---
+  function openBreakerModal() {
+    const ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+
+    const renderBreaker = (msg = '', ok = false) => {
+      if (!state.breakerUnlocked) {
+        openModal('照明の配電盤（白色灯ロックカバー）', `
+          <p style="margin:0; font-size:13px; color:var(--text-muted); text-align:center;">
+            感光事故防止のため、白色灯（WHITE）のスイッチには<strong>4文字のアルファベット錠</strong>がかかっている。<br>
+            パネル上部には「★（星）」の刻印がある。
+          </p>
+          <div class="dial-row">
+            ${state.breakerWord.map((ch, i) => `
+              <div class="dial-col">
+                <button class="dial-btn" data-idx="${i}" data-dir="1">▲</button>
+                <div class="dial-val">${ch}</div>
+                <button class="dial-btn" data-idx="${i}" data-dir="-1">▼</button>
+              </div>
+            `).join('')}
+          </div>
+          <div class="action-row">
+            <button class="primary-btn" id="btnUnlockBreaker">カバーを解錠する</button>
+          </div>
+          <div class="modal-feedback ${ok ? 'ok' : ''}">${msg}</div>
+        `, 'breaker');
+
+        el.modalBody.querySelectorAll('.dial-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            sfx.dial();
+            const idx = Number(btn.dataset.idx);
+            const dir = Number(btn.dataset.dir);
+            const cur = ALPHA.indexOf(state.breakerWord[idx]);
+            state.breakerWord[idx] = ALPHA[(cur + dir + 26) % 26];
+            renderBreaker();
+          });
+        });
+
+        document.getElementById('btnUnlockBreaker').addEventListener('click', () => {
+          const word = state.breakerWord.join('');
+          if (word === 'STAR') {
+            state.breakerUnlocked = true;
+            sfx.unlock();
+            updateProgress();
+            renderRoom();
+            setMessage('パチンッ！白色灯のロックカバーが外れた！これで照明を切り替えられる！', true);
+            renderBreaker('ロックカバーが開いた！白色灯（WHITE）を点灯してみよう。', true);
+          } else {
+            sfx.error();
+            renderBreaker('ロックは外れない。現像した写真の水たまりに映っていた看板を思い出そう。');
+          }
+        });
+      } else {
+        openModal('照明の配電盤（主灯スイッチ）', `
+          <p style="margin:0; font-size:13px; color:var(--text-muted); text-align:center;">
+            ロックカバーは外れている。いつでもセーフライト（赤）と白色灯（白）を切り替えられる。
+          </p>
+          <div class="breaker-panel">
+            <div class="breaker-unit">
+              <strong style="color:#ff9e8a;">セーフライト (RED)</strong>
+              <button class="switch-toggle ${!state.whiteLight ? 'on-red' : ''}" id="btnSetRed" aria-label="赤色セーフライトにする">
+                <span class="switch-knob"></span>
+              </button>
+              <span style="font-size:11px; color:var(--text-muted);">${!state.whiteLight ? '点灯中' : '消灯'}</span>
+            </div>
+            <div class="breaker-unit">
+              <strong style="color:#ffe8ad;">白色灯 (WHITE)</strong>
+              <button class="switch-toggle ${state.whiteLight ? 'on-white' : ''}" id="btnSetWhite" aria-label="白色灯にする">
+                <span class="switch-knob"></span>
+              </button>
+              <span style="font-size:11px; color:var(--text-muted);">${state.whiteLight ? '点灯中' : '消灯'}</span>
+            </div>
+          </div>
+          <div class="modal-feedback ${ok ? 'ok' : ''}">${msg}</div>
+        `, 'breaker');
+
+        document.getElementById('btnSetRed').addEventListener('click', () => {
+          if (state.whiteLight) {
+            toggleWhiteLight(false);
+            renderBreaker('赤いセーフライトに戻した。赤い文字が再び紙に溶け込んだのが分かる。');
+          }
+        });
+        document.getElementById('btnSetWhite').addEventListener('click', () => {
+          if (!state.whiteLight) {
+            toggleWhiteLight(true);
+            renderBreaker('白色灯が点いた！部屋のあちこちや『祖父の手紙』をもう一度確認してみよう！', true);
+          }
+        });
+      }
+    };
+    renderBreaker();
+  }
+
+  function toggleWhiteLight(on) {
+    state.whiteLight = on;
+    sfx.breaker();
+    document.body.classList.toggle('white-light', on);
+    el.lightBadgeText.textContent = on ? 'WHITE DAYLIGHT' : 'RED SAFELIGHT';
+
+    // Flash animation
+    el.lightFlash.classList.remove('active');
+    void el.lightFlash.offsetWidth;
+    el.lightFlash.classList.add('active');
+
+    if (on && !state.lightEverOn) {
+      state.lightEverOn = true;
+      state.letterNotifiedWhite = true;
+      updateProgress();
+      setMessage('パッ！暗室が明るい白色光に包まれた！――あれっ！？今まで見えなかった「赤い線や文字」が部屋のあちこちに浮かび上がっている！', true);
+    } else if (on) {
+      setMessage('白色灯を点灯した。赤いインクで書かれた線や文字がくっきりと見える。');
+    } else {
+      setMessage('赤いセーフライトに戻した。赤い光の下では、赤いインクは紙に同化して見えなくなるようだ。');
+    }
+    renderRoom();
+    renderInventory();
+  }
+
+  // --- 10. Exit Door Keypad (Puzzle 4 Climax: Fake 1357 vs True 4960) ---
+  function openExitDoorModal() {
+    if (state.doorUnlocked) {
+      triggerEnding();
+      return;
+    }
+
+    const renderKeypad = (msg = '', ok = false) => {
+      const disp = state.doorInput.padEnd(4, '·').split('').join(' ');
+      openModal('遮光扉の電子ロック（出口）', `
+        <p style="margin:0; font-size:13px; color:var(--text-muted); text-align:center;">
+          4桁の暗証番号を入力して「解錠」を押してください。
+        </p>
+        <div class="keypad-display">${disp}</div>
+        <div class="keypad-grid">
+          ${[1,2,3,4,5,6,7,8,9].map(n => `<button class="key-btn" data-key="${n}">${n}</button>`).join('')}
+          <button class="key-btn action" data-key="C">消去</button>
+          <button class="key-btn" data-key="0">0</button>
+          <button class="key-btn action" style="background:var(--accent); color:#fff;" data-key="OK">解錠</button>
+        </div>
+        <div class="modal-feedback ${ok ? 'ok' : ''}">${msg}</div>
+      `, 'exit_door');
+
+      el.modalBody.querySelectorAll('.key-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const k = btn.dataset.key;
+          if (k === 'C') {
+            sfx.dial();
+            state.doorInput = '';
+            renderKeypad();
+          } else if (k === 'OK') {
+            if (state.doorInput === '4960') {
+              state.doorUnlocked = true;
+              sfx.unlock();
+              updateProgress();
+              renderRoom();
+              setMessage('ガチャン！！重い遮光扉のロックが外れた！扉をクリックして外へ出よう！', true);
+              openModal('遮光扉 ― 解錠成功！', `
+                <p style="margin:0; text-align:center; font-size:15px; color:#98e8b0; font-weight:700;">
+                  「4960」―― 正解！重い遮光扉のロックが外れた！
+                </p>
+                <p style="margin:0; text-align:center; font-size:13px; color:var(--text-muted);">
+                  扉の隙間から、温かな朝の光が差し込んでいる。
+                </p>
+                <div class="action-row">
+                  <button class="primary-btn" id="btnEscapeNow">扉を開けて外へ出る</button>
+                </div>
+              `, 'door_open_confirm');
+              document.getElementById('btnEscapeNow').addEventListener('click', () => {
+                closeModal();
+                triggerEnding();
+              });
+            } else if (state.doorInput === '1357') {
+              sfx.error();
+              state.doorInput = '';
+              renderKeypad(
+                state.whiteLight
+                  ? '「1357」は赤い光の下で“黒線だけ”を読んだ偽の数字だ！白ライトで浮かび上がった赤い線も合わせて読もう！'
+                  : 'ブッ……解錠されない。奇妙だ、確かに「1・3・5・7」と読めるのに……赤い光の下では見えていない“別の色”があるのかもしれない。'
+              );
+            } else {
+              sfx.error();
+              state.doorInput = '';
+              renderKeypad('暗証番号が違うようだ。部屋に記された I・II・III・IV のマークを調べよう。');
+            }
+          } else {
+            if (state.doorInput.length < 4) {
+              sfx.dial();
+              state.doorInput += k;
+              renderKeypad();
+            }
+          }
+        });
+      });
+    };
+    renderKeypad();
+  }
+
+  /* =========================================================
+     ITEM DETAIL INSPECTION MODALS
+     ========================================================= */
+  function openItemInspectModal(itemId) {
+    sfx.click();
+    if (itemId === 'letter') {
+      state.letterNotifiedWhite = false;
+      renderInventory();
+      openModal('祖父の手紙', `
+        <div class="paper-sheet">
+          <h4>銀星堂の暗室へ入った君へ</h4>
+          <p style="margin:0 0 10px 0;">
+            驚かせてすまないね。この部屋を出たければ、<strong>最後の一枚を仕上げてから、光を灯しなさい</strong>。<br>
+            光は時に真実を隠し、時に真実を浮かび上がらせる。
+          </p>
+          <div style="display:flex; justify-content:flex-end; align-items:center; gap:10px; margin-top:8px;">
+            <span style="font-size:12px;">―― 祖父より</span>
+            <div class="mark-box">
+              <span class="mark-roman">IV</span>
+              ${renderOpticalMarkSVG('IV', 40)}
+            </div>
+          </div>
+          <div class="paper-red-note">
+            【追伸】<br>
+            よくここまで辿り着いたね。赤い光の下では、赤いインクは紙に溶けて見えないのだよ。<br>
+            部屋に散らした <strong>I・II・III・IV</strong> の4つの印――黒い線と赤い線を合わせた「本当の4桁」が、扉を開く鍵だ。
+          </div>
+        </div>
+      `, 'item_letter');
+      return;
+    }
+
+    if (itemId === 'chem_memo') {
+      openModal('薬品庫の覚え書き', `
+        <div class="paper-sheet">
+          <h4>薬品キャビネットの鍵について</h4>
+          <p style="margin:0;">
+            棚の記号ロックは、標準工程表にある4つの工程のうち<strong>「最も所要時間が長い工程」を除いた3つ</strong>のシンボル。<br><br>
+            左から順に、<strong>所要時間が「短い順」</strong>に並べよ。
+          </p>
+        </div>
+      `, 'item_chem_memo');
+      return;
+    }
+
+    if (itemId === 'photo_done') {
+      openModal('完成した写真（No.09）', `
+        <div style="background:var(--paper-bg); padding:12px 12px 18px 12px; border-radius:4px; box-shadow:0 8px 24px rgba(0,0,0,0.45);">
+          ${renderDevelopedPhotoSVG(380)}
+          <div style="text-align:center; margin-top:10px; color:var(--paper-text); font-family:var(--font-serif); font-size:13px;">
+            雨上がりの写真館の前。水たまりを覗き込む、幼い自分と祖父の長靴。<br>
+            水面に、上にあるはずの店の看板が<strong>上下さかさま（鏡映し）</strong>に映り込んでいる。
+          </div>
+        </div>
+      `, 'item_photo_done');
+      return;
+    }
+
+    const meta = ITEMS_META[itemId];
+    if (meta) {
+      openModal(meta.name, `
+        <div style="display:flex; flex-direction:column; align-items:center; gap:12px; text-align:center; padding:8px 0;">
+          <div style="transform:scale(2); margin:14px 0;">${getItemIconSVG(itemId)}</div>
+          <p style="margin:0; font-size:14px; line-height:1.7;">${meta.desc}</p>
+        </div>
+      `, 'item_generic');
+    }
+  }
+
+  /* =========================================================
+     STORY MODAL & GRADUATED HINT SYSTEM
+     ========================================================= */
+  function openStoryModal() {
+    sfx.click();
+    openModal('ストーリー ― あらすじ', `
+      <div class="paper-sheet">
+        <h4>セーフライトの記憶</h4>
+        <p style="margin:0;">
+          街の片隅で長く続いた古い写真館「銀星堂」。<br>
+          祖父が遺した館の整理をしていたあなたは、ずっと立ち入り禁止だった地下の暗室へ初めて足を踏み入れた。<br><br>
+          その瞬間、背後で重い遮光扉が閉まり、内側の電子ロックが降りてしまう。<br>
+          部屋を照らすのは、赤いセーフライトだけ。作業台の引き出しや現像シンクには、祖父が最後に遺した仕掛けが待っているようだ。<br><br>
+          <strong>目的：</strong>暗室で「最後の一枚」を現像し、光を灯して遮光扉の暗証番号を解き明かそう。
+        </p>
+      </div>
+    `, 'story');
+  }
+
+  const HINT_DATA = [
+    {
+      id: 'h1',
+      title: '謎1：作業台・下段の引き出し（4桁数字）',
+      solved: () => state.lowerDrawerUnlocked,
+      steps: [
+        'まずは北の壁の「コルクボード」と、東の壁の「吊るされた4枚の写真」をじっくり見比べてみよう。',
+        'コルクボードの心得には「ピント（焦点）の合ったものだけが語る」とある。4枚の写真それぞれで、ぼやけていない“くっきりした物体”の数を数えてみよう。',
+        '写真1は手前のコーヒーカップ、写真2は奥の建物の窓、写真3は手前の懐中時計、写真4は奥の電線の小鳥にピントが合っている。左から順に数を並べよう。'
+      ],
+      answer: '答え：2514（写真1＝カップ2、写真2＝窓5、写真3＝懐中時計1、写真4＝小鳥4）'
+    },
+    {
+      id: 'h2',
+      title: '謎2：機材棚・薬品キャビネット（3連記号）',
+      solved: () => state.chemCabinetUnlocked,
+      steps: [
+        '西の壁の「標準現像工程表」と、下段引き出しから手に入れた「薬品庫の覚え書き」の2つを組み合わせて考えよう。',
+        '4つの工程（現像60秒・停止30秒・定着120秒・水洗180秒）のうち、「最も長い工程（水洗180秒）」を除外しよう。',
+        '残った3つを「所要時間が短い順（30秒 → 60秒 → 120秒）」に並べる。対応するシンボルは、停止＝💧、現像＝☽、定着＝★ だ。'
+      ],
+      answer: '答え：💧 → ☽ → ★'
+    },
+    {
+      id: 'h3',
+      title: '謎3：引き伸ばし機の露光時間と写真の現像',
+      solved: () => state.photoDeveloped,
+      steps: [
+        '引き伸ばし機に「ネガフィルム」と「未露光の印画紙（西の壁の黒い箱）」をセットしたら、正しい露光秒数を計算しよう。',
+        'コルクボードの露光メモでは「F8で12秒。1段絞る（F値を大きくする）と時間は2倍」。引き伸ばし機のレンズは「F11」で固着している（F8より1段暗い）。',
+        '露光時間は 12秒 × 2 ＝ 24秒！露光できたら、東の壁のシンクに停止液を注ぎ、竹製トングを持った状態で「DEV → STOP → FIX」の順に浸そう。'
+      ],
+      answer: '答え：露光タイマー「24s」で露光し、シンクで「DEV → STOP → FIX」の順に現像する。'
+    },
+    {
+      id: 'h4',
+      title: '謎4：照明配電盤のロック（アルファベット4文字）',
+      solved: () => state.breakerUnlocked,
+      steps: [
+        '現像が終わった『完成した写真（No.09）』を、持ち物欄から「詳しく見る」でじっくり観察しよう。',
+        '雨上がりの水たまりの中に、上にあるはずの写真館の看板が映り込んでいる。水面への反射なので、文字が「上下さかさま（鏡映し）」になっているぞ。',
+        '水たまりに映った星マークの横にある4文字を、上下反転を元に戻して左から読むと、英語の「星」を意味する4文字になる！'
+      ],
+      answer: '答え：STAR（解除後、配電盤の「白色灯（WHITE）」をONにしよう！）'
+    },
+    {
+      id: 'h5',
+      title: '謎5：出口の遮光扉（4桁の暗証番号）',
+      solved: () => state.doorUnlocked,
+      steps: [
+        'もし「1357」で開かなかったなら、まずは照明配電盤のロックを解き、「白色灯（WHITE）」を点灯しよう！',
+        '白色灯を点けると、赤い光の下では見えていなかった「赤いインクの線とメッセージ」が浮かび上がる。部屋と持ち物（祖父の手紙）の4つのマーク「I・II・III・IV」をもう一度見直そう！',
+        'それぞれのマークは「黒い線＋赤い線」が合体して1つのデジタル数字になる。I（コルクボード）、II（シンク横プレート）、III（工程表ポスター）、IV（祖父の手紙）の順に読もう。'
+      ],
+      answer: '答え：4960（I：1→4、II：3→9、III：5→6、IV：7→0）'
+    }
+  ];
+
+  function openHintModal() {
+    sfx.click();
+    // Auto-expand first unsolved puzzle
+    const firstUnsolved = HINT_DATA.find(h => !h.solved());
+    const openId = firstUnsolved ? firstUnsolved.id : HINT_DATA[HINT_DATA.length - 1].id;
+
+    const renderHints = (activeId) => {
+      const itemsHtml = HINT_DATA.map(h => {
+        const revealed = state.hintsOpened[h.id] || 0; // 0, 1, 2, 3, 4(answer)
+        const isOpen = h.id === activeId;
+        const doneBadge = h.solved() ? '<span style="color:#8ce8a8; font-size:11px; margin-left:6px;">[解決済み]</span>' : '';
+
+        let bodyHtml = '';
+        for (let i = 0; i < Math.min(revealed, 3); i++) {
+          bodyHtml += `<div class="hint-step"><strong>ヒント ${i + 1}：</strong>${h.steps[i]}</div>`;
+        }
+        if (revealed >= 4) {
+          bodyHtml += `<div class="hint-step answer"><strong>${h.answer}</strong></div>`;
+        }
+
+        let btnRow = '';
+        if (revealed < 3) {
+          btnRow = `<button class="secondary-btn" data-reveal="${h.id}" data-lvl="${revealed + 1}" style="margin-top:8px;">ヒント ${revealed + 1} を見る</button>`;
+        } else if (revealed === 3) {
+          btnRow = `<button class="secondary-btn" data-confirm-ans="${h.id}" style="margin-top:8px; border-color:var(--accent);">答えを表示する（確認）</button>`;
+        }
+
+        return `
+          <div class="hint-item ${isOpen ? 'open' : ''}">
+            <button class="hint-item-header" data-toggle="${h.id}">
+              <span>${h.title}${doneBadge}</span>
+              <span>${isOpen ? '▲' : '▼'}</span>
+            </button>
+            <div class="hint-item-body">
+              ${revealed === 0 ? '<div style="font-size:12px; color:var(--text-muted); margin-top:8px;">段階的にヒントを開けます。まずはヒント1からどうぞ。</div>' : ''}
+              ${bodyHtml}
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">${btnRow}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      openModal('段階的ヒント', `
+        <p style="margin:0; font-size:12px; color:var(--text-muted);">
+          ヒントは3段階で少しずつ具体化します。答えは確認ボタンを押した場合のみ表示されます。
+        </p>
+        ${itemsHtml}
+      `, 'hint');
+
+      el.modalBody.querySelectorAll('[data-toggle]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          sfx.click();
+          const id = btn.dataset.toggle;
+          renderHints(id === activeId ? null : id);
+        });
+      });
+
+      el.modalBody.querySelectorAll('[data-reveal]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          sfx.click();
+          const id = btn.dataset.reveal;
+          const lvl = Number(btn.dataset.lvl);
+          if ((state.hintsOpened[id] || 0) < lvl) {
+            state.hintsOpened[id] = lvl;
+            state.hintsUsedCount++;
+          }
+          renderHints(id);
+        });
+      });
+
+      el.modalBody.querySelectorAll('[data-confirm-ans]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.confirmAns;
+          if (btn.dataset.armed === '1') {
+            sfx.click();
+            state.hintsOpened[id] = 4;
+            state.hintsUsedCount++;
+            renderHints(id);
+          } else {
+            sfx.dial();
+            btn.dataset.armed = '1';
+            btn.textContent = '本当に答えを表示しますか？（もう一度押す）';
+            btn.style.background = 'rgba(224, 83, 60, 0.25)';
+          }
+        });
+      });
+    };
+
+    renderHints(openId);
+  }
+
+  /* =========================================================
+     INVENTORY & UI UPDATES
+     ========================================================= */
+  function addItem(id) {
+    if (!state.inventory.includes(id)) {
+      state.inventory.push(id);
+      renderInventory(id);
+    }
+  }
+
+  function removeItem(id) {
+    state.inventory = state.inventory.filter(x => x !== id);
+    if (state.selectedItem === id) state.selectedItem = null;
+    renderInventory();
+  }
+
+  function renderInventory(newItemId = null) {
+    const slotCount = Math.max(6, state.inventory.length);
+    let html = '';
+    for (let i = 0; i < slotCount; i++) {
+      const id = state.inventory[i];
+      if (!id) {
+        html += `<div class="inv-slot empty"></div>`;
+      } else {
+        const meta = ITEMS_META[id];
+        const sel = state.selectedItem === id ? 'selected' : '';
+        const pulse = newItemId === id ? 'new-pulse' : '';
+        const badge = meta.inspectable ? `<span class="inv-inspect-badge">🔍</span>` : '';
+        const notify = (id === 'letter' && state.letterNotifiedWhite) ? `<span class="inv-notify-dot" title="新しい変化がある！"></span>` : '';
+        html += `
+          <div class="inv-slot ${sel} ${pulse}" data-item="${id}" title="${meta.name}">
+            ${badge}${notify}
+            <div class="inv-icon">${getItemIconSVG(id)}</div>
+            <div class="inv-name">${meta.name}</div>
+          </div>
+        `;
+      }
+    }
+    el.inventorySlots.innerHTML = html;
+
+    el.inventorySlots.querySelectorAll('.inv-slot:not(.empty)').forEach(slot => {
+      slot.addEventListener('click', () => {
+        const id = slot.dataset.item;
+        if (state.selectedItem === id) {
+          // Second tap opens inspect modal!
+          openItemInspectModal(id);
+        } else {
+          sfx.click();
+          state.selectedItem = id;
+          setMessage(`『${ITEMS_META[id].name}』を選択中。（対象をクリックして使用／もう一度タップで詳しく見る）`);
+          renderInventory();
+          if (currentModal === 'enlarger') openEnlargerModal();
+          else if (currentModal === 'sink') openSinkModal();
+        }
+      });
+    });
+
+    el.btnInspectSelected.style.display = state.selectedItem ? 'inline-flex' : 'none';
+  }
+
+  function setMessage(text, highlight = false) {
+    el.messageText.textContent = text;
+    el.messageText.classList.toggle('highlight', highlight);
+  }
+
+  function updateProgress() {
+    const flags = [
+      state.lowerDrawerUnlocked,
+      state.chemCabinetUnlocked,
+      state.photoDeveloped,
+      state.lightEverOn,
+      state.doorUnlocked
+    ];
+    el.progressDots.querySelectorAll('.p-dot').forEach((dot, i) => {
+      dot.classList.toggle('done', Boolean(flags[i]));
+    });
+  }
+
+  function formatTime(sec) {
+    const m = String(Math.floor(sec / 60)).padStart(2, '0');
+    const s = String(sec % 60).padStart(2, '0');
+    return `${m}:${s}`;
+  }
+
+  function startTimer() {
+    if (timerInterval) clearInterval(timerInterval);
+    state.startTime = Date.now();
+    timerInterval = setInterval(() => {
+      if (!state.started || state.cleared) return;
+      state.elapsedSec = Math.floor((Date.now() - state.startTime) / 1000);
+      el.timerDisplay.textContent = formatTime(state.elapsedSec);
+    }, 500);
+  }
+
+  /* =========================================================
+     NAVIGATION & GAME LIFECYCLE
+     ========================================================= */
+  function switchWall(delta) {
+    sfx.click();
+    el.roomSvg.classList.add('fading');
+    setTimeout(() => {
+      state.wallIdx = (state.wallIdx + delta + WALLS.length) % WALLS.length;
+      renderRoom();
+      el.roomSvg.classList.remove('fading');
+    }, 150);
+  }
+
+  function triggerEnding() {
+    state.cleared = true;
+    if (timerInterval) clearInterval(timerInterval);
+    sfx.ending();
+
+    const clearTimeStr = formatTime(state.elapsedSec);
+    el.clearTimeVal.textContent = clearTimeStr;
+    el.clearHintsVal.textContent = String(state.hintsUsedCount);
+    el.endingPhotoSvgWrap.innerHTML = renderDevelopedPhotoSVG(220);
+
+    const gameUrl = 'https://nazokatu.github.io/safelight_darkroom_r8m3.html';
+    const shareText = `脱出ゲーム『セーフライトの記憶 ― 銀塩暗室からの脱出』をクリアしました！\nクリアタイム：${clearTimeStr} / ヒント使用：${state.hintsUsedCount}回\n#脱出ゲーム #謎解き #セーフライトの記憶`;
+    el.btnShareX.href = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(gameUrl)}`;
+
+    el.endingScreen.classList.remove('hidden');
+  }
+
+  function resetGame() {
+    state = initialState();
+    document.body.classList.remove('white-light');
+    el.lightBadgeText.textContent = 'RED SAFELIGHT';
+    el.timerDisplay.textContent = '00:00';
+    el.endingScreen.classList.add('hidden');
+    closeModal();
+    state.started = true;
+    updateProgress();
+    renderRoom();
+    renderInventory();
+    setMessage('赤いセーフライトが暗室を静かに照らしている。気になる場所をクリックして調べてみよう。');
+    startTimer();
+  }
+
+  /* =========================================================
+     EVENT LISTENERS
+     ========================================================= */
+  document.getElementById('btnStartGame').addEventListener('click', () => {
+    sfx.unlock();
+    el.titleScreen.classList.add('hidden');
+    state.started = true;
+    startTimer();
+    openStoryModal();
+  });
+
+  document.getElementById('btnReplay').addEventListener('click', () => {
+    sfx.click();
+    resetGame();
+  });
+
+  document.getElementById('btnLeft').addEventListener('click', () => switchWall(-1));
+  document.getElementById('btnRight').addEventListener('click', () => switchWall(1));
+  document.getElementById('btnStory').addEventListener('click', openStoryModal);
+  document.getElementById('btnHint').addEventListener('click', openHintModal);
+  el.btnInspectSelected.addEventListener('click', () => {
+    if (state.selectedItem) openItemInspectModal(state.selectedItem);
+  });
+
+  el.btnSound.addEventListener('click', () => {
+    sfx.enabled = !sfx.enabled;
+    el.btnSound.innerHTML = sfx.enabled ? '🔊<span class="btn-text"> 音</span>' : '🔇<span class="btn-text"> 消音</span>';
+    if (sfx.enabled) sfx.click();
+  });
+
+  el.modalClose.addEventListener('click', () => { sfx.click(); closeModal(); });
+  el.modalBackdrop.addEventListener('click', (e) => {
+    if (e.target === el.modalBackdrop) { sfx.click(); closeModal(); }
+  });
+
+  // Keyboard shortcuts (ArrowLeft / ArrowRight / Escape)
+  window.addEventListener('keydown', (e) => {
+    if (!state.started || state.cleared) return;
+    if (e.key === 'Escape' && currentModal) {
+      sfx.click();
+      closeModal();
+    } else if (!currentModal && e.key === 'ArrowLeft') {
+      switchWall(-1);
+    } else if (!currentModal && e.key === 'ArrowRight') {
+      switchWall(1);
+    }
+  });
+
+  // Initial render behind title screen
+  renderRoom();
+  renderInventory();
+  updateProgress();
+})();
+</script>
+</body>
+</html>
